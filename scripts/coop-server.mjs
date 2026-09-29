@@ -61,7 +61,7 @@ const server = createServer(async (req, res) => {
     if (action === "join") {
       const room = typeof data.code === "string" && rooms.get(data.code.toUpperCase());
       if (!room) throw Error("Room not found");
-      room.join(data.profile); json(res, 200, admit(room, "guest")); return;
+      const actorId = room.join(data.profile); json(res, 200, admit(room, actorId)); return;
     }
     const session = sessions.get(req.headers.authorization?.replace(/^Bearer /, ""));
     if (!session) { json(res, 401, { error: "Room closed or session expired" }); return; }

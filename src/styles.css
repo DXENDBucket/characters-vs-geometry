@@ -152,9 +152,10 @@ canvas {
 .coop-content button { cursor: pointer; }
 .coop-content button:hover:not(:disabled), .coop-content :focus-visible { outline: 2px solid #48ff88; outline-offset: 2px; }
 .coop-content :disabled { opacity: .45; cursor: default; }
-.coop-players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 12px 0 28px; }
-.coop-player { border-top: 2px solid #777; padding: 4px 0 16px; overflow-wrap: anywhere; }
-.coop-player p { min-height: 30px; font-size: 21px; color: #cde9ff; white-space: pre-wrap; }
+.coop-players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 12px 0 20px; }
+.coop-player { border-top: 2px solid #777; padding: 4px 0 8px; overflow-wrap: anywhere; }
+.coop-player h3 { margin: 10px 0 8px; }
+.coop-player p { min-height: 26px; margin: 8px 0; font-size: 21px; color: #cde9ff; white-space: pre-wrap; }
 .coop-ready { color: #83d8ff; }
 .coop-error { color: #ff9c9c; overflow-wrap: anywhere; min-height: 20px; }
 .coop-address { color: #bcbcbc; overflow-wrap: anywhere; }
@@ -163,7 +164,7 @@ canvas {
 .coop-connection[hidden] { display: none; }
 .coop-connection button { color: #eee; background: #222; border: 1px solid #888; padding: 8px; cursor: pointer; white-space: nowrap; }
 @media (max-width: 560px) {
-  .coop-screen { inset-block-start: 80px; }
+  .coop-screen { inset-block-start: 0; }
   .coop-players { grid-template-columns: 1fr; gap: 8px; }
   .coop-content { padding: 16px; }
   .coop-content h1 { font-size: 24px; }

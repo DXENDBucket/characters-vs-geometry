@@ -3,11 +3,14 @@ import { pathToFileURL } from "node:url";
 const option = name => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 const { chromium } = await import(option("playwright") ? pathToFileURL(option("playwright")).href : "playwright");
 const url = option("url") ?? "http://127.0.0.1:5173", server = option("server") ?? "http://127.0.0.1:5180";
+const playerCount = Number(option("players") ?? 4);
+assert.ok(Number.isInteger(playerCount) && playerCount >= 2 && playerCount <= 4);
 const browser = await chromium.launch({ headless: true, executablePath: option("browser") });
 const errors = [];
 const pages = [];
 try {
-  for (const [name, completed] of [["Host", ["1-1"]], ["Guest", []]]) {
+  for (let index = 0; index < playerCount; index++) {
+    const name = index === 0 ? "Host" : `Guest ${index}`, completed = index === 0 ? ["1-1"] : [];
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     await context.addInitScript(completed => {
       localStorage.setItem("characters-vs-geometry-progress-v1", JSON.stringify({ version: 1, tutorialOrderVersion: 2,
@@ -28,10 +31,13 @@ try {
   await host.getByRole("button", { name: "创建房间", exact: true }).click();
   await host.waitForFunction(() => window.__testGame.scene.getScene("CoopScene").state?.code);
   const code = await host.evaluate(() => window.__testGame.scene.getScene("CoopScene").state.code);
-  await guest.locator("#coop-code").fill(code);
-  await guest.getByRole("button", { name: "加入房间", exact: true }).click();
-  await guest.waitForFunction(() => window.__testGame.scene.getScene("CoopScene").state?.players.length === 2);
-  await host.waitForFunction(() => window.__testGame.scene.getScene("CoopScene").state?.players.length === 2);
+  for (const [index, page] of pages.slice(1).entries()) {
+    await page.locator("#coop-code").fill(code);
+    await page.getByRole("button", { name: "加入房间", exact: true }).click();
+    await page.waitForFunction(count => window.__testGame.scene.getScene("CoopScene").state?.players.length === count, index + 2);
+  }
+  for (const page of pages) await page.waitForFunction(count => window.__testGame.scene.getScene("CoopScene").state?.players.length === count, playerCount);
+  assert.equal(await host.locator(".coop-player").count(), 4);
   const levels = await host.locator("#coop-level option").allTextContents();
   assert.ok(levels.includes("1-1")); assert.equal(levels.includes("1-2"), false);
   await host.locator("#coop-level").selectOption("1-1");
@@ -59,7 +65,8 @@ try {
     }, what);
     await page.mouse.click(point.x, point.y);
   };
-  for (const [page, card] of [[host, "A"], [guest, "B"]]) {
+  for (const [index, page] of pages.entries()) {
+    const card = index === 0 ? "A" : "B";
     await page.getByRole("button", { name: "选择字符", exact: true }).click();
     await page.waitForFunction(() => window.__testGame.scene.isActive("CardSelectScene"));
     await clickScene(page, { card });
@@ -72,20 +79,23 @@ try {
   for (const page of pages) await page.waitForFunction(() => window.__testGame.scene.getScenes(true).some(s => s.sys.settings.key.startsWith("RemoteBattle-") && s.inputPort?.ready));
   await host.evaluate(() => window.__testGame.scene.getScenes(true).find(s => s.sys.settings.key.startsWith("RemoteBattle-")).inputPort.request({ type: "control", control: { type: "pause", paused: true } }));
   for (const page of pages) await page.waitForFunction(() => window.__testGame.scene.getScenes(true).some(s => s.sys.settings.key.startsWith("RemoteBattle-") && s.runtime.session.controls.paused && !s.inputPort.busy));
-  await clickScene(host, { cell: [3, 2] }); await clickScene(guest, { cell: [4, 2] });
-  for (const page of pages) await page.waitForFunction(() => window.__testGame.scene.getScenes(true).some(s => s.sys.settings.key.startsWith("RemoteBattle-") && s.runtime.world.towers.length === 2));
+  for (const [index, page] of pages.entries()) await clickScene(page, { cell: [index + 1, 2] });
+  for (const page of pages) await page.waitForFunction(count => window.__testGame.scene.getScenes(true).some(s => s.sys.settings.key.startsWith("RemoteBattle-") && s.runtime.world.towers.length === count), playerCount);
   const states = await Promise.all(pages.map(page => page.evaluate(() => {
     const scene = window.__testGame.scene.getScenes(true).find(s => s.sys.settings.key.startsWith("RemoteBattle-"));
     return { checksum: scene.battleChecksum(), owners: scene.runtime.world.towers.map(t => t.ownerId).sort() };
   })));
-  assert.deepEqual(states[0], states[1]); assert.deepEqual(states[0].owners, ["guest", "host"]);
+  for (const state of states) assert.deepEqual(state, states[0]);
+  assert.deepEqual(states[0].owners, ["host", ...Array.from({ length: playerCount - 1 }, (_, i) => i === 0 ? "guest" : `guest${i + 1}`)].sort());
   await host.screenshot({ path: "logs/coop-battle-desktop.png" });
   await guest.screenshot({ path: "logs/coop-battle-small.png" });
   await host.evaluate(() => window.__testGame.scene.getScenes(true).find(s => s.sys.settings.key.startsWith("RemoteBattle-")).onRemoteExit());
   await host.waitForFunction(() => window.__testGame.scene.isActive("MainMenuScene"));
-  await guest.waitForFunction(() => !document.querySelector(".coop-connection")?.hidden);
-  await guest.getByRole("button", { name: "退出联机" }).click();
-  await guest.waitForFunction(() => window.__testGame.scene.isActive("MainMenuScene"));
+  for (const page of pages.slice(1)) {
+    await page.waitForFunction(() => !document.querySelector(".coop-connection")?.hidden);
+    await page.getByRole("button", { name: "退出联机" }).click();
+    await page.waitForFunction(() => window.__testGame.scene.isActive("MainMenuScene"));
+  }
   for (const page of pages) {
     const count = await page.evaluate(async () => {
       const { replayLibrary, validateReplayEntry } = await import("/src/replays.ts");
@@ -96,7 +106,7 @@ try {
     assert.equal(count, 1, "Snapshot replacement must not count as another battle");
   }
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ result: "two-player lobby, local cards, deployment, sync and exit passed", ...states[0] }));
+  console.log(JSON.stringify({ result: `${playerCount}-player lobby, local cards, deployment, sync and exit passed`, ...states[0] }));
 } catch (error) {
   for (const [index, page] of pages.entries()) {
     console.log(await page.evaluate(() => {

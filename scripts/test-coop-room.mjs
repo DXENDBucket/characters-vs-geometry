@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { createTypeScriptLoader } from "./helpers/load-typescript.mjs";
 const load = createTypeScriptLoader({}, { window: undefined, navigator: undefined });
 const { CoopRoom } = load("src/multiplayer/coopRoom.ts");
+const { MAX_COOP_PLAYERS } = load("src/multiplayer/coopLimits.ts");
 const { copyBattlePolicy, sameBattlePolicy, battlePolicyForActor } = load("src/game/battlePolicy.ts");
 const { BattleSyncClient } = load("src/game/battleSyncClient.ts");
 const { createIndependentBattle } = load("src/game/independentBattle.ts");
@@ -72,3 +73,71 @@ test("cooperative battle can reach terminal state and synchronize it to both pla
   room.close(); host.client.dispose(); guest.client.dispose();
 });
 test("local i unlock is now 2-9", () => assert.equal(cardUnlockRequirement("i"), "2-9"));
+
+test("rooms allow 2-4 players, assign unique identities and require everyone ready", () => {
+  for (let count = 1; count <= MAX_COOP_PLAYERS; count++) {
+    const room = new CoopRoom("TEST", profile("Host", ["A"], ["1-1"]));
+    try {
+      for (let i = 1; i < count; i++) assert.equal(room.join(profile(`Guest ${i}`, ["B"])), i === 1 ? "guest" : `guest${i}`);
+      const state = room.state();
+      assert.equal(state.maxPlayers, MAX_COOP_PLAYERS);
+      assert.equal(new Set(state.players.map(p => p.id)).size, count);
+      if (count === MAX_COOP_PLAYERS) assert.throws(() => room.join(profile("Extra", ["A"])), /full/);
+      for (const [index, p] of state.players.entries()) {
+        room.select(p.id, index === 0 ? ["A"] : ["B"]);
+        assert.throws(() => room.start("host", 123, false), /ready/);
+        room.ready(p.id, true);
+      }
+      if (count === 1) assert.throws(() => room.start("host", 123, false), /two players/);
+      else {
+        room.start("host", 123, false);
+        assert.equal(room.runtime.session.policy.players.length, count);
+        assert.throws(() => room.join(profile("Late", ["A"])), /already started/);
+      }
+    } finally { room.close(); }
+  }
+});
+
+test("four players keep ownership and wallets separate, wait for all links and recover a missing peer", async () => {
+  const room = fixture();
+  room.join(profile("Guest 2", ["B"])); room.join(profile("Guest 3", ["B"]));
+  room.select("guest2", ["B"]); room.select("guest3", ["B"]);
+  for (const p of room.players) room.ready(p.id, true);
+  room.start("host", 123, false);
+  const replicas = [];
+  try {
+    const actors = room.players.map(p => p.id);
+    const hash = () => battleChecksum(room.runtime.snapshot(room.runtime.world.loadout.ids[0]));
+    const pump = () => { for (const r of replicas) { r.pump(); assert.equal(r.hash(), hash()); } };
+    for (const actor of actors.slice(0, -1)) replicas.push(replica(room, actor));
+    const initialTick = room.runtime.session.clock.tick;
+    await room.loop.host.advance(BATTLE_STEP_MS);
+    assert.equal(room.runtime.session.clock.tick, initialTick, "Three links must not start a four-player battle");
+    replicas.push(replica(room, actors.at(-1)));
+    await room.loop.host.advance(BATTLE_STEP_MS * 6); pump();
+    assert.ok(room.runtime.session.clock.tick > initialTick);
+    for (const [index, actor] of actors.entries()) {
+      const otherBalances = actors.filter(id => id !== actor).map(id => room.runtime.world.economy.balance(id));
+      let receipt;
+      replicas[index].client.request({ type: "operation", operation: { type: "deploy", card: index ? "B" : "A",
+        cell: { lane: index, column: 2 }, expected: null } }, r => receipt = r);
+      pump(); assert.equal(receipt.result, "deployed");
+      assert.equal(room.runtime.world.towers.at(-1).ownerId, actor);
+      assert.deepEqual(actors.filter(id => id !== actor).map(id => room.runtime.world.economy.balance(id)), otherBalances);
+    }
+    let receipt;
+    replicas[3].client.request({ type: "operation", operation: { type: "erase", target: { kind: "tower", id: room.runtime.world.towers[2].entityId } } }, r => receipt = r);
+    pump(); assert.equal(receipt.result, "forbidden");
+    assert.equal(room.runtime.executeControl("guest2", { type: "reselect", cards: ["A"] }), "forbidden");
+    room.disconnect("guest3");
+    const stoppedTick = room.runtime.session.clock.tick;
+    await room.loop.host.advance(BATTLE_STEP_MS * 6);
+    assert.equal(room.runtime.session.clock.tick, stoppedTick);
+    replicas.pop().client.dispose();
+    replicas.push(replica(room, "guest3", "reconnected"));
+    room.disconnect("guest3", "guest3");
+    assert.equal(room.links.has("guest3"), true);
+    await room.loop.host.advance(BATTLE_STEP_MS * 6); pump();
+    assert.ok(room.runtime.session.clock.tick > stoppedTick);
+  } finally { room.close(); for (const r of replicas) r.client.dispose(); }
+});

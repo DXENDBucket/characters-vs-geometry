@@ -7,6 +7,7 @@ import { copyBattlePolicy } from "../game/battlePolicy";
 import { RESELECT_UNLOCK_LEVEL } from "../game/loadoutReselection";
 import { CoopClient, coopAddress } from "../multiplayer/coopClient";
 import type { CoopProfile, CoopState } from "../multiplayer/coopRoom";
+import { MIN_COOP_PLAYERS } from "../multiplayer/coopLimits";
 import { RemoteBattleSession } from "../render/remoteBattleSession";
 import { playUiClick } from "../audio/player";
 import { createTowerWord } from "../render/towerWord";
@@ -89,7 +90,7 @@ export class CoopScene extends Phaser.Scene {
       return;
     }
     const state = this.state;
-    this.element("h2", main, `房间 ${state.code}`);
+    this.element("h2", main, `房间 ${state.code} · ${state.players.length}/${state.maxPlayers ?? 2} 人`);
     const address = this.element("p", main, this.client!.address); address.className = "coop-address";
     const selection = this.element("div", main); selection.className = "coop-selection";
     const field = this.element("label", selection, "关卡");
@@ -103,9 +104,9 @@ export class CoopScene extends Phaser.Scene {
     const configure = () => void this.command("configure", { levelId: levels.value, difficulty: Number(difficulty.value) });
     levels.onchange = configure; difficulty.onchange = configure;
     const list = this.element("div", main); list.className = "coop-players";
-    for (const id of ["host", "guest"]) {
-      const player = state.players.find(p => p.id === id); const row = this.element("section", list); row.className = "coop-player";
-      this.element("h3", row, `${id === "host" ? "房主" : "队友"} · ${player?.name ?? "等待加入"}${id === this.actorId ? "（你）" : ""}`);
+    for (let index = 0; index < (state.maxPlayers ?? 2); index++) {
+      const player = state.players[index]; const row = this.element("section", list); row.className = "coop-player";
+      this.element("h3", row, `${index === 0 ? "房主" : `队友 ${index}`} · ${player?.name ?? "等待加入"}${player?.id === this.actorId ? "（你）" : ""}`);
       this.element("p", row, player?.cards.length ? player.cards.join("  ") : "未选卡");
       const ready = this.element("span", row, player?.ready ? "已准备" : "未准备"); ready.className = player?.ready ? "coop-ready" : "";
     }
@@ -114,7 +115,7 @@ export class CoopScene extends Phaser.Scene {
     this.button(actions, "选择字符", () => void this.chooseCards(), !state.levelId);
     this.button(actions, me.ready ? "取消准备" : "准备", () => void this.command("ready", { ready: !me.ready }), !me.cards.length);
     if (this.actorId === "host") this.button(actions, "开始战斗", () => void this.command("start", {}),
-      state.players.length !== 2 || state.players.some(p => !p.ready));
+      state.players.length < MIN_COOP_PLAYERS || state.players.some(p => !p.ready));
   }
   private async run(action: () => Promise<void>) {
     if (this.busy) return; this.busy = true; this.error = "";

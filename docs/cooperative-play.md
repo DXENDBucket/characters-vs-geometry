@@ -1,6 +1,6 @@
 # Direct Cooperative Play
 
-This is a two-player browser prototype using the existing authoritative battle
+This is a 2-4 player browser prototype using the existing authoritative battle
 core and snapshot-capable clients. No Steam, matchmaking, NAT traversal, host
 migration or persistent multiplayer saves are included.
 
@@ -18,11 +18,12 @@ polling endpoints remain for older clients. HTTPS addresses automatically use
 WSS. Reverse proxies must allow WebSocket upgrades. Restart the server after
 game updates so its level/card registry and battle rules match the clients.
 
-Both players open the host's URL in a browser, enter Multiplayer, and use the
-same server address. The host creates a room and shares its room code. The guest
-joins by code. The host selects a completed level and difficulty, each player
+All players open the host's URL in a browser, enter Multiplayer, and use the
+same server address. The host creates a room and shares its room code. Guests
+join by code. The host selects a completed level and difficulty, each player
 selects cards and readies, then the host starts. Changing level/difficulty clears
-both ready flags. Leaving a room/battle closes it for both players.
+all ready flags. Two or more players can start without filling the room, but
+everyone present must be ready. Leaving a room/battle closes it for all players.
 
 Browser saves belong to their origin. If your progress lives at another address
 or in Electron, export/import it through the existing Saves menu first. The room
@@ -41,8 +42,8 @@ HTTP connections by this prototype; use the browser URL for this version.
 - Editing, moving, upgrading and erasing are owner-only. Existing cross-tower
   healing/support interactions remain shared. The base and outcome are shared.
 - Only the host controls pause/speed/tutorial advancement. Opening a local menu
-  or card-reselection panel does not pause the other player's battle.
-- Battle advancement waits for both connections. Missing sessions are detached
+  or card-reselection panel does not pause the other players' battle.
+- Battle advancement waits for every participant's connection. Missing sessions are detached
   after inactivity; live clients use the existing reconnect/snapshot mechanism.
 - Remote results do not modify single-player completion/flawless records or saves.
 
@@ -62,8 +63,9 @@ existing behavior. Old snapshots do not acquire restrictions from current saves.
 ## Verification
 
 `scripts/test-coop-room.mjs` exercises room permissions, independent resources,
-two-replica agreement and terminal synchronization using the real battle core.
-`scripts/test-coop-browser.mjs` exercises two separate browser profiles, real room
+multi-replica agreement and terminal synchronization using the real battle core.
+`scripts/test-coop-browser.mjs` exercises four separate browser profiles (or
+`--players=2` / `--players=3`), real room
 and card-selection UI, deployment, snapshot agreement and exit on the direct API.
 It expects the Vite dev server and `npm run coop` server, with the usual
 `--playwright`, `--browser`, `--url` and `--server` overrides. It uses isolated

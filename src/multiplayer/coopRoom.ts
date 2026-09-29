@@ -12,11 +12,12 @@ import { copyBattlePolicy, validBattlePolicy, type BattlePolicy } from "../game/
 import { validPlayerCards } from "../game/battlePlayerConfig";
 import { BATTLE_PERMISSIONS } from "../game/battleParticipants";
 import type { CardId } from "../types";
+import { MAX_COOP_PLAYERS, MIN_COOP_PLAYERS } from "./coopLimits";
 
 export interface CoopProfile { name: string; policy: BattlePolicy; completed: string[] }
 export interface CoopState {
   code: string; phase: "lobby" | "battle" | "closed"; levelId: string; difficulty: number;
-  levels: string[]; error?: string;
+  levels: string[]; maxPlayers: number; error?: string;
   players: { id: string; name: string; ready: boolean; cards: CardId[]; connected: boolean }[];
 }
 interface Player { id: string; profile: CoopProfile; cards: CardId[]; ready: boolean }
@@ -56,8 +57,10 @@ export class CoopRoom {
   }
   join(profile: CoopProfile) {
     validateCoopProfile(profile);
-    if (this.phase !== "lobby" || this.players.length !== 1) throw new Error("Room is full or already started");
-    this.players.push({ id: "guest", profile: structuredClone(profile), cards: [], ready: false });
+    if (this.phase !== "lobby" || this.players.length >= MAX_COOP_PLAYERS) throw new Error("Room is full or already started");
+    const id = this.players.length === 1 ? "guest" : `guest${this.players.length}`;
+    this.players.push({ id, profile: structuredClone(profile), cards: [], ready: false });
+    return id;
   }
   private player(actor: string) {
     const player = this.players.find(p => p.id === actor);
@@ -66,7 +69,7 @@ export class CoopRoom {
   }
   state(): CoopState {
     return { code: this.code, phase: this.phase, levelId: this.levelId, difficulty: this.difficulty,
-      levels: coopLevels(this.players[0].profile.completed), error: this.error,
+      levels: coopLevels(this.players[0].profile.completed), maxPlayers: MAX_COOP_PLAYERS, error: this.error,
       players: this.players.map(p => ({ id: p.id, name: p.profile.name, cards: [...p.cards], ready: p.ready, connected: this.links.has(p.id) })) };
   }
   configure(actor: string, levelId: string, difficulty: number) {
@@ -88,8 +91,8 @@ export class CoopRoom {
   }
   start(actor: string, seed: number, runLoop = true) {
     this.player(actor);
-    if (actor !== "host" || this.phase !== "lobby" || !this.levelId || this.players.length !== 2 || this.players.some(p => !p.ready)) {
-      throw new Error("Both players must be ready");
+    if (actor !== "host" || this.phase !== "lobby" || !this.levelId || this.players.length < MIN_COOP_PLAYERS || this.players.some(p => !p.ready)) {
+      throw new Error("At least two players are required and all players must be ready");
     }
     const players = [...this.players].sort((a, b) => a.id < b.id ? -1 : 1);
     const policy = copyBattlePolicy({ version: 1, slotCount: Math.max(...players.map(p => p.profile.policy.slotCount)),
@@ -113,7 +116,7 @@ export class CoopRoom {
       get timing() { return { tick: runtime.session.clock.tick, remainder: runtime.session.clock.snapshot().remainder,
         speed: runtime.session.controls.speed, paused: runtime.session.controls.paused, ended: runtime.world.gameOver }; },
       advance: async delta => {
-        if (this.links.size < 2) return;
+        if (this.links.size < this.players.length) return;
         runtime.session.advance(delta, runtime.sessionRuntime); this.sync!.publish();
       } }, { intervalMs: 1000 / 30, failed: error => { this.error = error.message; this.close(); } });
     if (runLoop) this.loop.start();
