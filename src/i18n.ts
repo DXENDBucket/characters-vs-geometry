@@ -7,7 +7,7 @@ const STORAGE_KEY = "characters-vs-geometry-language";
 const dictionaries: Record<Language, Record<string, string>> = {
   en: {
     "app.title": "CHARSET",
-    "menu.subtitle": "字里行军",
+    "menu.subtitle": "字里行间",
     "menu.singlePlayer": "SINGLE PLAYER",
     "menu.saves": "SAVES",
     "menu.replays": "REPLAYS",
@@ -476,8 +476,8 @@ const dictionaries: Record<Language, Record<string, string>> = {
     "enemy.bossIcosahedron": "BOSS ICOSAHEDRON"
   },
   "zh-CN": {
-    "app.title": "字里行军",
-    "menu.subtitle": "字里行军",
+    "app.title": "字里行间",
+    "menu.subtitle": "字里行间",
     "menu.singlePlayer": "单人游戏",
     "menu.saves": "存档",
     "menu.replays": "回放",
