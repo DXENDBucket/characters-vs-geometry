@@ -44,7 +44,7 @@ test("fireballs have equal angular spacing and a deterministic 3/3/3 second radi
   }
 });
 
-test("each fireball has an independent 500ms target cooldown and skips untargetable enemies", () => {
+test("each fireball has an independent 750ms target cooldown and skips untargetable enemies", () => {
   const tower = { x: 500, y: 400, inPlay: true, fireRing: ring(3) };
   const enemy = createEnemyState({ kind: "trapezoid", lane: 3, x: 500, waveNumber: 1, waveWeight: 70, time: 0, finalDamageReduction: 0 }, () => .5);
   enemy.y = 400; enemy.entityId = "enemy:1";
@@ -52,9 +52,16 @@ test("each fireball has an independent 500ms target cooldown and skips untargeta
   const update = time => updateFireRing(tower, time, [enemy], null, (...hit) => hits.push(hit));
   update(0); assert.equal(hits.length, 3);
   update(100); assert.equal(hits.length, 3);
+  for (const time of [500, 749]) {
+    for (let i = 0; i < 3; i++) {
+      const point = fireRingPoint(tower.fireRing, i, time);
+      enemy.x = tower.x + point.x; enemy.y = tower.y + point.y; update(time);
+    }
+    assert.equal(hits.length, 3);
+  }
   for (let i = 0; i < 3; i++) {
-    const point = fireRingPoint(tower.fireRing, i, 500);
-    enemy.x = tower.x + point.x; enemy.y = tower.y + point.y; update(500);
+    const point = fireRingPoint(tower.fireRing, i, 750);
+    enemy.x = tower.x + point.x; enemy.y = tower.y + point.y; update(750);
   }
   assert.equal(hits.length, 6);
   assert.ok(hits.every(hit => hit[1] === 75 && hit[2] === 5000));

@@ -10,7 +10,7 @@ import { enemyIsBossCompanion } from "../registry/enemies";
 import { forEachSnapshot } from "./iteration";
 
 export const FIRE_RING_DURATION = 9000;
-export const FIRE_RING_HIT_INTERVAL = 500;
+export const FIRE_RING_HIT_INTERVAL = 750;
 export const FIRE_RING_BURN_DURATION = 5000;
 export const FIRE_BALL_RADIUS = 9;
 
