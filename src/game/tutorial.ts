@@ -42,5 +42,5 @@ export interface TutorialController {
 export function isTutorialMechanic(mechanic: LevelConfig["specialMechanic"]) {
   return mechanic === "tutorialBasics" || mechanic === "tutorialPractice" ||
     mechanic === "tutorialTowerTypes" || mechanic === "tutorialAutoUpgrade" ||
-    mechanic === "tutorialShifter" || mechanic === "tutorialDamage";
+    mechanic === "tutorialShifter" || mechanic === "tutorialDamage" || mechanic === "tutorialWords";
 }

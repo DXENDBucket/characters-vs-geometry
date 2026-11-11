@@ -731,8 +731,8 @@ test("survival records persist as best completed waves, never as cleared stages"
 test("newly unlocked stages expose their enemies before entry, and cards unlock at their configured clear", () => {
   const { progress, visibility } = fixture();
   progress.completeLevel("1-3");
-  assert.equal(progress.isLevelUnlocked("1-T1"), true);
-  progress.completeLevel("1-T1");
+  assert.equal(progress.isLevelUnlocked("1-T2"), true);
+  progress.completeLevel("1-T2");
   assert.equal(progress.isLevelUnlocked("1-4"), true);
   assert.equal(progress.isLevelCompleted("1-4"), false);
   assert.equal(progress.discoveredEnemies().enemies.has("square"), true);
@@ -760,7 +760,7 @@ test("old saves migrate without losing progress and malformed discovery values a
   assert.equal(progress.isLevelCompleted("0-4"), true);
   assert.equal(progress.isLevelCompleted("0-5"), true);
   assert.equal(progress.isLevelCompleted("0-6"), false);
-  assert.equal(progress.isLevelUnlocked("1-T1"), true);
+  assert.equal(progress.isLevelUnlocked("1-T2"), true);
   assert.equal(progress.isCardUnlocked("I"), true);
   assert.equal(progress.discoveredEnemies().enemies.has("square"), true);
   assert.equal(progress.discoveredEnemies().enemies.has("missing"), false);
@@ -779,7 +779,7 @@ test("inserting practice shifts old tutorial clears and flawless records exactly
   assert.equal(f.progress.isLevelUnlocked("0-5"), true);
   f.progress.completeLevel("0-5");
   const stored = JSON.parse(f.storage.get(storageKey));
-  assert.equal(stored.tutorialOrderVersion, 2);
+  assert.equal(stored.tutorialOrderVersion, 3);
   const reloaded = fixture(stored).progress;
   assert.equal(reloaded.isLevelCompleted("0-6"), false);
   assert.equal(reloaded.bestFlawlessDifficulty("0-4"), 3);
@@ -793,24 +793,46 @@ test("moving damage training preserves legacy clears, flawless ratings and the m
   const f = fixture({ version: 1, tutorialOrderVersion: 2, completedLevelIds: ["0-5", "0-6", "1-3"],
     allCardsUnlocked: false, flawlessDifficulties: { "0-6": [3, 7] } });
   assert.equal(f.progress.isLevelCompleted("0-6"), false);
-  assert.equal(f.progress.isLevelCompleted("1-T1"), true);
-  assert.equal(f.progress.bestFlawlessDifficulty("1-T1"), 7);
+  assert.equal(f.progress.isLevelCompleted("1-T2"), true);
+  assert.equal(f.progress.bestFlawlessDifficulty("1-T2"), 7);
   assert.equal(f.progress.isLevelUnlocked("1-4"), true);
   f.progress.completeLevel("1-4");
   const stored = JSON.parse(f.storage.get(storageKey));
   assert.equal(stored.completedLevelIds.includes("0-6"), false);
-  assert.equal(fixture(stored).progress.bestFlawlessDifficulty("1-T1"), 7);
+  assert.equal(fixture(stored).progress.bestFlawlessDifficulty("1-T2"), 7);
   const past = fixture({ version: 1, tutorialOrderVersion: 2, completedLevelIds: ["1-3", "1-4"], allCardsUnlocked: false }).progress;
   assert.equal(past.isLevelUnlocked("1-4"), true);
-  assert.equal(past.isLevelCompleted("1-T1"), true);
-  assert.equal(past.bestFlawlessDifficulty("1-T1"), undefined);
+  assert.equal(past.isLevelCompleted("1-T2"), true);
+  assert.equal(past.bestFlawlessDifficulty("1-T2"), undefined);
   const fresh = fixture().progress;
   fresh.completeLevel("0-5"); assert.equal(fresh.isLevelUnlocked("1-1"), true);
   fresh.completeLevel("1-3");
-  assert.equal(fresh.isLevelUnlocked("1-T1"), true);
+  assert.equal(fresh.isLevelUnlocked("1-T2"), true);
   assert.equal(fresh.isLevelUnlocked("1-4"), false);
-  fresh.completeLevel("1-T1"); assert.equal(fresh.isLevelUnlocked("1-4"), true);
+  fresh.completeLevel("1-T2"); assert.equal(fresh.isLevelUnlocked("1-4"), true);
   assert.equal(fresh.isCardUnlocked("t"), false);
+});
+
+test("word training follows 1-1 and legacy damage clears migrate once without granting word flawless ratings", () => {
+  const fresh = fixture();
+  fresh.progress.completeLevel("1-1");
+  assert.equal(fresh.progress.isLevelUnlocked("1-T1"), true);
+  assert.equal(fresh.progress.isLevelUnlocked("1-2"), false);
+  assert.equal(fresh.progress.isCardUnlocked("E"), true);
+  fresh.progress.completeLevel("1-T1");
+  assert.equal(fresh.progress.isLevelUnlocked("1-2"), true);
+  const saved = JSON.parse(fresh.storage.get(storageKey));
+  assert.equal(saved.tutorialOrderVersion, 3);
+  assert.equal(fixture(saved).progress.isLevelCompleted("1-T2"), false);
+  const legacy = fixture({ version: 1, tutorialOrderVersion: 2,
+    completedLevelIds: ["1-1", "1-2", "1-3", "1-T1"], flawlessDifficulties: { "1-T1": [5] } });
+  assert.equal(legacy.progress.isLevelCompleted("1-T1"), true);
+  assert.equal(legacy.progress.bestFlawlessDifficulty("1-T1"), undefined);
+  assert.equal(legacy.progress.bestFlawlessDifficulty("1-T2"), 5);
+  legacy.progress.completeLevel("1-4");
+  const reloaded = fixture(JSON.parse(legacy.storage.get(storageKey))).progress;
+  assert.equal(reloaded.bestFlawlessDifficulty("1-T2"), 5);
+  assert.equal(reloaded.bestFlawlessDifficulty("1-T1"), undefined);
 });
 
 test("unregistered enemy ranks survive save reload and reveal their family entry", () => {

@@ -433,6 +433,7 @@ export interface LevelConfig {
     | "tutorialTowerTypes"
     | "tutorialAutoUpgrade"
     | "tutorialShifter"
+    | "tutorialWords"
     | "tutorialDamage";
 }
 

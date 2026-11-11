@@ -28,7 +28,7 @@ try {
     };
     const stop = scene => { game.scene.stop(scene.sys.settings.key); game.scene.remove(scene.sys.settings.key); };
     const results = [];
-    for (const levelId of ["0-1", "0-2", "0-3", "1-T1"]) {
+    for (const levelId of ["0-1", "0-2", "0-3", "1-T2"]) {
       const scene = start({ levelId, seed: 885 }), checkpoints = [];
       const tick = (count = 1) => { for (let i = 0; i < count; i++) scene.update(0, 1000 / 60); };
       const take = label => {
@@ -52,7 +52,7 @@ try {
         tick();
       };
       take("initial");
-      if (levelId !== "1-T1") { control({ type: "debugMode", enabled: true }); control({ type: "debugChars" }); }
+      if (levelId !== "1-T2") { control({ type: "debugMode", enabled: true }); control({ type: "debugChars" }); }
       if (levelId === "0-1") {
         next(); until("producer"); deploy("X", 1, 1); until("attacker");
         deploy("A", 3, 2); until("incomingReady"); next(); take("firstWave");

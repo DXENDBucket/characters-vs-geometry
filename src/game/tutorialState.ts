@@ -3,6 +3,7 @@ import { damageLessons } from "./damageTutorialLessons";
 import { validTutorialInteraction, type TutorialInteraction } from "./tutorialInteraction";
 
 export const TUTORIAL_STEPS = {
+  tutorialWords: ["intro", "horizontal", "effect", "extend", "line", "vertical", "complete"],
   tutorialBasics: ["welcome", "producer", "attacker", "incomingReady", "firstWave", "defender", "blockingReady", "blockingWave", "upgrade", "reinforce", "finalReady", "finalWave", "complete"],
   tutorialTowerTypes: ["categories", "functionClass", "deployF", "fReady", "fActive", "deployG", "armingG", "gReady", "gActive", "complete"],
   tutorialAutoUpgrade: ["intro", "deploy", "selectAuto", "mark", "waiting", "controls", "batchMark", "batchClear", "selectErase", "erase", "complete"],
@@ -11,6 +12,7 @@ export const TUTORIAL_STEPS = {
 
 type StepState<K extends keyof typeof TUTORIAL_STEPS> = { kind: K; step: typeof TUTORIAL_STEPS[K][number] };
 export type TutorialState = { version: 1 } & (
+  StepState<"tutorialWords"> |
   StepState<"tutorialBasics"> |
   StepState<"tutorialTowerTypes"> & { fTowerId: string | null; gTowerId: string | null } |
   StepState<"tutorialAutoUpgrade"> & { towerId: string | null } |
@@ -28,6 +30,7 @@ const fields = (value: Record<string, unknown>, keys: string[]) => Object.keys(v
 const towerId = (value: unknown) => value === null || typeof value === "string" && value.length <= 40 &&
   parseBattleEntityId(value)?.kind === "tower";
 const references = {
+  tutorialWords: [],
   tutorialBasics: [], tutorialTowerTypes: ["fTowerId", "gTowerId"],
   tutorialAutoUpgrade: ["towerId"], tutorialShifter: ["singleTowerId", "groupATowerId", "groupBTowerId"]
 } as const;

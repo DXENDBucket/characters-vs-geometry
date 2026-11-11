@@ -49,7 +49,14 @@ current level. It reconnects state after units are restored and regenerates disp
 instructions, without calling update/advance or replaying wave-entry effects.
 Local tools and selection stay untouched.
 
-Damage training is now 1-T1, between 1-3 and 1-4. Its controller prepares real
+Word training is 1-T1, between 1-1 and 1-2. It uses a fixed A/X/E loadout and
+750 starting characters, with no enemy waves. Players build a horizontal AXE,
+place a distant A on its line, then reuse the existing E for a vertical AXE.
+Progress checks actual word matches and the derived ATK bonus. All seven steps
+are explicit checkpoint state. Progress order version 3 migrates old 1-T1/0-6
+damage records to 1-T2 without granting a new word-training flawless rating.
+
+Damage training is now 1-T2, between 1-3 and 1-4. Its controller prepares real
 towers and stationary enemy targets through `TutorialCombatDemonstration`, then
 runs the ordinary volley, projectile, hit and defense systems for six seconds.
 The view displays actual remaining HP. Demonstration setup runs only on explicit

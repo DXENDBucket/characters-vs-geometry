@@ -367,7 +367,7 @@ try {
   }
   await pages.host.evaluate(() => {
     const state = window.syncTest, participants = state.scene.session.snapshot().participants;
-    state.start({ levelId: "1-T1", seed: 92, participants });
+    state.start({ levelId: "1-T2", seed: 92, participants });
     state.host = state.scene.startSynchronization(); state.join("a"); state.join("b");
   });
   await pump(); await equal("tutorial join");

@@ -55,8 +55,8 @@ function checkpoint(f) {
   return restored;
 }
 
-test("all six lesson controllers and their state factories load without engine or DOM stubs", () => {
-  for (const kind of ["tutorialBasics", "tutorialPractice", "tutorialTowerTypes", "tutorialAutoUpgrade", "tutorialShifter", "tutorialDamage"]) {
+test("all lesson controllers and their state factories load without engine or DOM stubs", () => {
+  for (const kind of ["tutorialBasics", "tutorialPractice", "tutorialTowerTypes", "tutorialAutoUpgrade", "tutorialShifter", "tutorialDamage", "tutorialWords"]) {
     const f = fixture(kind); checkpoint(f);
     assert.ok(f.model.presentation.copy.titleKey);
     const original = f.model.snapshot();
@@ -153,7 +153,7 @@ test("damage demonstrations derive their displayed results from actual tower and
 });
 
 test("live damage lessons use actual volleys, preserve checkpoints and replay without a renderer", () => {
-  const runtime = createRuntime("1-T1", ["A", "I"]); runtime.initialize();
+  const runtime = createRuntime("1-T2", ["A", "I"]); runtime.initialize();
   const next = () => runtime.session.submit({ type: "control", actorId: "local", control: { type: "tutorialAdvance" } }, command => runtime.executeCommand(command));
   next();
   for (const [index, lesson] of damageLessons.entries()) {
@@ -179,14 +179,48 @@ test("live damage lessons use actual volleys, preserve checkpoints and replay wi
   assert.equal(runtimeChecksum(playback.snapshot("A")), runtimeChecksum(runtime.snapshot("A")));
 });
 
-test("1-T1 sits between 1-3 and 1-4 and replaces prologue damage training", () => {
+test("1-T2 sits between 1-3 and 1-4 and replaces prologue damage training", () => {
   const { levelNodes, getLevelConfig } = load("src/data/levels.ts");
   const index = levelNodes.findIndex(node => node.id === "1-3");
-  assert.deepEqual(levelNodes.slice(index, index + 3).map(node => node.id), ["1-3", "1-T1", "1-4"]);
+  assert.deepEqual(levelNodes.slice(index, index + 3).map(node => node.id), ["1-3", "1-T2", "1-4"]);
   assert.equal(levelNodes.some(node => node.id === "0-6"), false);
-  assert.equal(getLevelConfig("1-T1").specialMechanic, "tutorialDamage");
-  assert.equal(getLevelConfig("1-T1").unlockAfter, "1-3");
-  assert.deepEqual(getLevelConfig("1-T1").enemyKinds, ["circle", "square", "square3", "trapezoid"]);
+  assert.equal(getLevelConfig("1-T2").specialMechanic, "tutorialDamage");
+  assert.equal(getLevelConfig("1-T2").unlockAfter, "1-3");
+  assert.deepEqual(getLevelConfig("1-T2").enemyKinds, ["circle", "square", "square3", "trapezoid"]);
+});
+
+test("word lesson uses live AXE matches, extends the buff and shares E across both directions", () => {
+  const { levelNodes, getLevelConfig } = runtimeLoad("src/data/levels.ts");
+  const index = levelNodes.findIndex(node => node.id === "1-1");
+  assert.deepEqual(levelNodes.slice(index, index + 3).map(node => node.id), ["1-1", "1-T1", "1-2"]);
+  assert.equal(getLevelConfig("1-T1").unlockAfter, "1-1");
+  const runtime = createRuntime("1-T1", ["A", "X", "E"]); runtime.initialize();
+  const expected = value => assert.equal(runtime.world.tutorial.snapshot().step, value);
+  const checkpoint = () => {
+    const restored = cloneCheckpoint(runtime);
+    assert.equal(runtimeChecksum(restored.snapshot("A")), runtimeChecksum(runtime.snapshot("A")));
+    step(runtime); step(restored);
+    assert.equal(runtimeChecksum(restored.snapshot("A")), runtimeChecksum(runtime.snapshot("A")));
+  };
+  const send = command => runtime.session.submit(command, value => runtime.executeCommand(value));
+  const next = () => { send({ type: "control", actorId: "local", control: { type: "tutorialAdvance" } }); step(runtime); checkpoint(); };
+  const deploy = (card, lane, column) => {
+    send({ type: "operation", actorId: "local", operation: { type: "deploy", card, cell: { lane, column }, expected: null } });
+    step(runtime); checkpoint();
+  };
+  expected("intro"); checkpoint(); next(); expected("horizontal");
+  deploy("A", 3, 2); deploy("X", 3, 3); deploy("E", 3, 4); expected("effect");
+  next(); expected("extend"); step(runtime, 610); deploy("A", 3, 7); expected("line");
+  assert.ok(Math.abs(runtime.world.towers.find(t => t.column === 7).finalStats.attackPower - 460) < 1e-8);
+  next(); expected("vertical"); step(runtime, 610); deploy("A", 1, 4); deploy("X", 2, 4); expected("complete");
+  const shared = runtime.world.towers.filter(t => t.type === "E");
+  assert.equal(shared.length, 1); assert.equal(shared[0].wordAttackBonus, .15);
+  assert.equal(shared[0].finalStats.attackPower, shared[0].baseStats.attackPower * 1.15);
+  assert.equal(runtime.world.enemies.length, 0);
+  next(); assert.equal(runtime.world.result.outcome, "victory");
+  const replay = runtime.session.exportReplay(), { createIndependentBattle } = runtimeLoad("src/game/independentBattle.ts");
+  const playback = createIndependentBattle(replay, { playback: replay }); step(playback, replay.endTick);
+  assert.equal(runtimeChecksum(playback.snapshot("A")), runtimeChecksum(runtime.snapshot("A")));
 });
 
 test("0-2 is a five-wave single-lane practice with unmultiplied flag weight and a fixed loadout", () => {

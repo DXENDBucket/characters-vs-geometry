@@ -45,7 +45,7 @@ try {
       const b = window.__testGame.scene.getScene("GameScene").ui[name]; return { x: b.x, y: b.y };
     }, name); await click(p.x, p.y);
   };
-  await start("1-T1");
+  await start("1-T2");
   await page.evaluate(() => window.__testGame.scene.getScene("GameScene").submitPlayerControl("local", { type: "speed", speed: 4 }));
   await advance();
   for (let i = 0; i < 6; i++) {
@@ -64,7 +64,7 @@ try {
     await advance();
   }
   await advance();
-  assert(await page.evaluate(() => window.__testProgress.isLevelCompleted("1-T1")));
+  assert(await page.evaluate(() => window.__testProgress.isLevelCompleted("1-T2")));
   assert.equal(await page.evaluate(() => window.__testProgress.isCardUnlocked("t")), false);
   assert.equal(await page.evaluate(() => window.__testProgress.isLevelUnlocked("1-4")), true);
 

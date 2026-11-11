@@ -7,12 +7,15 @@ import { PRACTICE_TUTORIAL_LOADOUT, PracticeTutorialController } from "./practic
 import { SHIFTER_TUTORIAL_LOADOUT, ShifterTutorialController } from "./shifterTutorial";
 import { TOWER_TYPE_TUTORIAL_LOADOUT, TowerTypeTutorialController } from "./towerTypeTutorial";
 import type { TutorialController, TutorialRuntime } from "./tutorial";
+import { WORD_TUTORIAL_LOADOUT, WordTutorialController } from "./wordTutorial";
 
 export function tutorialLoadout(
   mechanic: LevelConfig["specialMechanic"],
   fallback?: CardId[]
 ) {
   switch (mechanic) {
+    case "tutorialWords":
+      return [...WORD_TUTORIAL_LOADOUT];
     case "tutorialBasics":
       return [...BASIC_TUTORIAL_LOADOUT];
     case "tutorialPractice":
@@ -35,6 +38,8 @@ export function createTutorialController(
   runtime: TutorialRuntime
 ): TutorialController | null {
   switch (mechanic) {
+    case "tutorialWords":
+      return new WordTutorialController(runtime);
     case "tutorialBasics":
       return new BasicTutorialController(runtime);
     case "tutorialPractice":

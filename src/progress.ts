@@ -15,7 +15,7 @@ const SAVE_VERSION = 1;
 
 interface StoredProgress {
   version: typeof SAVE_VERSION;
-  tutorialOrderVersion: 2;
+  tutorialOrderVersion: 3;
   completedLevelIds: string[];
   allCardsUnlocked: boolean;
   seenEnemyKinds: EnemyKind[];
@@ -251,7 +251,7 @@ function progress() {
 }
 
 function emptyProgress(): StoredProgress {
-  return { version: SAVE_VERSION, tutorialOrderVersion: 2, completedLevelIds: [], allCardsUnlocked: false, seenEnemyKinds: [], seenBossKinds: [], bestWaves: {}, bestBossRanks: {}, bestWavesByDifficulty: {}, bestBossRanksByDifficulty: {}, flawlessDifficulties: {} };
+  return { version: SAVE_VERSION, tutorialOrderVersion: 3, completedLevelIds: [], allCardsUnlocked: false, seenEnemyKinds: [], seenBossKinds: [], bestWaves: {}, bestBossRanks: {}, bestWavesByDifficulty: {}, bestBossRanksByDifficulty: {}, flawlessDifficulties: {} };
 }
 
 function readProgress(): StoredProgress {
@@ -266,7 +266,7 @@ function readProgress(): StoredProgress {
       return emptyProgress();
     }
 
-    if (parsed.tutorialOrderVersion !== 2) {
+    if ((parsed.tutorialOrderVersion ?? 0) < 2) {
       const renumber = (id: string) => /^0-[2-5]$/.test(id) ? `0-${Number(id.slice(2)) + 1}` : id;
       const previous = Array.isArray(parsed.completedLevelIds)
         ? parsed.completedLevelIds.filter((id): id is string => typeof id === "string") : [];
@@ -277,23 +277,23 @@ function readProgress(): StoredProgress {
         .map(([id, values]) => [renumber(id), values]));
     }
 
-    // Damage training moved from the prologue to the gap between 1-3 and 1-4.
-    if (Array.isArray(parsed.completedLevelIds) && parsed.completedLevelIds.includes("0-6")) {
-      parsed.completedLevelIds = parsed.completedLevelIds.map(id => id === "0-6" ? "1-T1" : id);
-      const previous = parsed.flawlessDifficulties?.["0-6"];
-      if (Array.isArray(previous)) {
-        const current = parsed.flawlessDifficulties?.["1-T1"];
-        parsed.flawlessDifficulties = { ...parsed.flawlessDifficulties,
-          "1-T1": [...new Set([...(Array.isArray(current) ? current : []), ...previous])] };
-      }
+    // Old 1-T1 (and the earlier 0-6) is damage training, not the new word lesson.
+    const renumberDamage = (id: string) => id === "0-6" || id === "1-T1" && (parsed.tutorialOrderVersion ?? 0) < 3 ? "1-T2" : id;
+    if (Array.isArray(parsed.completedLevelIds)) parsed.completedLevelIds = parsed.completedLevelIds.map(renumberDamage);
+    const migratedFlawless: Record<string, number[]> = Object.create(null);
+    for (const [id, values] of Object.entries(parsed.flawlessDifficulties ?? {})) {
+      if (Array.isArray(values)) migratedFlawless[renumberDamage(id)] = [...new Set([...(migratedFlawless[renumberDamage(id)] ?? []), ...values])];
     }
+    parsed.flawlessDifficulties = migratedFlawless;
     const completed = new Set(
       Array.isArray(parsed.completedLevelIds)
         ? parsed.completedLevelIds.filter((id): id is string => typeof id === "string" && knownLevelIds.has(id))
         : []
     );
-    const damageTutorialIndex = completableNodes.findIndex(node => node.id === "1-T1");
-    if (completableNodes.slice(damageTutorialIndex + 1).some(node => completed.has(node.id))) completed.add("1-T1");
+    for (const tutorialId of ["1-T1", "1-T2"]) {
+      const index = completableNodes.findIndex(node => node.id === tutorialId);
+      if (completableNodes.slice(index + 1).some(node => completed.has(node.id))) completed.add(tutorialId);
+    }
     // Existing saves keep their established chapter access when tutorial operations are added.
     if ([...completed].some((id) => !id.startsWith("0-"))) {
       completed.add("0-1");
@@ -304,7 +304,7 @@ function readProgress(): StoredProgress {
     }
     return {
       version: SAVE_VERSION,
-      tutorialOrderVersion: 2,
+      tutorialOrderVersion: 3,
       completedLevelIds: levelNodes.map((node) => node.id).filter((id) => completed.has(id)),
       allCardsUnlocked: parsed.allCardsUnlocked === true,
       flawlessDifficulties: Object.fromEntries(completableNodes.filter(node => completed.has(node.id)).flatMap(node => {

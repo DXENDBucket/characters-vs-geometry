@@ -316,9 +316,16 @@ Debug Mode is disabled by default and persists locally from Settings. When disab
 - Demonstrates a single-tower shift, the `15s` base cooldown, placement ghosts, and invalid-destination behavior.
 - Demonstrates `Ctrl + left-click` multi-selection, the upper-left anchor, preserved relative positions, and compounded cooldown growth.
 
-## Level 1-T1 Tutorial: Damage and Defense
+## Level 1-T1 Tutorial: Words
 
-- Replaces 0-6 and sits between 1-3 and 1-4. Old 0-6 clears and flawless records migrate to 1-T1; the prologue now ends at 0-5.
+- Sits between 1-1 and 1-2, with a fixed `A / X / E` loadout and `750` starting characters. No enemy waves.
+- Build a horizontal AXE, then place A farther along its row to demonstrate the full-line +15% ATK bonus.
+- Place A and X above the existing E to form a vertical AXE sharing that E. Both words activate, but the shared E receives the same word bonus only once.
+- Introduces diagonal/reverse reading, case-insensitive matching and the Words encyclopedia tab.
+
+## Level 1-T2 Tutorial: Damage and Defense
+
+- Replaces 0-6 and the former 1-T1, still between 1-3 and 1-4. Old damage clears and flawless records migrate to 1-T2; the prologue ends at 0-5.
 - Six-second demonstrations use real towers, projectiles, hit detection and defenses. Training enemies are stationary and do not retaliate. No permanent card unlocks are granted.
 - Demonstrates A against Circle I and Square III, then compares level-5 A and I against identical Square I targets on separate rows.
 - Trapezoid I demonstrates magic resistance; A temporarily borrows t's true-damage attachment without unlocking t. True damage still obeys invincibility and all-damage reduction.
