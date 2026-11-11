@@ -20,6 +20,7 @@ interface StoredProgress {
   allCardsUnlocked: boolean;
   seenEnemyKinds: EnemyKind[];
   seenBossKinds: BossKind[];
+  readEncyclopediaIds: string[];
   bestWaves: Record<string, number>;
   bestBossRanks: Record<string, number>;
   bestWavesByDifficulty: Record<string, Record<string, number>>;
@@ -42,8 +43,33 @@ const completableNodes = levelNodes.filter(node => !getLevelConfig(node.id).surv
 const knownLevelIds = new Set(completableNodes.map((node) => node.id));
 const allCardIds = Object.keys(cardUnlockRequirements) as CardId[];
 let cachedProgress: StoredProgress | null = null;
+let progressRevision = 0;
+const progressListeners = new Set<() => void>();
 
-export function reloadProgress() { cachedProgress = null; }
+export function reloadProgress() { cachedProgress = null; notifyProgressChanged(); }
+export function getProgressRevision() { return progressRevision; }
+export function subscribeProgress(listener: () => void) {
+  progressListeners.add(listener);
+  return () => { progressListeners.delete(listener); };
+}
+function notifyProgressChanged() {
+  progressRevision++;
+  for (const listener of [...progressListeners]) listener();
+}
+
+export function hasReadEncyclopediaEntry(id: string) {
+  return progress().readEncyclopediaIds.includes(id);
+}
+
+export function markEncyclopediaEntryRead(id: string) {
+  if (!validReadEncyclopediaId(id) || hasReadEncyclopediaEntry(id)) return;
+  const state = progress();
+  writeProgress({ ...state, readEncyclopediaIds: [...state.readEncyclopediaIds, id] });
+}
+
+function validReadEncyclopediaId(id: unknown): id is string {
+  return typeof id === "string" && /^(tower|word):.{1,64}$/.test(id);
+}
 
 export function isLevelCompleted(levelId: string) {
   return progress().completedLevelIds.includes(levelId);
@@ -229,6 +255,7 @@ export function resetProgress() {
   } catch {
     // Progress still resets for the current session when storage is unavailable.
   }
+  notifyProgressChanged();
 }
 
 export function getProgressSummary(): ProgressSummary {
@@ -251,7 +278,7 @@ function progress() {
 }
 
 function emptyProgress(): StoredProgress {
-  return { version: SAVE_VERSION, tutorialOrderVersion: 3, completedLevelIds: [], allCardsUnlocked: false, seenEnemyKinds: [], seenBossKinds: [], bestWaves: {}, bestBossRanks: {}, bestWavesByDifficulty: {}, bestBossRanksByDifficulty: {}, flawlessDifficulties: {} };
+  return { version: SAVE_VERSION, tutorialOrderVersion: 3, completedLevelIds: [], allCardsUnlocked: false, seenEnemyKinds: [], seenBossKinds: [], readEncyclopediaIds: [], bestWaves: {}, bestBossRanks: {}, bestWavesByDifficulty: {}, bestBossRanksByDifficulty: {}, flawlessDifficulties: {} };
 }
 
 function readProgress(): StoredProgress {
@@ -315,6 +342,8 @@ function readProgress(): StoredProgress {
       })),
       seenEnemyKinds: Array.isArray(parsed.seenEnemyKinds) ? [...new Set(parsed.seenEnemyKinds.filter(isEnemyKind))] : [],
       seenBossKinds: validStoredKinds(parsed.seenBossKinds, CUBE_BOSS_STATS),
+      readEncyclopediaIds: Array.isArray(parsed.readEncyclopediaIds)
+        ? [...new Set(parsed.readEncyclopediaIds.filter(validReadEncyclopediaId))] : [],
       // Legacy totals have no difficulty metadata; retain them without inventing per-difficulty results.
       bestWavesByDifficulty: readEndlessRecords(parsed.bestWavesByDifficulty, false),
       bestBossRanksByDifficulty: readEndlessRecords(parsed.bestBossRanksByDifficulty, true),
@@ -369,4 +398,5 @@ function writeProgress(state: StoredProgress) {
   } catch {
     // Keep the in-memory state usable even if persistence is blocked.
   }
+  notifyProgressChanged();
 }

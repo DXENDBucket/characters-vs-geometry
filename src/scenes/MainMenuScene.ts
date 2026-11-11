@@ -1,4 +1,6 @@
 import Phaser from "phaser";
+import { hasUnreadEncyclopedia } from "../encyclopediaNotifications";
+import { createUnreadBadge } from "../render/unreadBadge";
 import { playUiClick } from "../audio/player";
 import { GAME_HEIGHT, GAME_WIDTH, palette, uiTextColors } from "../config";
 import { t } from "../i18n";
@@ -99,6 +101,7 @@ export class MainMenuScene extends Phaser.Scene {
     this.addMenuItem(centerX, startY, t("menu.singlePlayer"), () => navigateToScene(this, "ChapterGroupSelectScene"));
     this.addMenuItem(centerX, startY + spacing, t("menu.multiplayer"), () => navigateToScene(this, "CoopScene"));
     this.addMenuItem(centerX, startY + spacing * 2, t("button.encyclopedia"), () => navigateToScene(this, "EncyclopediaScene"));
+    this.root.add(createUnreadBadge(this, centerX + 150, startY + spacing * 2, hasUnreadEncyclopedia).setData("scope", "global"));
     this.addMenuItem(centerX, startY + spacing * 3, t("button.settings"), () => {
       navigateToScene(this, "SettingsScene", { returnScene: "MainMenuScene" });
     });

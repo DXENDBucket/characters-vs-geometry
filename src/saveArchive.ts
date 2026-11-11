@@ -41,6 +41,8 @@ function validateEntry(key: string, raw: string) {
     if (value.version !== 1 || !validList(value.completedLevelIds, progressLevelId) || typeof value.allCardsUnlocked !== "boolean") throw new Error("Invalid progress");
     if (value.tutorialOrderVersion !== undefined && value.tutorialOrderVersion !== 2 && value.tutorialOrderVersion !== 3) throw new Error("Invalid tutorial order");
     if (value.seenEnemyKinds !== undefined && !validList(value.seenEnemyKinds, isEnemyKind)) throw new Error("Invalid enemies");
+    if (value.readEncyclopediaIds !== undefined && !validList(value.readEncyclopediaIds,
+      id => typeof id === "string" && /^(tower|word):.{1,64}$/.test(id))) throw new Error("Invalid encyclopedia reads");
     if (value.seenBossKinds !== undefined && !validList(value.seenBossKinds, kind => typeof kind === "string" && Object.hasOwn(CUBE_BOSS_STATS, kind))) throw new Error("Invalid bosses");
     if (value.flawlessDifficulties !== undefined && (!object(value.flawlessDifficulties) ||
         Object.entries(value.flawlessDifficulties).some(([id, difficulties]) => !progressLevelId(id) || levelConfigs[id === "0-6" ? "1-T2" : id].survival ||

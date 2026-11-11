@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { hasUnreadEncyclopedia } from "../encyclopediaNotifications";
 import { navigateToScene } from "../render/sceneNavigation";
 import { drawDelBoss } from "../render/delBoss";
 import { bindButtonHover } from "../render/buttonHover";
@@ -110,7 +111,7 @@ export class LevelSelectScene extends Phaser.Scene {
     this.encyclopediaPanel = new EncyclopediaPanel(this);
     createHeaderNavigation(this, [
       { label: t("button.back"), run: () => navigateToScene(this, "ChapterSelectScene", { groupId: groupForChapter(this.selectedChapterId).id }) },
-      { label: t("button.encyclopedia"), run: () => this.encyclopediaPanel.open("enemies") },
+      { label: t("button.encyclopedia"), run: () => this.encyclopediaPanel.open("enemies"), unread: hasUnreadEncyclopedia },
       { label: t("button.settings"), run: () => this.openSettings() }
     ]);
     this.createStartButton();

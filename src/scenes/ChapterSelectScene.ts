@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { hasUnreadEncyclopedia } from "../encyclopediaNotifications";
 import { navigateToScene } from "../render/sceneNavigation";
 import { bindButtonHover } from "../render/buttonHover";
 import { createPageHeading, createHeaderNavigation } from "../render/pageHeader";
@@ -68,7 +69,7 @@ export class ChapterSelectScene extends Phaser.Scene {
     this.encyclopediaPanel = new EncyclopediaPanel(this);
     createHeaderNavigation(this, [
       { label: t("button.back"), run: () => this.goToGroups() },
-      { label: t("button.encyclopedia"), run: () => this.encyclopediaPanel.open("enemies") },
+      { label: t("button.encyclopedia"), run: () => this.encyclopediaPanel.open("enemies"), unread: hasUnreadEncyclopedia },
       { label: t("button.settings"), run: () => this.openSettings() }
     ]);
     this.input.keyboard?.on("keydown-ESC", this.goToGroups, this);

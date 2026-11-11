@@ -1,4 +1,6 @@
 import Phaser from "phaser";
+import { hasUnreadEncyclopedia, isEncyclopediaEntryUnread, readEncyclopediaEntry } from "../encyclopediaNotifications";
+import { createUnreadBadge } from "./unreadBadge";
 import { createDelIcon } from "./delBoss";
 import { wordEncyclopediaEntries } from "../wordEncyclopedia";
 import { playUiClick } from "../audio/player";
@@ -52,12 +54,14 @@ interface EncyclopediaTabButton {
   tab: EncyclopediaTab;
   frame: Phaser.GameObjects.Rectangle;
   label: Phaser.GameObjects.Text;
+  badge: Phaser.GameObjects.Text;
 }
 
 interface EncyclopediaCardCaseButton {
   letterCase: CardLetterCase;
   frame: Phaser.GameObjects.Rectangle;
   label: Phaser.GameObjects.Text;
+  badge: Phaser.GameObjects.Text;
 }
 
 interface EncyclopediaStatModeButton {
@@ -153,12 +157,12 @@ export class EncyclopediaPanel {
     return this.openState;
   }
 
-  open(tab: EncyclopediaTab) {
+  open(tab: EncyclopediaTab, preferredEntryId?: string) {
     this.dragMoved = false;
     this.suppressClickUntil = 0;
     this.openState = true;
     this.overlay.setVisible(true);
-    this.setTab(tab);
+    this.setTab(tab, preferredEntryId);
   }
 
   openEnemy(kind: EnemyKind) {
@@ -172,7 +176,7 @@ export class EncyclopediaPanel {
   openTower(id: CardId) {
     this.cardCase = cardLetterCase(id);
     this.previewLevel = 1;
-    this.open("towers");
+    this.open("towers", `tower:${id}`);
     const entries = this.currentEntries();
     const index = entries.findIndex(entry => entry.card?.id === id);
     if (index < 0) return;
@@ -191,7 +195,7 @@ export class EncyclopediaPanel {
   private openMatchingEnemy(matches: (entry: EncyclopediaEntry) => boolean) {
     const target = visibleEncyclopediaEntries(enemyEncyclopediaEntries()).find(matches);
     if (target) this.enemyGroupId = enemyEncyclopediaGroup(target);
-    this.open("enemies");
+    this.open("enemies", target ? this.entryId(target) : undefined);
     const entries = this.currentEntries();
     const index = entries.findIndex(matches);
     if (index < 0) return;
@@ -336,12 +340,19 @@ export class EncyclopediaPanel {
       mechanicTab.label,
       wordTab.frame,
       wordTab.label,
+      enemyTab.badge,
+      towerTab.badge,
+      mechanicTab.badge,
+      wordTab.badge,
       upperCaseButton.frame,
       upperCaseButton.label,
       lowerCaseButton.frame,
       lowerCaseButton.label,
       asciiButton.frame,
       asciiButton.label,
+      upperCaseButton.badge,
+      lowerCaseButton.badge,
+      asciiButton.badge,
       this.enemyGroupControls,
       coarseModeButton.frame,
       coarseModeButton.label,
@@ -397,7 +408,9 @@ export class EncyclopediaPanel {
     frame.on("pointerdown", () => this.setTab(tab));
     label.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.setTab(tab));
     bindButtonHover(frame, [label]);
-    const button = { tab, frame, label };
+    const badge = createUnreadBadge(this.scene, x + 119, y - 8, () => hasUnreadEncyclopedia(tab))
+      .setData("scope", `tab:${tab}`);
+    const button = { tab, frame, label, badge };
     this.tabs.push(button);
     return button;
   }
@@ -420,7 +433,9 @@ export class EncyclopediaPanel {
     frame.on("pointerdown", () => this.setCardCase(letterCase));
     label.setInteractive({ useHandCursor: true }).on("pointerdown", () => this.setCardCase(letterCase));
     bindButtonHover(frame, [label]);
-    const button = { letterCase, frame, label };
+    const badge = createUnreadBadge(this.scene, x + 36, y - 9,
+      () => this.tab === "towers" && hasUnreadEncyclopedia("towers", letterCase)).setData("scope", `case:${letterCase}`);
+    const button = { letterCase, frame, label, badge };
     this.cardCaseButtons.push(button);
     return button;
   }
@@ -448,14 +463,14 @@ export class EncyclopediaPanel {
     return button;
   }
 
-  private setTab(tab: EncyclopediaTab) {
+  private setTab(tab: EncyclopediaTab, preferredEntryId?: string) {
     this.cancelLevelHolds.forEach(cancel => cancel());
     this.tab = tab;
     this.updateTabs();
     this.updateCardCaseButtons();
     this.updateEnemyGroupButtons();
     this.updateStatModeButtons();
-    this.rebuildGrid();
+    this.rebuildGrid(preferredEntryId);
   }
 
   private setCardCase(letterCase: CardLetterCase) {
@@ -527,6 +542,7 @@ export class EncyclopediaPanel {
       const selected = button.letterCase === this.cardCase;
       button.frame.setVisible(visible);
       button.label.setVisible(visible);
+      button.badge.setVisible(visible && hasUnreadEncyclopedia("towers", button.letterCase));
       button.frame.setStrokeStyle(selected ? 3 : 2, selected ? palette.white : palette.dim, selected ? 1 : 0.7);
       button.frame.setFillStyle(selected ? palette.panel : palette.black, selected ? 1 : 0.78);
       button.label.setAlpha(selected ? 1 : 0.78);
@@ -611,6 +627,8 @@ export class EncyclopediaPanel {
     container.add(frame);
     this.addEntryIcon(container, entry, TILE_SIZE / 2, 42, 0.92);
     container.add(title);
+    container.add(createUnreadBadge(this.scene, TILE_SIZE - 12, 13, () => isEncyclopediaEntryUnread(id))
+      .setData("entryId", id));
 
     const openEntry = (pointer: Phaser.Input.Pointer) => {
       const position = this.pointerPosition(pointer);
@@ -714,6 +732,7 @@ export class EncyclopediaPanel {
 
     this.detailContentHeight = y + 18;
     this.setDetailScroll(0);
+    readEncyclopediaEntry(entry);
   }
 
   private drawDetailTable(entry: EncyclopediaEntry, y: number) {
