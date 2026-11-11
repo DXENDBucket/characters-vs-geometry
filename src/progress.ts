@@ -277,11 +277,23 @@ function readProgress(): StoredProgress {
         .map(([id, values]) => [renumber(id), values]));
     }
 
+    // Damage training moved from the prologue to the gap between 1-3 and 1-4.
+    if (Array.isArray(parsed.completedLevelIds) && parsed.completedLevelIds.includes("0-6")) {
+      parsed.completedLevelIds = parsed.completedLevelIds.map(id => id === "0-6" ? "1-T1" : id);
+      const previous = parsed.flawlessDifficulties?.["0-6"];
+      if (Array.isArray(previous)) {
+        const current = parsed.flawlessDifficulties?.["1-T1"];
+        parsed.flawlessDifficulties = { ...parsed.flawlessDifficulties,
+          "1-T1": [...new Set([...(Array.isArray(current) ? current : []), ...previous])] };
+      }
+    }
     const completed = new Set(
       Array.isArray(parsed.completedLevelIds)
         ? parsed.completedLevelIds.filter((id): id is string => typeof id === "string" && knownLevelIds.has(id))
         : []
     );
+    const damageTutorialIndex = completableNodes.findIndex(node => node.id === "1-T1");
+    if (completableNodes.slice(damageTutorialIndex + 1).some(node => completed.has(node.id))) completed.add("1-T1");
     // Existing saves keep their established chapter access when tutorial operations are added.
     if ([...completed].some((id) => !id.startsWith("0-"))) {
       completed.add("0-1");
@@ -289,7 +301,6 @@ function readProgress(): StoredProgress {
       completed.add("0-3");
       completed.add("0-4");
       completed.add("0-5");
-      completed.add("0-6");
     }
     return {
       version: SAVE_VERSION,

@@ -1,9 +1,12 @@
 import type Phaser from "phaser";
-import { BOARD_X, BOARD_Y, BOARD_WIDTH, BOARD_HEIGHT, palette, uiTextColors } from "../config";
+import { BOARD_X, BOARD_Y, BOARD_WIDTH, BOARD_HEIGHT, CELL_HEIGHT, CELL_WIDTH, palette, uiTextColors } from "../config";
 import { DAMAGE_SYMBOLS, t } from "../i18n";
 import { createUnitBorder } from "./unitShapes";
 import type { UnitCategory } from "../types";
-import { damageLessons, damageLessonResult } from "../game/damageTutorialLessons";
+import { damageLessons, damageRowResult } from "../game/damageTutorialLessons";
+import type { TutorialPresentation } from "../game/tutorialPresentation";
+import { DEMO_TARGET_COLUMN } from "../game/tutorialCombat";
+import { getEnemyDisplayName } from "../enemyDisplayName";
 
 const CATEGORY_ITEMS: Array<{ category: UnitCategory; labelKey: string }> = [
   { category: "production", labelKey: "tutorial.types.category.production" },
@@ -49,13 +52,10 @@ export function createCategoryLegend(scene: Phaser.Scene) {
   return scene.add.container(centerX, centerY, children).setDepth(168);
 }
 
-export function drawDamageTutorial(scene: Phaser.Scene, diagram: Phaser.GameObjects.Container, index: number, fired: boolean) {
-  const lesson = damageLessons[index];
+export function drawDamageTutorial(scene: Phaser.Scene, diagram: Phaser.GameObjects.Container,
+  state: NonNullable<TutorialPresentation["damage"]>) {
+  const lesson = damageLessons[state.index];
   diagram.removeAll(true);
-  const backdrop = scene.add.rectangle(BOARD_X, BOARD_Y, BOARD_WIDTH, BOARD_HEIGHT, palette.black, .98)
-    .setOrigin(0).setInteractive();
-  backdrop.on("pointerdown", (_p: unknown, _x: number, _y: number, event: Phaser.Types.Input.EventData) => event.stopPropagation());
-  diagram.add(backdrop);
   const text = (x: number, y: number, value: string, size = 20, color = uiTextColors.primary, width = BOARD_WIDTH - 72) => {
     const label = scene.add.text(x, y, value, { fontFamily: "monospace", fontSize: `${size}px`, color,
       wordWrap: { width, useAdvancedWrap: true }, lineSpacing: 6 });
@@ -73,31 +73,18 @@ export function drawDamageTutorial(scene: Phaser.Scene, diagram: Phaser.GameObje
     text(BOARD_X + 36, BOARD_Y + BOARD_HEIGHT - 64, t("tutorial.damage.scope"), 14, uiTextColors.secondary);
     return;
   }
-  const result = damageLessonResult(lesson);
-  const color = lesson.type === "physical" ? palette.white : lesson.type === "magic" ? palette.magic : palette.gold;
-  const sourceX = BOARD_X + 160, targetX = BOARD_X + BOARD_WIDTH - 220, y = BOARD_Y + 210;
-  const shape = scene.add.graphics().lineStyle(3, color);
-  shape.strokeRect(sourceX - 34, y - 34, 68, 68);
-  shape.strokeRect(targetX - 42, y - 42, 84, 84);
-  if (fired) {
-    shape.lineBetween(sourceX + 34, y, targetX - 46, y);
-    shape.lineBetween(targetX - 62, y - 10, targetX - 46, y);
-    shape.lineBetween(targetX - 62, y + 10, targetX - 46, y);
-  }
-  diagram.add(shape);
-  text(sourceX - 10, y - 18, DAMAGE_SYMBOLS[lesson.type], 28);
-  text(BOARD_X + 36, BOARD_Y + 72, t("tutorial.damage.input", {
-    attack: lesson.attack, multiplier: lesson.multiplier * 100, hits: lesson.hits, raw: result.raw
-  }), 20);
-  text(sourceX - 110, y + 72, t(`tutorial.damage.${lesson.type}.title`), 18, uiTextColors.primary, 240);
-  text(targetX - 110, y + 72, t("tutorial.damage.target", { armor: lesson.armor, resistance: lesson.resistance }), 18, uiTextColors.primary, 220);
-  const hp = 1000 - (fired ? result.total : 0);
-  const bar = scene.add.rectangle(targetX - 90, y + 130, 180, 8, palette.dim).setOrigin(0, .5);
-  const fill = scene.add.rectangle(targetX - 90, y + 130, 180 * hp / 1000, 8, color).setOrigin(0, .5);
-  diagram.add([bar, fill]);
-  text(targetX - 90, y + 143, `${hp} / 1000`, 16, uiTextColors.secondary, 200);
-  text(BOARD_X + 36, BOARD_Y + 422, fired ? t("tutorial.damage.result", {
-    perHit: result.perHit, hits: lesson.hits, total: result.total
-  }) : t("tutorial.damage.ready"), 22);
-  text(BOARD_X + 36, BOARD_Y + BOARD_HEIGHT - 42, t("tutorial.damage.scope"), 13, uiTextColors.secondary);
+  lesson.rows.forEach((row, index) => {
+    const result = damageRowResult(row), hp = state.remainingHp[index] ?? result.maxHp;
+    const color = result.type === "physical" ? "#f5f5f5" : result.type === "magic" ? "#9fdcff" : "#ffd75a";
+    const y = BOARD_Y + (row.lane + .5) * CELL_HEIGHT;
+    text(BOARD_X + 36, y - 68, `${row.card} Lv.${row.level}  ${DAMAGE_SYMBOLS[result.type]}  ${t(`tutorial.damage.${result.type}.title`)}`, 20, color);
+    text(BOARD_X + 36, y + 44, t("tutorial.damage.liveHit", { raw: result.raw, perHit: Number(result.perHit.toFixed(2)),
+      lost: result.maxHp - hp }), 18, color, BOARD_WIDTH - 280);
+    const x = BOARD_X + (DEMO_TARGET_COLUMN + .5) * CELL_WIDTH;
+    text(x - 70, y - 70, getEnemyDisplayName(row.enemy), 16, uiTextColors.primary, 210);
+    text(x - 70, y + 32, `${hp} / ${result.maxHp}`, 16, uiTextColors.primary, 220);
+    text(x - 70, y + 58, t("tutorial.damage.defenses", { armor: result.armor, resistance: result.resistance }), 14, uiTextColors.secondary, 220);
+  });
+  text(BOARD_X + 36, BOARD_Y + BOARD_HEIGHT - 30,
+    t(state.running ? "tutorial.damage.running" : state.fired ? "tutorial.damage.observed" : "tutorial.damage.ready"), 14, uiTextColors.secondary);
 }

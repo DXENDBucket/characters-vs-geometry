@@ -316,12 +316,13 @@ Debug Mode is disabled by default and persists locally from Settings. When disab
 - Demonstrates a single-tower shift, the `15s` base cooldown, placement ghosts, and invalid-destination behavior.
 - Demonstrates `Ctrl + left-click` multi-selection, the upper-left anchor, preserved relative positions, and compounded cooldown growth.
 
-## Level 0-6 Tutorial
+## Level 1-T1 Tutorial: Damage and Defense
 
-- A safe, interactive damage lab using the same armor/resistance calculation as combat; no borrowed cards or permanent unlock changes.
-- Explains attack power times attack multiplier, physical damage and its 10% armor floor, magic damage and its 5% resistance floor, and true damage.
-- Compares individually resolved hits: four 100 physical hits vs. one 400 hit against 300 armor.
-- Examples exclude difficulty and special damage reduction; true damage does not bypass invincibility or all-damage reduction.
+- Replaces 0-6 and sits between 1-3 and 1-4. Old 0-6 clears and flawless records migrate to 1-T1; the prologue now ends at 0-5.
+- Six-second demonstrations use real towers, projectiles, hit detection and defenses. Training enemies are stationary and do not retaliate. No permanent card unlocks are granted.
+- Demonstrates A against Circle I and Square III, then compares level-5 A and I against identical Square I targets on separate rows.
+- Trapezoid I demonstrates magic resistance; A temporarily borrows t's true-damage attachment without unlocking t. True damage still obeys invincibility and all-damage reduction.
+- F's ten pulses against Square III show why armor is applied separately to every hit. Live labels show actual remaining HP and total damage.
 - Completion rewards now show concise character introductions with direct encyclopedia links and paging for multiple unlocks.
 
 ## Level 1-1 Weight Growth

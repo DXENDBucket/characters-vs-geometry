@@ -102,7 +102,7 @@ export class GuidedTutorialView {
       const key = JSON.stringify(presentation.damage);
       if (key !== this.diagramKey) {
         this.diagramKey = key;
-        drawDamageTutorial(this.runtime.scene, this.diagram, presentation.damage.index, presentation.damage.fired);
+        drawDamageTutorial(this.runtime.scene, this.diagram, presentation.damage);
       }
     }
     const alpha = this.beginHighlights();

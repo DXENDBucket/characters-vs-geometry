@@ -3,6 +3,7 @@ import type { TowerState } from "./towerState";
 import type { EnemyState } from "./enemyState";
 import type { TutorialState } from "./tutorialState";
 import type { TutorialPresentation } from "./tutorialPresentation";
+import type { TutorialCombatRow } from "./damageTutorialLessons";
 export { TutorialPresentation, type GuidedTutorialCopy } from "./tutorialPresentation";
 
 export interface TutorialEnemySpawn { kind: EnemyKind; lane: number; x?: number }
@@ -21,6 +22,11 @@ export interface TutorialRuntime {
   getBattleTime(): number;
   getToolState(): TutorialToolState;
   spawnWave(spawns: TutorialEnemySpawn[]): void;
+  combatDemo?: {
+    prepare(rows: readonly TutorialCombatRow[]): void;
+    start(rows: readonly TutorialCombatRow[]): void;
+    stop(): void;
+  };
   finish(): void;
 }
 export interface TutorialController {

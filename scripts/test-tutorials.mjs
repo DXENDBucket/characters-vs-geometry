@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createTypeScriptLoader } from "./helpers/load-typescript.mjs";
+import { createRuntime, step, cloneCheckpoint, battleChecksum as runtimeChecksum, load as runtimeLoad } from "./helpers/battle-runtime.mjs";
 const load = createTypeScriptLoader();
-const { damageLessons, damageLessonResult } = load("src/game/damageTutorialLessons.ts");
+const { damageLessons, damageRowResult, DAMAGE_DEMONSTRATION_MS } = load("src/game/damageTutorialLessons.ts");
 const { createTutorialController } = load("src/game/tutorialRegistry.ts");
 const { copyTutorialCheckpoint } = load("src/game/tutorialState.ts");
 const { createTowerState } = load("src/game/towerState.ts");
@@ -19,6 +20,16 @@ function fixture(kind, saved) {
       autoUpgradeEnabled: true, shifterMode: data.tool === "shifter", shifterReadyRatio: data.ready,
       shifterSelection: data.towers.filter(tower => data.selected.includes(tower.entityId)) }),
     spawnWave: spawns => { events.push(spawns); data.enemies.push(...structuredClone(spawns)); },
+    combatDemo: {
+      prepare: rows => {
+        data.towers.length = 0; data.enemies.length = 0;
+        for (const row of rows) {
+          add(row.card, row.lane, 2).level = row.level;
+          data.enemies.push({ kind: row.enemy, lane: row.lane, hp: damageRowResult(row).maxHp });
+        }
+      },
+      start: () => {}, stop: () => {}
+    },
     finish: () => events.push("finish")
   });
   const add = (id, lane, column) => {
@@ -96,6 +107,9 @@ test("practice wave gating and all damage demonstrations are explicit checkpoint
   for (let index = 0; index < damageLessons.length; index++) {
     checkpoint(damage); assert.equal(damage.model.index, index); assert.equal(damage.model.fired, false);
     damage.model.advance(); checkpoint(damage); assert.equal(damage.model.fired, true);
+    const running = damage.model.snapshot(); damage.model.advance(); assert.deepEqual(damage.model.snapshot(), running);
+    damage.data.time += DAMAGE_DEMONSTRATION_MS;
+    checkpoint(damage); assert.equal(damage.model.snapshot().startedAt, null);
     damage.model.advance();
   }
   checkpoint(damage); damage.model.advance(); assert.deepEqual(damage.events, ["finish"]);
@@ -133,20 +147,46 @@ test("tutorial checkpoint validation bounds references and includes lesson obser
   assert.equal(valid.interaction.selected.length, 2);
 });
 
-test("damage lab uses combat defenses and resolves each hit separately", () => {
-  assert.deepEqual(damageLessons.map(lesson => damageLessonResult(lesson).total), [100, 40, 200, 400, 40]);
-  const magic = damageLessons.find(lesson => lesson.id === "magic");
-  assert.equal(damageLessonResult({ ...magic, resistance: 100 }).total, 20);
-  const pure = damageLessons.find(lesson => lesson.id === "true");
-  assert.equal(damageLessonResult({ ...pure, armor: 10000, resistance: 10000 }).total, 400);
+test("damage demonstrations derive their displayed results from actual tower and enemy definitions", () => {
+  assert.deepEqual(damageLessons.map(lesson => lesson.rows.map(row => Math.round(damageRowResult(row).perHit))),
+    [[300], [40], [100, 400], [300, 80], [400], [500]]);
 });
 
-test("0-6 follows the Shifter lesson without granting late-game cards", () => {
+test("live damage lessons use actual volleys, preserve checkpoints and replay without a renderer", () => {
+  const runtime = createRuntime("1-T1", ["A", "I"]); runtime.initialize();
+  const next = () => runtime.session.submit({ type: "control", actorId: "local", control: { type: "tutorialAdvance" } }, command => runtime.executeCommand(command));
+  next();
+  for (const [index, lesson] of damageLessons.entries()) {
+    assert.equal(runtime.world.tutorial.snapshot().index, index);
+    assert.deepEqual(runtime.world.towers.map(t => [t.type, t.level]), lesson.rows.map(row => [row.card, row.level]));
+    assert.ok(runtime.world.enemies.every(enemy => enemy.speed === 0 && enemy.hp === enemy.maxHp));
+    const before = runtime.world.enemies.map(enemy => enemy.hp);
+    next(); step(runtime, 180);
+    const restored = cloneCheckpoint(runtime);
+    step(runtime, 181); step(restored, 181);
+    assert.equal(runtimeChecksum(restored.snapshot("A")), runtimeChecksum(runtime.snapshot("A")), `${lesson.id}: checkpoint continuation`);
+    assert.equal(runtime.world.tutorial.snapshot().startedAt, null);
+    const damage = runtime.world.enemies.map((enemy, i) => before[i] - enemy.hp);
+    assert.ok(damage.every(value => value > 0), `${lesson.id}: real damage must be dealt`);
+    if (lesson.id === "magic") assert.equal(damage[1], damage[0] * 4);
+    if (lesson.id === "resistance") assert.ok(damage[0] > damage[1] * 3);
+    if (lesson.id === "hits") assert.equal(damage[0], 5000);
+    next();
+  }
+  next(); assert.equal(runtime.world.result.outcome, "victory");
+  const replay = runtime.session.exportReplay(), { createIndependentBattle } = runtimeLoad("src/game/independentBattle.ts");
+  const playback = createIndependentBattle(replay, { playback: replay }); step(playback, replay.endTick);
+  assert.equal(runtimeChecksum(playback.snapshot("A")), runtimeChecksum(runtime.snapshot("A")));
+});
+
+test("1-T1 sits between 1-3 and 1-4 and replaces prologue damage training", () => {
   const { levelNodes, getLevelConfig } = load("src/data/levels.ts");
-  const index = levelNodes.findIndex(node => node.id === "0-5");
-  assert.equal(levelNodes[index + 1].id, "0-6");
-  assert.equal(getLevelConfig("0-6").specialMechanic, "tutorialDamage");
-  assert.deepEqual(getLevelConfig("0-6").enemyKinds, []);
+  const index = levelNodes.findIndex(node => node.id === "1-3");
+  assert.deepEqual(levelNodes.slice(index, index + 3).map(node => node.id), ["1-3", "1-T1", "1-4"]);
+  assert.equal(levelNodes.some(node => node.id === "0-6"), false);
+  assert.equal(getLevelConfig("1-T1").specialMechanic, "tutorialDamage");
+  assert.equal(getLevelConfig("1-T1").unlockAfter, "1-3");
+  assert.deepEqual(getLevelConfig("1-T1").enemyKinds, ["circle", "square", "square3", "trapezoid"]);
 });
 
 test("0-2 is a five-wave single-lane practice with unmultiplied flag weight and a fixed loadout", () => {
@@ -157,7 +197,7 @@ test("0-2 is a five-wave single-lane practice with unmultiplied flag weight and 
   const { getDifficultyConfig } = real("src/config.ts");
   const level = getLevelConfig("0-2");
   assert.deepEqual(levelNodes.filter(node => node.id.startsWith("0-")).map(node => node.id),
-    ["0-1", "0-2", "0-3", "0-4", "0-5", "0-6"]);
+    ["0-1", "0-2", "0-3", "0-4", "0-5"]);
   assert.equal(level.specialMechanic, "tutorialPractice");
   assert.deepEqual(level.enemyKinds, ["circle", "triangle"]);
   assert.deepEqual(level.spawnLanes, [3]); assert.deepEqual(level.deployableLanes, [3]);
@@ -166,6 +206,6 @@ test("0-2 is a five-wave single-lane practice with unmultiplied flag weight and 
   assert.deepEqual([1, 2, 3, 4, 5].map(wave => waveWeightLimit(level, getDifficultyConfig(1), wave)), [10, 15, 20, 25, 30]);
   assert.equal(waveScheduleAction(level, 5, null, 1, 999999), "wait");
   assert.equal(waveScheduleAction(level, 5, null, 0, 999999), "complete");
-  assert.deepEqual([3, 4, 5, 6].map(id => getLevelConfig(`0-${id}`).specialMechanic),
-    ["tutorialTowerTypes", "tutorialAutoUpgrade", "tutorialShifter", "tutorialDamage"]);
+  assert.deepEqual([3, 4, 5].map(id => getLevelConfig(`0-${id}`).specialMechanic),
+    ["tutorialTowerTypes", "tutorialAutoUpgrade", "tutorialShifter"]);
 });

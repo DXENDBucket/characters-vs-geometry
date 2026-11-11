@@ -16,7 +16,7 @@ export type TutorialState = { version: 1 } & (
   StepState<"tutorialAutoUpgrade"> & { towerId: string | null } |
   StepState<"tutorialShifter"> & { singleTowerId: string | null; groupATowerId: string | null; groupBTowerId: string | null } |
   { kind: "tutorialPractice"; started: boolean } |
-  { kind: "tutorialDamage"; index: number; fired: boolean }
+  { kind: "tutorialDamage"; index: number; fired: boolean; startedAt: number | null }
 );
 export type TutorialKind = TutorialState["kind"];
 export interface TutorialCheckpoint { state: TutorialState; interaction: TutorialInteraction }
@@ -37,8 +37,9 @@ export function copyTutorialState<K extends TutorialKind>(value: unknown, kind: 
   if (kind === "tutorialPractice") {
     if (!fields(value, ["version", "kind", "started"]) || typeof value.started !== "boolean") throw new Error("Invalid tutorial state");
   } else if (kind === "tutorialDamage") {
-    if (!fields(value, ["version", "kind", "index", "fired"]) || !Number.isInteger(value.index) ||
+    if (!fields(value, ["version", "kind", "index", "fired", "startedAt"]) || !Number.isInteger(value.index) ||
         (value.index as number) < -1 || (value.index as number) > damageLessons.length || typeof value.fired !== "boolean" ||
+        (value.startedAt !== null && (typeof value.startedAt !== "number" || !Number.isFinite(value.startedAt) || value.startedAt < 0 || !value.fired)) ||
         ((value.index as number) < 0 || value.index === damageLessons.length) && value.fired) throw new Error("Invalid tutorial state");
   } else {
     if (!Object.hasOwn(TUTORIAL_STEPS, kind)) throw new Error("Invalid tutorial kind");

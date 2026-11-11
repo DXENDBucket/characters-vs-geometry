@@ -5,7 +5,7 @@ const { chromium } = await import(option("playwright") ? pathToFileURL(option("p
 const browser = await chromium.launch({ executablePath: option("browser"), headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 760 } }), errors = [];
-  page.on("pageerror", error => errors.push(error.message));
+  page.on("pageerror", error => { if (!errors.length) console.log(error.stack); errors.push(error.message); });
   await page.route("**/src/main.ts*", async route => {
     const response = await route.fetch();
     await route.fulfill({ response, body: await response.text() + "\nwindow.__testGame=game;" });
@@ -28,7 +28,7 @@ try {
     };
     const stop = scene => { game.scene.stop(scene.sys.settings.key); game.scene.remove(scene.sys.settings.key); };
     const results = [];
-    for (const levelId of ["0-1", "0-2", "0-3", "0-6"]) {
+    for (const levelId of ["0-1", "0-2", "0-3", "1-T1"]) {
       const scene = start({ levelId, seed: 885 }), checkpoints = [];
       const tick = (count = 1) => { for (let i = 0; i < count; i++) scene.update(0, 1000 / 60); };
       const take = label => {
@@ -52,7 +52,7 @@ try {
         tick();
       };
       take("initial");
-      if (levelId !== "0-6") { control({ type: "debugMode", enabled: true }); control({ type: "debugChars" }); }
+      if (levelId !== "1-T1") { control({ type: "debugMode", enabled: true }); control({ type: "debugChars" }); }
       if (levelId === "0-1") {
         next(); until("producer"); deploy("X", 1, 1); until("attacker");
         deploy("A", 3, 2); until("incomingReady"); next(); take("firstWave");
@@ -71,9 +71,10 @@ try {
         next(); tick(); take("firstWave"); deploy("A", 3, 2); deploy("B", 3, 5);
         tick(240); take("running");
       } else {
-        next(); take("firstDiagram");
-        for (let index = 0; index < 5; index++) {
-          next(); take(`fired-${index}`); next(); take(`next-${index}`);
+        next(); take("firstDemonstration");
+        for (let index = 0; index < 6; index++) {
+          next(); tick(180); take(`firing-${index}`);
+          tick(181); take(`fired-${index}`); next(); take(`next-${index}`);
         }
         next(); check(scene.gameOver, "Damage lesson did not finish");
       }
@@ -105,5 +106,5 @@ try {
     }
     return results;
   });
-  assert.deepEqual(errors, []); console.log("Tutorial checkpoints and view-free continuation passed", results);
+  assert.deepEqual([...new Set(errors)], []); console.log("Tutorial checkpoints and view-free continuation passed", results);
 } finally { await browser.close(); }

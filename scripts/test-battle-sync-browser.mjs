@@ -359,7 +359,7 @@ try {
   });
   await pump(); content.movement = await equal("network movement continuation");
 
-  // A new battle gets new clients/connection scopes. Complete the actual damage tutorial at tick zero.
+  // A new battle gets new clients/connection scopes, including live tutorial demonstrations.
   await pages.host.evaluate(() => window.syncTest.host.close());
   for (const role of ["a", "b"]) {
     mail[role].length = 0;
@@ -367,17 +367,23 @@ try {
   }
   await pages.host.evaluate(() => {
     const state = window.syncTest, participants = state.scene.session.snapshot().participants;
-    state.start({ levelId: "0-6", seed: 92, participants });
+    state.start({ levelId: "1-T1", seed: 92, participants });
     state.host = state.scene.startSynchronization(); state.join("a"); state.join("b");
   });
   await pump(); await equal("tutorial join");
   await pages.host.evaluate(async () => {
     const state = window.syncTest;
-    for (let i = 0; i < 20 && !state.scene.gameOver; i++) state.scene.submitPlayerControl("local", { type: "tutorialAdvance" });
+    for (let i = 0; i < 20 && !state.scene.gameOver; i++) {
+      state.scene.submitPlayerControl("local", { type: "tutorialAdvance" });
+      if (state.scene.tutorial.snapshot().startedAt !== null) {
+        for (let tick = 0; tick < 361; tick++) state.scene.update(0, 1000 / 60);
+        state.host.publish();
+      }
+    }
     if (!state.scene.gameOver) throw Error("Tutorial did not reach terminal state");
     await state.tail;
   });
-  await pump(); const terminal = await equal("terminal commands at one tick");
+  await pump(); const terminal = await equal("terminal tutorial commands and combat");
   for (const role of ["a", "b"]) assert.equal(await pages[role].evaluate(() => window.syncTest.scene.gameOver), true);
   await pages.b.evaluate(() => window.syncTest.client.resync()); await pump(); await equal("terminal resync");
   for (const role of ["a", "b"]) {

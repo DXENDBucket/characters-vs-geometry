@@ -2,6 +2,7 @@ import type { CardId, LevelConfig } from "../types";
 import { AUTO_UPGRADE_TUTORIAL_LOADOUT, AutoUpgradeTutorialController } from "./autoUpgradeTutorial";
 import { BASIC_TUTORIAL_LOADOUT, BasicTutorialController } from "./basicTutorial";
 import { DamageTutorialController } from "./damageTutorial";
+import { DAMAGE_TUTORIAL_LOADOUT } from "./damageTutorialLessons";
 import { PRACTICE_TUTORIAL_LOADOUT, PracticeTutorialController } from "./practiceTutorial";
 import { SHIFTER_TUTORIAL_LOADOUT, ShifterTutorialController } from "./shifterTutorial";
 import { TOWER_TYPE_TUTORIAL_LOADOUT, TowerTypeTutorialController } from "./towerTypeTutorial";
@@ -23,7 +24,7 @@ export function tutorialLoadout(
     case "tutorialShifter":
       return [...SHIFTER_TUTORIAL_LOADOUT];
     case "tutorialDamage":
-      return ["A"] satisfies CardId[];
+      return [...DAMAGE_TUTORIAL_LOADOUT];
     default:
       return fallback;
   }

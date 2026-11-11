@@ -10,6 +10,13 @@ const LOADOUT = "characters-vs-geometry:last-card-loadout";
 const JOURNAL = "charset-save-import-recovery-v1";
 const envelope = entries => JSON.stringify({ format: "charset-save", version: 1, exportedAt: "2026-09-20T00:00:00.000Z", entries });
 
+test("archives accept retired damage-training progress so it can migrate after import", () => {
+  const progress = { version: 1, tutorialOrderVersion: 2, completedLevelIds: ["0-6", "1-3"],
+    allCardsUnlocked: false, flawlessDifficulties: { "0-6": [3] } };
+  const storage = fixture({ [PROGRESS]: JSON.stringify(progress) });
+  assert.equal(archive.parseSaveArchive(archive.exportSaveArchive(storage)).entries[PROGRESS], JSON.stringify(progress));
+});
+
 test("flawless difficulty records survive archives and malformed claims are rejected", () => {
   const progress = { version: 1, completedLevelIds: ["1-1"], allCardsUnlocked: false,
     flawlessDifficulties: { "1-1": [0, 3, 9] } };

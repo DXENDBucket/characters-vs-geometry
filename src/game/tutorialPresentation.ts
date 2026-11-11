@@ -12,7 +12,7 @@ export class TutorialPresentation {
   copy!: GuidedTutorialCopy;
   readonly highlights: TutorialHighlight[] = [];
   showCategories = false;
-  damage?: { index: number; fired: boolean };
+  damage?: { index: number; fired: boolean; running: boolean; remainingHp: number[] };
   constructor(readonly totalLessons: number, readonly progressKey: string) {}
   setCopy(copy: GuidedTutorialCopy) { this.copy = { ...copy }; }
   beginHighlights() { this.highlights.length = 0; }

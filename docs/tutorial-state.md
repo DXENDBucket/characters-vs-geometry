@@ -38,7 +38,7 @@ Tutorial battles add an optional top-level `tutorial` checkpoint:
 checksums. State schema version is 1, independent of the battle rules version.
 
 State records the mechanic plus its exact step, practice start flag or damage
-lesson index/fired flag. Auto-upgrade, F/G and shifter references use battle entity
+lesson index/fired flag and demonstration start time. Auto-upgrade, F/G and shifter references use battle entity
 IDs, not live tower objects. A removed tower's ID remains meaningful: restoring
 it must not substitute a newly deployed tower at the same cell. The model resolves
 current objects from the world when it evaluates a rule.
@@ -49,6 +49,13 @@ current level. It reconnects state after units are restored and regenerates disp
 instructions, without calling update/advance or replaying wave-entry effects.
 Local tools and selection stay untouched.
 
+Damage training is now 1-T1, between 1-3 and 1-4. Its controller prepares real
+towers and stationary enemy targets through `TutorialCombatDemonstration`, then
+runs the ordinary volley, projectile, hit and defense systems for six seconds.
+The view displays actual remaining HP. Demonstration setup runs only on explicit
+lesson transitions, never on restore or rendering. The temporary true-damage
+example uses t's existing attachment rule and grants no permanent unlock.
+
 Old non-tutorial saves and start-to-finish recordings still work. An old tutorial
 checkpoint with no lesson metadata is rejected rather than silently restarting
 the lesson against an already-running battlefield. That missing historical state
@@ -58,14 +65,14 @@ it completes internal checkpoint/replay state needed for future synchronization.
 ## Evidence
 
 - `test-tutorials.mjs` loads the actual models without engine stubs and tests
-  deployment/wave progression, F disappearance, G arming, damage diagrams, practice
+  deployment/wave progression, F disappearance, G arming, live damage demonstrations, practice
   gating, replacement-tower identity, validation and checksum contribution.
 - `test-battle-world.mjs` executes the real basic tutorial model with world wave
   generation and verifies that restoring an active wave does not spawn it again.
 - `test-battle-input-browser.mjs` verifies 19 auto-upgrade/shifter checkpoint
   positions, restores semantic observations without changing local tools, and
   continues each checkpoint at 30/144 Hz with the tutorial view removed.
-- `test-tutorial-checkpoints-browser.mjs` covers 38 further positions across basic,
+- `test-tutorial-checkpoints-browser.mjs` covers further positions across basic,
   practice, F/G and damage lessons. Cases include pending shocks from an already
   removed F and multiple commands at the same tick. Restores preserve checksums;
   view-free suffix replay matches the original battle without profile writes.

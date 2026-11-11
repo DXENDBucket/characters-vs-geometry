@@ -496,7 +496,7 @@ export class GameScene extends Phaser.Scene {
       finished: result => this.battlefield.ui(() => {
         const rewards = this.profile.settle(result);
         playSound(result.outcome); this.showBattleResult(result, rewards);
-        queueMicrotask(() => { if (this.scene.isActive()) void this.saveRecentReplay(); });
+        queueMicrotask(() => { if (this.sys.isActive()) void this.saveRecentReplay(); });
       })
     });
     this.worldSystems = this.runtime.systems as BattleWorldSystems<LiveBattleEntities>;
@@ -2203,7 +2203,7 @@ export class GameScene extends Phaser.Scene {
     this.replaySavedTick = replay.endTick;
     const entry: ReplayEntry = { format: "charset-replay", version: 1, id: this.replayRecordId, savedAt: this.replayStartedAt,
       outcome: this.world.result?.outcome ?? "unfinished", actorId: this.playerView.actorId, replay };
-    if (!await replayLibrary.save(entry) && this.scene.isActive()) this.showToast(t("replay.storageFailed"));
+    if (!await replayLibrary.save(entry) && this.sys.isActive()) this.showToast(t("replay.storageFailed"));
   }
 
   startSynchronization() {

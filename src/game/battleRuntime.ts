@@ -55,6 +55,7 @@ import { updateTowerProjectiles, updateEnemyProjectiles, updateMortarProjectiles
 import { emitPipelineShot, healPipelineArea, routePipelineTowerAction, type PipelineActionRuntime } from "./pipelineActionRules";
 import { slowAuraSources } from "./slowAura";
 import { createTutorialController } from "./tutorialRegistry";
+import { TutorialCombatDemonstration } from "./tutorialCombat";
 import { NO_TOWER_COMBAT_PRESENTATION } from "./towerCombatPresentation";
 import { NO_ENEMY_SIMULATION_PRESENTATION } from "./enemySimulationPresentation";
 import { NO_BOSS_SIMULATION_PRESENTATION } from "./bossSimulationPresentation";
@@ -429,7 +430,8 @@ export class BattleRuntime {
         shifterReadyRatio: this.shifter.cooldownRatio(),
         shifterSelection: world.towers.filter(tower => tower.inPlay && !tower.nullified && world.tutorialInteraction.selected.includes(tower.entityId!))
       }),
-      spawnWave: spawns => world.spawnTutorialWave(spawns, this.systems), finish: () => this.finish("victory")
+      spawnWave: spawns => world.spawnTutorialWave(spawns, this.systems), finish: () => this.finish("victory"),
+      combatDemo: world.options.level.specialMechanic === "tutorialDamage" ? new TutorialCombatDemonstration(this) : undefined
     });
     this.controls = createBattleControlRuntime(this, () => this.actingActor);
   }
@@ -442,7 +444,7 @@ export class BattleRuntime {
       towers: world.towers, edges: world.edgeTowers, occupied: world.occupied, cards: this.currentResources.loadout.cards,
       unlimitedFirepower: world.options.unlimitedFirepower, autoUpgradeEnabled: this.currentResources.auto.autoUpgradeEnabled,
       ended: world.gameOver, actor: id => this.session.actor(id),
-      authorize: (actor, op, targets) => this.players.has(actor.id) && [...targets.towers, ...targets.edges, ...this.topologyOperationTargets(op, targets.towers)]
+      authorize: (actor, op, targets) => world.options.level.specialMechanic !== "tutorialDamage" && this.players.has(actor.id) && [...targets.towers, ...targets.edges, ...this.topologyOperationTargets(op, targets.towers)]
         .every(target => canControlBattleEntity(this.session.policy, actor.id, target)),
       deployment: this.deployment, targetedEffects: this.targetedEffects, edgeControls: this.edgeControls,
       shifter: this.shifter, skills: this.skills, push: this.push,
