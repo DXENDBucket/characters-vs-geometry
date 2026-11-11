@@ -1,11 +1,13 @@
 import { gameStorage } from "./storage";
-export type Language = "en" | "zh-CN";
+import { LANGUAGES, isLanguage, languageForLocale, type Language } from "./localization/languages";
+import { traditionalChinese } from "./localization/traditionalChinese";
+export type { Language } from "./localization/languages";
 
 export { DAMAGE_SYMBOLS, EFFECT_SYMBOLS } from "./data/symbols";
 
 const STORAGE_KEY = "characters-vs-geometry-language";
 
-const dictionaries: Record<Language, Record<string, string>> = {
+const dictionaries: Record<"en" | "zh-CN", Record<string, string>> = {
   en: {
     "cardSummary.0": "STORE 128",
     "cardSummary.1": "OUTLET",
@@ -1174,19 +1176,21 @@ const dictionaries: Record<Language, Record<string, string>> = {
 
 export function getLanguage(): Language {
   const stored = gameStorage().getItem(STORAGE_KEY);
-  if (stored === "en" || stored === "zh-CN") {
+  if (isLanguage(stored)) {
     return stored;
   }
 
-  return navigator.language.toLowerCase().startsWith("zh") ? "zh-CN" : "en";
+  return languageForLocale(navigator.language);
 }
 
 export function toggleLanguage() {
-  const next: Language = getLanguage() === "zh-CN" ? "en" : "zh-CN";
+  const index = LANGUAGES.findIndex(language => language.id === getLanguage());
+  const next = LANGUAGES[(index + 1) % LANGUAGES.length].id;
   return setLanguage(next);
 }
 
 export function setLanguage(language: Language) {
+  if (!isLanguage(language)) throw new Error("Invalid language");
   gameStorage().setItem(STORAGE_KEY, language);
   void syncDesktopLanguage();
   return language;
@@ -1198,10 +1202,21 @@ export async function syncDesktopLanguage() {
 }
 
 export function t(key: string, params: Record<string, string | number> = {}) {
-  const dictionary = dictionaries[getLanguage()] ?? dictionaries.en;
-  const template = dictionary[key] ?? dictionaries.en[key] ?? key;
+  const language = getLanguage();
+  const dictionary = dictionaries[language === "zh-TW" ? "zh-CN" : language];
+  const source = dictionary[key] ?? dictionaries.en[key] ?? key;
+  // Convert templates before interpolation, preserving names, codes and other user input.
+  const template = language === "zh-TW" ? traditionalChinese(source) : source;
   return Object.entries(params).reduce(
     (text, [name, value]) => text.replaceAll(`{${name}}`, `${value}`),
     template
   );
+}
+
+export function localizeChinese(text: string) {
+  return getLanguage() === "zh-TW" ? traditionalChinese(text) : text;
+}
+
+export function localizedText(zh: string, en: string) {
+  return getLanguage() === "en" ? en : localizeChinese(zh);
 }

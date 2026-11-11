@@ -22,7 +22,7 @@ import { cardSlotUnlockChapter } from "../data/cardSlotUnlocks";
 import { chapterIdForLevelId } from "../data/chapters";
 import { getLevelConfig, levelPreviewEnemyKinds } from "../data/levels";
 import { toRomanNumeral } from "../format";
-import { DAMAGE_SYMBOLS, getLanguage, t } from "../i18n";
+import { DAMAGE_SYMBOLS, localizedText, t } from "../i18n";
 import { isImitatorCard, uniqueLoadout } from "../game/cardIdentity";
 import { isLoadoutCardId } from "../game/cardEligibility";
 import { clipInputToViewport } from "../render/viewportInput";
@@ -513,7 +513,7 @@ export class CardSelectScene extends Phaser.Scene {
     this.cardPoolList = this.add.container(viewportX, viewportY);
     this.createCardPoolCaseButtons(viewportX, viewportY - 26);
     this.imitationHint = this.add.text(viewportX + 176, viewportY - 26,
-      getLanguage() === "zh-CN" ? "? · 选择常规塔" : "? · Choose a regular tower",
+      localizedText("? · 选择常规塔", "? · Choose a regular tower"),
       { fontFamily: "monospace", fontSize: "17px", color: uiTextColors.primary }).setOrigin(0, .5).setVisible(false);
     this.imitationCancel = this.add.text(viewportX + viewportWidth - 28, viewportY - 26, "×",
       { fontFamily: "monospace", fontSize: "26px", color: uiTextColors.primary })

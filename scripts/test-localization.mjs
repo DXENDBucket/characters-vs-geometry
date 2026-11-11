@@ -80,12 +80,88 @@ test("language changes synchronize immediately and imported language can be resy
 test("native dialogs follow stored/current language and validate IPC language values", () => {
   const { createDesktopLocale } = createRequire(import.meta.url)("../electron/locale.cjs");
   const locale = createDesktopLocale("zh-TW");
-  assert.equal(locale.text("ok"), "确定");
+  assert.equal(locale.text("ok"), "確定");
   locale.fromProfile({ "characters-vs-geometry-language": "en" });
   assert.equal(locale.text("exportSave"), "Export Charset Save");
   locale.setLanguage("zh-CN"); assert.equal(locale.text("importReplay"), "导入 Charset 回放");
   assert.throws(() => locale.setLanguage("fr"), /Invalid language/);
   assert.throws(() => locale.setLanguage({}), /Invalid language/);
-  locale.fromProfile({}); assert.equal(locale.text("ok"), "确定");
+  locale.fromProfile({}); assert.equal(locale.text("ok"), "確定");
   assert.equal(createDesktopLocale("fr").text("ok"), "OK");
+});
+
+test("Chinese system locales choose a script while an explicit saved choice wins", () => {
+  const { languageForLocale, isLanguage } = load("src/localization/languages.ts");
+  const { createDesktopLocale } = createRequire(import.meta.url)("../electron/locale.cjs");
+  for (const [locale, expected] of [["zh", "zh-CN"], ["zh-CN", "zh-CN"], ["zh-SG", "zh-CN"],
+    ["zh-TW", "zh-TW"], ["zh-HK", "zh-TW"], ["zh_MO", "zh-TW"], ["zh-Hant", "zh-TW"],
+    ["zh-Hans-TW", "zh-CN"], ["zh-Hant-CN", "zh-TW"], ["en-US", "en"], ["de", "en"]]) {
+    assert.equal(languageForLocale(locale), expected);
+    assert.equal(createDesktopLocale(locale).text("ok"), expected === "en" ? "OK" : expected === "zh-TW" ? "確定" : "确定");
+  }
+  assert.equal(isLanguage("zh-TW"), true); assert.equal(isLanguage("zh-HK"), false);
+  const fresh = createTypeScriptLoader({}, { navigator: { language: "zh-TW" }, window: {
+    localStorage: { getItem: () => "zh-CN" }
+  } });
+  assert.equal(fresh("src/i18n.ts").getLanguage(), "zh-CN");
+});
+
+test("traditional UI conversion preserves placeholders, user text, symbols and word spelling", () => {
+  const { traditionalChinese } = load("src/localization/traditionalChinese.ts");
+  setLanguage("zh-TW");
+  assert.equal(t("app.title"), "字裡行間");
+  assert.equal(t("coop.address"), "伺服器地址");
+  assert.equal(t("coop.exit"), "退出連線");
+  assert.match(t("coop.room", { code: "测试房间", count: 2, max: 4 }), /测试房间/);
+  assert.equal(traditionalChinese("回复生命值，默认存储字符"), "回復生命值，預設儲存字元");
+  const tokens = "Charset AXE FIRE ICE CARE RISK 1-T1 AE-EX-2 @ # & 30% {count}";
+  assert.equal(traditionalChinese(tokens), tokens);
+  for (const key of Object.keys(dictionaries["zh-CN"])) assert.doesNotMatch(t(key), /undefined/);
+});
+
+test("traditional language round-trips save archives", () => {
+  const archive = load("src/saveArchive.ts");
+  const storage = () => {
+    const values = new Map();
+    return { get length() { return values.size; }, key: i => [...values.keys()][i] ?? null,
+      getItem: k => values.get(k) ?? null, setItem: (k, v) => values.set(k, v), removeItem: k => values.delete(k) };
+  };
+  const from = storage(), to = storage();
+  from.setItem("characters-vs-geometry-language", "zh-TW");
+  archive.importSaveArchive(archive.exportSaveArchive(from), to);
+  assert.equal(to.getItem("characters-vs-geometry-language"), "zh-TW");
+});
+
+test("traditional encyclopedias preserve entries, mechanics links and combat definitions", () => {
+  const entryLoad = createTypeScriptLoader({ phaser: { default: {} }, "src/render/unitShapes.ts": {} }, {
+    window: { localStorage: { getItem: key => entries.get(key) ?? null, setItem: (key, value) => entries.set(key, value) } }
+  });
+  const encyclopedia = entryLoad("src/encyclopedia.ts");
+  const { wordEncyclopediaEntries } = entryLoad("src/wordEncyclopedia.ts");
+  const { towerDetailSections } = entryLoad("src/encyclopediaDetails.ts");
+  const { traditionalChinese: convert } = entryLoad("src/localization/traditionalChinese.ts");
+  const all = () => [...encyclopedia.towerEncyclopediaEntries(), ...encyclopedia.enemyEncyclopediaEntries(),
+    ...encyclopedia.mechanicEncyclopediaEntries(), ...wordEncyclopediaEntries()];
+  setLanguage("zh-CN"); const simplified = all();
+  const links = simplified.map(e => encyclopedia.mechanicLinksForEntry(e));
+  setLanguage("zh-TW"); const traditional = all();
+  assert.equal(traditional.length, simplified.length);
+  for (const [i, entry] of traditional.entries()) {
+    assert.equal(entry.title, convert(simplified[i].title));
+    assert.equal(entry.description, convert(simplified[i].description));
+    assert.deepEqual(entry.lines, simplified[i].lines.map(convert));
+    assert.equal(entry.card, simplified[i].card);
+    assert.equal(entry.word, simplified[i].word);
+    assert.deepEqual(encyclopedia.mechanicLinksForEntry(entry), links[i], entry.title);
+    if (entry.card) {
+      const sections = towerDetailSections(entry.card, 20, entry.description);
+      for (const section of sections) {
+        assert.equal(section.title, convert(section.title));
+        for (const field of section.fields) {
+          assert.equal(field.label, convert(field.label));
+          assert.equal(field.value, convert(field.value));
+        }
+      }
+    }
+  }
 });

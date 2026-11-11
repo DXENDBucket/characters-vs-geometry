@@ -34,7 +34,7 @@ import { enemyDetailSections, enemyPreviewAttackSpeed } from "../enemyEncycloped
 import { bossDetailSections, bossPreviewLimit, bossPreviewStats } from "../bossEncyclopediaDetails";
 import { enemyEncyclopediaSections } from "../enemyEncyclopediaCatalog";
 import { enemyKindAtRank } from "../game/enemyIdentity";
-import { DAMAGE_SYMBOLS, getLanguage, t } from "../i18n";
+import { DAMAGE_SYMBOLS, localizedText as isZhLabel, t } from "../i18n";
 import { bossEncyclopediaIcon, enemyEncyclopediaGroup, visibleEnemyEncyclopediaGroups, visibleEncyclopediaEntries } from "../encyclopediaVisibility";
 import { cardLetterCase, type CardLetterCase } from "../registry/cardDefinitions";
 import { enemyFamily, enemyRank, getEnemyDefinition } from "../registry/enemies";
@@ -1257,8 +1257,4 @@ function damageSymbol(type?: DamageType) {
 
 function formatNumber(value: number) {
   return Number.isInteger(value) ? `${value}` : value.toFixed(1);
-}
-
-function isZhLabel(zh: string, en: string) {
-  return getLanguage() === "zh-CN" ? zh : en;
 }

@@ -1,4 +1,4 @@
-import { getLanguage } from "./i18n";
+import { localizedText } from "./i18n";
 import type { DetailRange } from "./encyclopediaRanges";
 
 export interface DetailField { label: string; value: string }
@@ -17,7 +17,7 @@ export function sortDetailSections(sections: readonly DetailSection[]): DetailSe
   return [...sections].sort((a, b) => sectionOrder[a.tone] - sectionOrder[b.tone]);
 }
 
-export const detailText = (zh: string, en: string) => getLanguage() === "zh-CN" ? zh : en;
+export const detailText = localizedText;
 export const detailNumber = (value: number) => `${Number(value.toFixed(2))}`;
 export const detailField = (zh: string, en: string, value: string): DetailField => ({ label: detailText(zh, en), value });
 export const detailSeconds = (ms: number) => `${detailNumber(ms / 1000)}s`;

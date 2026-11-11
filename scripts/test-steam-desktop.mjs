@@ -37,8 +37,7 @@ try {
   await page.waitForTimeout(700);
   await fs.mkdir("logs", { recursive: true });
   await page.screenshot({ path: "logs/steam-settings.png" });
-  const bounds = await page.locator("canvas").boundingBox();
-  await page.mouse.click(bounds.x + bounds.width * 222 / 1280, bounds.y + bounds.height * 204 / 760);
+  await page.locator("#charset-language").selectOption("en");
   await page.waitForTimeout(100);
   await page.screenshot({ path: "logs/steam-settings-clicked.png" });
   const closed = app.waitForEvent("close", { timeout: 15_000 });

@@ -6,10 +6,12 @@ const { chromium } = await import(option("playwright") ? pathToFileURL(option("p
 const browser = await chromium.launch({ executablePath: option("browser"), headless: true });
 try {
   await mkdir("logs", { recursive: true });
-  for (const language of ["en", "zh-CN"]) {
+  for (const language of ["en", "zh-CN", "zh-TW"]) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 760 } });
     const errors = []; page.on("pageerror", error => errors.push(error.message));
-    await page.addInitScript(language => localStorage.setItem("characters-vs-geometry-language", language), language);
+    await page.addInitScript(language => {
+      if (!localStorage.getItem("characters-vs-geometry-language")) localStorage.setItem("characters-vs-geometry-language", language);
+    }, language);
     await page.route("**/src/main.ts*", async route => {
       const response = await route.fetch();
       await route.fulfill({ response, body: await response.text() + "\nwindow.__testGame=game;" });
@@ -24,13 +26,36 @@ try {
       }, { key, data });
       await page.waitForTimeout(300);
     };
+    await start("SettingsScene");
+    assert.deepEqual(await page.locator("#charset-language option").allTextContents(), ["简体中文", "繁體中文", "English"]);
+    for (const choice of ["en", "zh-CN", "zh-TW", language]) {
+      await page.locator("#charset-language").selectOption(choice);
+      await page.waitForTimeout(100);
+      assert.equal(await page.locator("#charset-language").count(), 1);
+      assert.equal(await page.locator("#charset-language").inputValue(), choice);
+      assert.equal(await page.evaluate(() => localStorage.getItem("characters-vs-geometry-language")), choice);
+    }
+    await page.locator("#charset-language").focus();
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("#charset-language").count(), 1);
+    await page.screenshot({ path: `logs/localization-settings-${language}.png` });
+    await page.reload();
+    await page.waitForFunction(() => window.__testGame?.scene.getScenes(true).length);
+    await start("SettingsScene");
+    assert.equal(await page.locator("#charset-language").inputValue(), language);
+    await page.setViewportSize({ width: 800, height: 600 });
+    await page.waitForTimeout(150);
+    assert(await page.locator("#charset-language").isVisible());
+    await page.screenshot({ path: `logs/localization-settings-${language}-small.png` });
+    await page.setViewportSize({ width: 1280, height: 760 });
     await start("CoopScene");
+    assert.equal(await page.locator("#charset-language").count(), 0);
     const title = await page.locator(".coop-content h1").innerText();
-    assert.equal(title, language === "en" ? "Co-op" : "同场合作");
+    assert.equal(title, language === "en" ? "Co-op" : language === "zh-TW" ? "同場合作" : "同场合作");
     await page.locator("#coop-address").fill("http://[");
     await page.locator(".coop-actions button").first().click();
     await page.waitForFunction(() => document.querySelector(".coop-error")?.textContent.length > 0);
-    assert.match(await page.locator(".coop-error").innerText(), language === "en" ? /Enter a server address/ : /请输入服务器地址/);
+    assert.match(await page.locator(".coop-error").innerText(), language === "en" ? /Enter a server address/ : language === "zh-TW" ? /請輸入伺服器地址/ : /请输入服务器地址/);
     const state = { code: "ABCD", phase: "lobby", levelId: "1-1", levels: ["1-1"], difficulty: 3, maxPlayers: 4,
       players: [{ id: "host", name: "Host", cards: ["A", "X"], ready: false }, { id: "guest", name: "Guest", cards: ["B"], ready: true }] };
     await page.route("**/api/coop/**", route => route.fulfill({ json: route.request().url().endsWith("/create") ? { token: "test", actorId: "host", state } : state }));

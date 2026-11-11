@@ -1,4 +1,4 @@
-import type { EncyclopediaEntry } from "./encyclopedia";
+import { localizeEncyclopediaEntry, type EncyclopediaEntry } from "./encyclopedia";
 import { wordDefinitions, type WordDefinition } from "./data/words";
 import { getLanguage } from "./i18n";
 import { isCardUnlocked } from "./progress";
@@ -53,7 +53,7 @@ function wordEffectDescription(definition: WordDefinition, zh: boolean) {
 }
 
 export function wordEncyclopediaEntries(): EncyclopediaEntry[] {
-  const zh = getLanguage() === "zh-CN";
+  const zh = getLanguage() !== "en";
   return [...wordDefinitions].sort((a, b) => a.word < b.word ? -1 : a.word > b.word ? 1 : 0).map(definition => ({
     id: `word:${definition.word}`, word: definition.word, title: definition.word,
     lines: [zh ? "连续排列 · 横向 / 纵向 / 对角线" : "Consecutive letters · row / column / diagonal",
@@ -63,5 +63,5 @@ export function wordEncyclopediaEntries(): EncyclopediaEntry[] {
     description: wordEffectDescription(definition, zh) +
       (zh ? "\n\n金色流动虚线框表示激活，暗红色表示排列正确但未激活。图鉴是否显示不影响单词生效。"
         : "\n\nGold flowing dashed frames indicate an active word; dark red indicates a valid but inactive formation. Discovery only controls encyclopedia visibility.")
-  }));
+  })).map(localizeEncyclopediaEntry);
 }

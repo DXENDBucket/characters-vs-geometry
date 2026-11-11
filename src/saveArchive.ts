@@ -6,6 +6,7 @@ import { isEnemyKind } from "./game/enemyIdentity";
 import { validateSurvivalSave } from "./survivalSaves";
 import { isLoadoutCardId } from "./game/cardEligibility";
 import { validAudioSettings } from "./audio/settings";
+import { isLanguage } from "./localization/languages";
 
 export const MAX_ARCHIVE_BYTES = 32 * 1024 * 1024;
 const RECOVERY_KEY = "charset-save-import-recovery-v1";
@@ -29,7 +30,7 @@ const progressLevelId = (id: unknown) => id === "0-6" || levelId(id);
 function validateEntry(key: string, raw: string) {
   if (!knownKey(key)) throw new Error("Unknown save entry");
   if (key === LANGUAGE_KEY) {
-    if (raw !== "en" && raw !== "zh-CN") throw new Error("Invalid language");
+    if (!isLanguage(raw)) throw new Error("Invalid language");
     return;
   }
   const value: unknown = JSON.parse(raw);

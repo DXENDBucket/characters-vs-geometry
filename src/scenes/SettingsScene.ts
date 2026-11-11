@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { navigateToScene } from "../render/sceneNavigation";
 import { bindButtonHover } from "../render/buttonHover";
 import { createAudioSettingsControls } from "../render/audioSettingsControls";
+import { createLanguageSelect } from "../render/languageSelect";
 import { createPageHeading, createHeaderNavigation } from "../render/pageHeader";
 import { GAME_HEIGHT, GAME_WIDTH, palette, uiTextColors } from "../config";
 import { getLanguage, setLanguage, t, type Language } from "../i18n";
@@ -51,7 +52,6 @@ export class SettingsScene extends Phaser.Scene {
   private returnData: Record<string, unknown> = {};
   private rows: KeybindingRow[] = [];
   private editingActionId: ControlActionId | null = null;
-  private languageButtons: Array<{ language: Language; frame: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.Text }> = [];
   private cardCase: CardLetterCase = "uppercase";
   private cardCaseButtons: CardCaseButton[] = [];
   private cardBindingList!: Phaser.GameObjects.Container;
@@ -70,7 +70,6 @@ export class SettingsScene extends Phaser.Scene {
     this.returnData = data.returnData ?? {};
     this.rows = [];
     this.editingActionId = null;
-    this.languageButtons = [];
     this.cardCase = "uppercase";
     this.cardCaseButtons = [];
     this.progressResetArmedUntil = 0;
@@ -113,31 +112,7 @@ export class SettingsScene extends Phaser.Scene {
       })
       .setOrigin(0, 0);
 
-    this.createLanguageButton("zh-CN", 66, 204, t("language.zh"));
-    this.createLanguageButton("en", 176, 204, t("language.en"));
-    this.updateLanguageButtons();
-  }
-
-  private createLanguageButton(language: Language, x: number, y: number, text: string) {
-    const frame = this.add
-      .rectangle(x, y, 92, 34, palette.black, 1)
-      .setOrigin(0, 0.5)
-      .setStrokeStyle(2, palette.mid, 0.85)
-      .setInteractive({ useHandCursor: true });
-    const label = this.add
-      .text(x + 46, y - 1, text, {
-        color: uiTextColors.primary,
-        fontFamily: "monospace",
-        fontSize: "15px",
-        fontStyle: "700"
-      })
-      .setOrigin(0.5);
-
-    const apply = () => this.changeLanguage(language);
-    frame.on("pointerdown", apply);
-    label.setInteractive({ useHandCursor: true }).on("pointerdown", apply);
-    this.languageButtons.push({ language, frame, label });
-    bindButtonHover(frame, [label]);
+    createLanguageSelect(this, language => this.changeLanguage(language));
   }
 
   private createDebugModeControl() {
@@ -476,16 +451,6 @@ export class SettingsScene extends Phaser.Scene {
       row.button.setStrokeStyle(editing ? 3 : 2, editing ? palette.white : code ? palette.mid : palette.dim, editing ? 1 : 0.9);
       row.button.setFillStyle(editing ? palette.panel : palette.black, editing ? 1 : 0.82);
       row.keyText.setAlpha(code || editing ? 1 : 0.72);
-    }
-  }
-
-  private updateLanguageButtons() {
-    const current = getLanguage();
-    for (const button of this.languageButtons) {
-      const selected = button.language === current;
-      button.frame.setStrokeStyle(selected ? 3 : 2, selected ? palette.white : palette.dim, selected ? 1 : 0.8);
-      button.frame.setFillStyle(selected ? palette.panel : palette.black, selected ? 1 : 0.82);
-      button.label.setAlpha(selected ? 1 : 0.78);
     }
   }
 

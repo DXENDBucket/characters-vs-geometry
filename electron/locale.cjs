@@ -1,5 +1,24 @@
 const LANGUAGE_KEY = "characters-vs-geometry-language";
 const messages = {
+  "zh-TW": {
+    ok: "確定",
+    recovered: "存檔損壞，已載入最近一次有效備份。",
+    saveFailed: "無法儲存進度。請在關閉遊戲前釋放磁碟空間。",
+    exportSave: "匯出 Charset 存檔",
+    exportReplay: "匯出 Charset 回放",
+    importSave: "匯入 Charset 存檔",
+    importReplay: "匯入 Charset 回放",
+    saveFile: "Charset 存檔",
+    replayFile: "Charset 回放",
+    battleSaveFailed: "無法儲存戰鬥。",
+    stayOpen: "視窗將保持開啟。請釋放磁碟空間後重試。",
+    stillSaving: "遊戲尚未完成儲存。",
+    loseBattle: "現在關閉可能遺失目前的戰鬥進度。",
+    keepOpen: "保持開啟",
+    closeWithoutSaving: "不儲存並關閉",
+    startupFailed: "Charset 無法啟動",
+    startupAdvice: "請確認 Steam 正常運作、目前帳號擁有遊戲，並檢查存檔與磁碟狀態。技術資訊："
+  },
   en: {
     ok: "OK",
     recovered: "The save was damaged. The last valid backup has been loaded.",
@@ -41,16 +60,18 @@ const messages = {
 };
 
 function createDesktopLocale(systemLocale) {
-  const fallback = String(systemLocale).toLowerCase().startsWith("zh") ? "zh-CN" : "en";
+  const parts = String(systemLocale).toLowerCase().replaceAll("_", "-").split("-");
+  const fallback = parts[0] !== "zh" ? "en" : parts.includes("hant") ? "zh-TW" : parts.includes("hans") ? "zh-CN"
+    : parts.some(part => ["tw", "hk", "mo"].includes(part)) ? "zh-TW" : "zh-CN";
   let language = fallback;
   return {
     setLanguage(value) {
-      if (value !== "en" && value !== "zh-CN") throw new Error("Invalid language");
+      if (typeof value !== "string" || !Object.hasOwn(messages, value)) throw new Error("Invalid language");
       language = value;
     },
     fromProfile(entries) {
       const value = entries?.[LANGUAGE_KEY];
-      language = value === "en" || value === "zh-CN" ? value : fallback;
+      language = typeof value === "string" && Object.hasOwn(messages, value) ? value : fallback;
     },
     text(key) { return messages[language][key] ?? messages.en[key] ?? key; }
   };

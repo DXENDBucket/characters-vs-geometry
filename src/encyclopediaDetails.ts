@@ -1,5 +1,5 @@
 import type { CardDefinition } from "./types";
-import { getLanguage } from "./i18n";
+import { localizedText as l } from "./i18n";
 import {
   CELL_WIDTH, GUARDIAN_TOWER_HEAL_RATIO, SPELL_MORTAR_SHOT_COUNT, SPELL_MORTAR_SHOT_INTERVAL
 } from "./config";
@@ -15,7 +15,6 @@ import { towerSkillData } from "./data/towerAbilities";
 import { towerSkillCharge } from "./game/towerSkillRules";
 import { UNYIELDING_PERCENT_PER_LEVEL, ZEAL_ATTACK_SPEED_MULTIPLIER } from "./game/towerAuras";
 
-const l = (zh: string, en: string) => getLanguage() === "zh-CN" ? zh : en;
 const n = (value: number) => Number.isInteger(value) ? `${value}` : `${Number(value.toFixed(2))}`;
 const field = (zh: string, en: string, value: string): DetailField => ({ label: l(zh, en), value });
 const seconds = (ms: number) => `${n(ms / 1000)}s`;

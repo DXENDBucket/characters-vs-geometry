@@ -1,4 +1,4 @@
-import { getLanguage } from "./i18n";
+import { localizedText as l } from "./i18n";
 import { rangeDiagram, type RangeDefinition } from "./rangeGeometry";
 
 export interface DetailRange extends RangeDefinition {
@@ -7,7 +7,6 @@ export interface DetailRange extends RangeDefinition {
   diagram: ReturnType<typeof rangeDiagram>;
 }
 
-const l = (zh: string, en: string) => getLanguage() === "zh-CN" ? zh : en;
 const n = (value: number) => `${Number(value.toFixed(2))}`;
 
 export function detailRange(range: RangeDefinition, caption = l("作用范围", "Range")): DetailRange {

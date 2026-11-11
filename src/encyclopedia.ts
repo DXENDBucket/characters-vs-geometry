@@ -6,7 +6,7 @@ import {
 } from "./config";
 import { attackIntervalMs } from "./game/attackSpeed";
 import { isTowerOverlayType } from "./game/towerOccupancy";
-import { DAMAGE_SYMBOLS, EFFECT_SYMBOLS, getLanguage, t } from "./i18n";
+import { DAMAGE_SYMBOLS, EFFECT_SYMBOLS, getLanguage, localizeChinese, t } from "./i18n";
 import { allCardDefinitions, getCardDefinition } from "./registry/cardDefinitions";
 import { cardSummary } from "./cardSummary";
 import { enemyFamily, getEnemyDefinition } from "./registry/enemies";
@@ -55,6 +55,16 @@ export interface EncyclopediaEntry {
 }
 
 export function enemyEncyclopediaEntries(): EncyclopediaEntry[] {
+  return buildEnemyEncyclopediaEntries().map(localizeEncyclopediaEntry);
+}
+
+export function localizeEncyclopediaEntry(entry: EncyclopediaEntry): EncyclopediaEntry {
+  if (getLanguage() !== "zh-TW") return entry;
+  return { ...entry, title: localizeChinese(entry.title), lines: entry.lines.map(localizeChinese),
+    description: localizeChinese(entry.description) };
+}
+
+function buildEnemyEncyclopediaEntries(): EncyclopediaEntry[] {
   const zh = isZh();
   const circle = getEnemyDefinition("circle");
   const triangle = getEnemyDefinition("triangle");
@@ -765,6 +775,10 @@ export function towerEncyclopediaEntries(): EncyclopediaEntry[] {
 }
 
 export function towerEncyclopediaEntry(id: CardId): EncyclopediaEntry {
+  return localizeEncyclopediaEntry(buildTowerEncyclopediaEntry(id));
+}
+
+function buildTowerEncyclopediaEntry(id: CardId): EncyclopediaEntry {
   const card = getCardDefinition(id);
   return {
     title: `${card.id}  ${categoryName(card.category)}${isTowerOverlayType(card.id) ? (isZh() ? "/特殊" : "/Special") : ""}`,
@@ -888,6 +902,10 @@ function towerDescription(id: CardId) {
 }
 
 export function towerUpgradeText(id: CardId) {
+  return localizeChinese(buildTowerUpgradeText(id));
+}
+
+function buildTowerUpgradeText(id: CardId) {
   if (id === "^") return isZh() ? "等级倍率为自身有效等级+1，初始2倍；自身等级与受益塔放大后的等级均遵循通用softcap。面板不随升级增长。" : "Multiplier equals own softcapped level +1, starting at 2x. Both its level growth and recipients' amplified levels follow normal softcaps. Base stats do not grow.";
   if (id === "y") return isZh() ? "每个有效升级增加80%基础燃烧倍率：25%、45%、65%……，攻击力面板不变。升级清空储存技力，已释放火环继续使用释放时的强度。"
     : "Each effective upgrade adds 80% of the base burn multiplier: 25%, 45%, 65%, etc. Panel ATK is unchanged. Upgrades clear stored SP; an existing ring retains its activation strength.";
@@ -1018,6 +1036,10 @@ function seconds(ms: number) {
 }
 
 export function mechanicEncyclopediaEntries(): EncyclopediaEntry[] {
+  return buildMechanicEncyclopediaEntries().map(localizeEncyclopediaEntry);
+}
+
+function buildMechanicEncyclopediaEntries(): EncyclopediaEntry[] {
   const zh = isZh();
   const powerPercent = Math.round(((statusEffectDefinitions.power.attack ?? 1) - 1) * 100);
   const entries: Array<{
@@ -1270,7 +1292,7 @@ export function mechanicLinksForEntry(entry: EncyclopediaEntry): EncyclopediaMec
   const text = [entry.title, ...entry.lines, entry.description].join("\n").toLowerCase();
   const links: EncyclopediaMechanicId[] = [];
   const addIfMatched = (id: EncyclopediaMechanicId, terms: string[]) => {
-    if (terms.some((term) => text.includes(term.toLowerCase()))) {
+    if (terms.some((term) => text.includes(term.toLowerCase()) || text.includes(localizeChinese(term).toLowerCase()))) {
       links.push(id);
     }
   };
@@ -1309,5 +1331,5 @@ export function mechanicLinksForEntry(entry: EncyclopediaEntry): EncyclopediaMec
 }
 
 function isZh() {
-  return getLanguage() === "zh-CN";
+  return getLanguage() !== "en";
 }
