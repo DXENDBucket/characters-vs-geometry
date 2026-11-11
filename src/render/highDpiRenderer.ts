@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { MAX_RENDER_DIMENSION, renderSizeForViewport } from "./renderResolution";
+import { MAX_RENDER_DIMENSION, alignedCanvasSize, canvasPixelOffset, renderSizeForViewport } from "./renderResolution";
 
 // Phaser's renderer uses this matrix, but its private field is omitted from the 3.90 declarations.
 type RenderCamera = Phaser.Cameras.Scene2D.Camera & { matrix: Phaser.GameObjects.Components.TransformMatrix };
@@ -25,11 +25,21 @@ export function installHighDpiRenderer(game: Phaser.Game) {
     const bounds = scale.canvasBounds;
     if (!bounds.width || !bounds.height) return;
     lastDpr = window.devicePixelRatio;
+    // A correct framebuffer still blurs if Chromium composites it onto fractional device pixels.
+    const display = alignedCanvasSize(bounds.width, bounds.height, lastDpr);
+    canvas.style.width = `${display.width}px`;
+    canvas.style.height = `${display.height}px`;
+    canvas.style.transform = "";
+    const rect = canvas.getBoundingClientRect();
+    const offset = canvasPixelOffset(rect.left, rect.top, lastDpr);
+    canvas.style.transform = `translate(${offset.x}px, ${offset.y}px)`;
+    scale.updateBounds();
+    scale.displayScale.set(scale.baseSize.width / bounds.width, scale.baseSize.height / bounds.height);
     const size = renderSizeForViewport({ logicalWidth: scale.width, logicalHeight: scale.height,
       displayWidth: bounds.width, displayHeight: bounds.height, devicePixelRatio: lastDpr, maxDimension });
     scaleX = size.width / scale.width;
     scaleY = size.height / scale.height;
-    // Do not change gameSize/baseSize/displayScale: Phaser input must stay in logical coordinates.
+    // Keep gameSize/baseSize logical; input uses the actual aligned display bounds above.
     const canvasChanged = canvas.width !== size.width || canvas.height !== size.height;
     if (canvas.width !== size.width) canvas.width = size.width;
     if (canvas.height !== size.height) canvas.height = size.height;

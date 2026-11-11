@@ -2,9 +2,23 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createTypeScriptLoader } from "./helpers/load-typescript.mjs";
 
-const { renderSizeForViewport, MAX_RENDER_PIXELS, MAX_RENDER_SCALE, MAX_RENDER_DIMENSION } =
+const { renderSizeForViewport, alignedCanvasSize, canvasPixelOffset, MAX_RENDER_PIXELS, MAX_RENDER_SCALE, MAX_RENDER_DIMENSION } =
   createTypeScriptLoader()("src/render/renderResolution.ts");
 const base = { logicalWidth: 1280, logicalHeight: 760, displayWidth: 1818, displayHeight: 1080, devicePixelRatio: 1 };
+
+test("maximized Windows canvases align their size and origin to physical pixels", () => {
+  for (const dpr of [1, 1.25, 1.5, 1.75, 2]) {
+    const size = alignedCanvasSize(1280, 729, dpr);
+    assert(Math.abs(size.width * dpr - Math.round(size.width * dpr)) < 1e-9);
+    assert(Math.abs(size.height * dpr - Math.round(size.height * dpr)) < 1e-9);
+    const quantized = { width: Math.round(size.width * 64) / 64, height: Math.round(size.height * 64) / 64 };
+    assert.deepEqual(alignedCanvasSize(quantized.width, quantized.height, dpr), size);
+    const offset = canvasPixelOffset(.25, 12.5, dpr);
+    assert(Math.abs((.25 + offset.x) * dpr - Math.round((.25 + offset.x) * dpr)) < 1e-9);
+    assert(Math.abs((12.5 + offset.y) * dpr - Math.round((12.5 + offset.y) * dpr)) < 1e-9);
+  }
+  assert.equal(alignedCanvasSize(1280, 729, 1.5).height * 1.5, 1093);
+});
 
 test("framebuffer matches visible physical pixels without changing logical size", () => {
   assert.deepEqual(renderSizeForViewport(base), { width: 1818, height: 1080 });
