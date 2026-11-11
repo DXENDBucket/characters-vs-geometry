@@ -1306,7 +1306,7 @@ export class GameScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     if (isTowerShellType(deploymentCardId(definition.id))) { drawTowerShellBorder(border, palette.white, 3, 0, deploymentCardId(definition.id)); label.setVisible(false); }
-    if (definition.id === "^") { border.clear(); label.setPosition(8, -15).setFontSize(25); }
+    if (definition.id === "^") { border.clear(); label.setPosition(12, -15).setFontSize(25); }
     if (definition.id === "~") label.setY(4);
     const ghost = this.add.container(x, y, [border, label]).setDepth(18).setAlpha(0.32);
     this.placementGhosts.push(ghost);

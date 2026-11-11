@@ -31,6 +31,9 @@ test("three independent layers work in every placement order, including selectin
     assert.equal(towerCellMembers(inner).length, 3);
     assert.deepEqual(towerAreaTargets(towers), [inner]);
     assert.equal(amplifierAtPoint(inner, inner.x, inner.y - 25), amplifier);
+    assert.equal(amplifierAtPoint(inner, inner.x - 10, inner.y - 33), amplifier);
+    assert.equal(amplifierAtPoint(inner, inner.x + 35, inner.y - 5), amplifier);
+    assert.equal(amplifierAtPoint(inner, inner.x, inner.y), undefined);
     assert.equal(spawn(r, "^"), null);
   }
 });

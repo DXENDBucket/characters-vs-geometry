@@ -42,9 +42,10 @@ try {
     return { separated: a.bottom <= b.top || b.bottom <= a.top || a.right <= b.left || b.right <= a.left,
       selected: boardPointerTarget(s.occupied, [], t.x, t.y - 25).tower.type,
       central: boardPointerTarget(s.occupied, [], t.x, t.y).tower.type,
-      caretVisible: window.__amplifier.label.visible };
+      caretVisible: window.__amplifier.label.visible,
+      caretX: window.__amplifier.label.x, levelX: window.__amplifier.levelText.x, levelY: window.__amplifier.levelText.y };
   });
-  assert.deepEqual(overlay, { separated: true, selected: "^", central: "~", caretVisible: true });
+  assert.deepEqual(overlay, { separated: true, selected: "^", central: "~", caretVisible: true, caretX: 12, levelX: 24, levelY: -17 });
   const started = await page.evaluate(() => {
     const r = window.__testGame.scene.getScene("GameScene").runtime;
     return [r.skills.activateManualSkills([window.__ringTower], "~", null),

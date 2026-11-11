@@ -82,7 +82,7 @@ export function amplifierIsOrphaned(tower: TowerState) {
 
 export function amplifierAtPoint(tower: Tower | undefined, x: number, y: number): Tower | undefined {
   const amplifier = towerCellMembers(tower).find(member => member.type === "^");
-  return amplifier && x >= amplifier.x - 6 && x <= amplifier.x + 32 && y >= amplifier.y - 29 && y <= amplifier.y - 8 ? amplifier : undefined;
+  return amplifier && x >= amplifier.x - 12 && x <= amplifier.x + 36 && y >= amplifier.y - 35 && y <= amplifier.y - 4 ? amplifier : undefined;
 }
 
 export function parenthesisAtPoint(tower: Tower | undefined, x: number, y: number) {

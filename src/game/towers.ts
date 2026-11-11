@@ -86,7 +86,7 @@ export function createTower(
   }
   if (definition.id === "^") {
     border.clear();
-    label.setPosition(8, -15).setFontSize(25).setStroke("#000000", 2);
+    label.setPosition(12, -15).setFontSize(25).setStroke("#000000", 2);
     levelText.setPosition(24, -17).setFontSize(9).setStroke("#000000", 2);
     autoUpgradeBorder.clear().lineStyle(2, palette.green, 1).strokeRect(-6, -29, 38, 21);
     for (const bar of [hpBack, hpFill, negativeHpBack, negativeHpFill]) bar.setVisible(false);
