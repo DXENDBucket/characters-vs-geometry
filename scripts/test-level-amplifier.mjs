@@ -15,7 +15,7 @@ const spawn = (r, type, level = 1, lane = 3, column = 4) => r.deployment.spawnGe
 test("amplifier and topology card use requested price, cooldown and unlock", () => {
   const a = getCardDefinition("^");
   assert.deepEqual([a.category, a.cost, a.cooldown, a.maxHp, a.armor, a.magicResistance, a.attackPower],
-    ["function", 5000, 90000, 1200, 150, 0, 0]);
+    ["function", 7500, 180000, 1200, 150, 0, 0]);
   assert.equal(cardUnlockRequirement("^"), "AE-EX-2");
   const t = getCardDefinition("&"); assert.deepEqual([t.cost, t.cooldown], [3600, 90000]);
 });

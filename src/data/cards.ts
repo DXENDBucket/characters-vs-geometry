@@ -5,7 +5,7 @@ import type { CardDefinition, CardId } from "../types";
 
 export const cardDefinitions: CardDefinition[] = [
   {
-    id: "^", category: "function", cost: 5_000, cooldown: 90_000,
+    id: "^", category: "function", cost: 7_500, cooldown: 180_000,
     maxHp: 1_200, armor: 150, magicResistance: 0, attackPower: 0, stats: "LEVEL x2"
   },
   {
