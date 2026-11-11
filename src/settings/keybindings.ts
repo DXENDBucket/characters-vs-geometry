@@ -1,3 +1,4 @@
+import { gameStorage } from "../storage";
 import type { CardId } from "../types";
 
 export type ToolControlAction =
@@ -115,7 +116,7 @@ export function setKeybinding(actionId: ControlActionId, code: string | null) {
 }
 
 export function resetKeybindings() {
-  window.localStorage.removeItem(STORAGE_KEY);
+  gameStorage().removeItem(STORAGE_KEY);
   cachedKeybindings = { ...defaultKeybindings };
 }
 
@@ -168,7 +169,7 @@ export function formatKeyCode(code: string | undefined) {
 
 function readStoredKeybindings() {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = gameStorage().getItem(STORAGE_KEY);
     if (!raw) {
       return {};
     }
@@ -193,5 +194,5 @@ function writeStoredKeybindings(bindings: Partial<Record<ControlActionId, string
     })
   );
 
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+  gameStorage().setItem(STORAGE_KEY, JSON.stringify(stored));
 }

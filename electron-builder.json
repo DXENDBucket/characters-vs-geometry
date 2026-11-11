@@ -2,6 +2,8 @@
   "appId": "com.charset.game",
   "productName": "Charset",
   "asar": true,
+  "asarUnpack": ["node_modules/steamworks.js/dist/**/*"],
+  "extraFiles": [{ "from": "node_modules/steamworks.js/dist/win64/steam_api64.dll", "to": "steam_api64.dll" }],
   "electronDist": "node_modules/electron/dist",
   "directories": { "output": "release" },
   "files": ["dist/**/*", "electron/**/*", "package.json"],

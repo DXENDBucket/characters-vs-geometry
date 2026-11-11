@@ -11,6 +11,9 @@
     "coop": "npm run build && node scripts/coop-server.mjs",
     "desktop:dev": "node scripts/desktop-dev.mjs",
     "desktop:start": "node scripts/desktop-start.mjs",
+    "desktop:steam": "node scripts/desktop-start.mjs --steam",
+    "steam:check": "node scripts/steam-check.mjs",
+    "test:desktop-storage": "node --test scripts/test-desktop-storage.mjs scripts/test-electron-policy.mjs scripts/test-save-archive.mjs",
     "predesktop:pack": "node -e \"require('electron')\"",
     "predesktop:dist": "node -e \"require('electron')\"",
     "desktop:pack": "npm run build && electron-builder --config electron-builder.json --win --x64 --dir",
@@ -39,6 +42,7 @@
     "@stdlib/math-base-special-tan": "0.3.1",
     "lucide": "1.48.0",
     "phaser": "3.90.0",
+    "steamworks.js": "0.4.0",
     "ws": "8.21.3"
   },
   "devDependencies": {

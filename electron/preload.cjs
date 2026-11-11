@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
-let prepareClose = () => true;
+let prepareClose = () => false;
 ipcRenderer.on("charset:prepare-close", async (_event, requestId) => {
   let saved = false;
   try { saved = await prepareClose() !== false; } catch { /* Keep the window open on save errors. */ }
@@ -8,6 +8,9 @@ ipcRenderer.on("charset:prepare-close", async (_event, requestId) => {
 });
 
 contextBridge.exposeInMainWorld("charsetDesktop", {
+  identity: Object.freeze(JSON.parse(process.argv.find(arg => arg.startsWith("--charset-identity="))?.slice("--charset-identity=".length) ?? '{"mode":"local"}')),
+  loadProfile: () => ipcRenderer.invoke("charset:load-profile"),
+  writeProfile: entries => ipcRenderer.invoke("charset:write-profile", entries),
   exportSave: text => ipcRenderer.invoke("charset:export-save", text),
   importSave: () => ipcRenderer.invoke("charset:import-save"),
   exportReplay: text => ipcRenderer.invoke("charset:export-save", text, "replay"),

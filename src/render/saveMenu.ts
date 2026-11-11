@@ -1,4 +1,5 @@
 import { t } from "../i18n";
+import { flushGameStorage } from "../storage";
 import { getProgressSummary, reloadProgress } from "../progress";
 import { reloadPreferences } from "../settings/preferences";
 import { reloadKeybindings } from "../settings/keybindings";
@@ -81,6 +82,7 @@ export class SaveMenu {
       if (this.pending !== null) {
         importSaveArchive(this.pending);
         reloadProgress(); reloadPreferences(); reloadKeybindings();
+        await flushGameStorage();
         this.pending = null;
         this.status.textContent = t("archive.imported");
       } else {

@@ -1,5 +1,8 @@
 interface Window {
   charsetDesktop?: {
+    readonly identity: { mode: "local" | "steam"; appId?: number; steamId?: string; name?: string };
+    loadProfile(): Promise<{ entries: Record<string, string> | null; recovered: boolean }>;
+    writeProfile(entries: Record<string, string>): Promise<void>;
     exportSave(text: string): Promise<boolean>;
     importSave(): Promise<string | null>;
     exportReplay?(text: string): Promise<boolean>;

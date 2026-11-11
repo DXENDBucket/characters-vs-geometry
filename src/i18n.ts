@@ -1,3 +1,4 @@
+import { gameStorage } from "./storage";
 export type Language = "en" | "zh-CN";
 
 export { DAMAGE_SYMBOLS, EFFECT_SYMBOLS } from "./data/symbols";
@@ -992,7 +993,7 @@ const dictionaries: Record<Language, Record<string, string>> = {
 };
 
 export function getLanguage(): Language {
-  const stored = window.localStorage.getItem(STORAGE_KEY);
+  const stored = gameStorage().getItem(STORAGE_KEY);
   if (stored === "en" || stored === "zh-CN") {
     return stored;
   }
@@ -1006,7 +1007,7 @@ export function toggleLanguage() {
 }
 
 export function setLanguage(language: Language) {
-  window.localStorage.setItem(STORAGE_KEY, language);
+  gameStorage().setItem(STORAGE_KEY, language);
   return language;
 }
 

@@ -1,3 +1,4 @@
+import { gameStorage } from "../storage";
 import Phaser from "phaser";
 import { navigateToScene } from "../render/sceneNavigation";
 import { playUiClick } from "../audio/player";
@@ -901,7 +902,7 @@ export class CardSelectScene extends Phaser.Scene {
 
 function readStoredLoadout(cardSlotCount: number) {
   try {
-    const raw = window.localStorage.getItem(LOADOUT_STORAGE_KEY);
+    const raw = gameStorage().getItem(LOADOUT_STORAGE_KEY);
     if (!raw) {
       return [];
     }
@@ -919,7 +920,7 @@ function readStoredLoadout(cardSlotCount: number) {
 
 function writeStoredLoadout(cards: CardId[]) {
   try {
-    window.localStorage.setItem(LOADOUT_STORAGE_KEY, JSON.stringify(cards));
+    gameStorage().setItem(LOADOUT_STORAGE_KEY, JSON.stringify(cards));
   } catch {
     // Storage failures must not prevent returning to a paused battle.
   }

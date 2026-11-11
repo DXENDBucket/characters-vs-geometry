@@ -1,3 +1,4 @@
+import { gameStorage } from "./storage";
 import { levelConfigs } from "./data/levels";
 import { DIFFICULTY_VERSION, migrateDifficulty, validStoredDifficulty } from "./config";
 import { cardDefinitions } from "./data/cards";
@@ -57,7 +58,7 @@ export function validateSurvivalSave(save: SurvivalSave) {
 
 export function readSurvivalSave(levelId: string): SurvivalSave | undefined {
   try {
-    const raw = window.localStorage.getItem(PREFIX + levelId);
+    const raw = gameStorage().getItem(PREFIX + levelId);
     if (!raw) return;
     const save = JSON.parse(raw) as SurvivalSave;
     validateSurvivalSave(save);
@@ -73,13 +74,13 @@ export function readSurvivalSave(levelId: string): SurvivalSave | undefined {
 export function writeSurvivalSave(save: SurvivalSave): boolean {
   try {
     validateSurvivalSave(save);
-    window.localStorage.setItem(PREFIX + save.levelId, JSON.stringify(save));
+    gameStorage().setItem(PREFIX + save.levelId, JSON.stringify(save));
     return true;
   } catch { return false; }
 }
 
 export function deleteSurvivalSave(levelId: string) {
-  try { window.localStorage.removeItem(PREFIX + levelId); } catch { /* Storage may be disabled. */ }
+  try { gameStorage().removeItem(PREFIX + levelId); } catch { /* Storage may be disabled. */ }
 }
 
 export function clearSurvivalSaves() {

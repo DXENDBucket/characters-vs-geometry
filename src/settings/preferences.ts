@@ -1,3 +1,4 @@
+import { gameStorage } from "../storage";
 import { normalizeAudioSettings, type AudioSettings } from "../audio/settings";
 import { clampDifficulty } from "../config";
 
@@ -37,7 +38,7 @@ export function setAudioSettings(patch: Partial<AudioSettings>) {
 function writePreferences(next: StoredPreferences) {
   cachedPreferences = next;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    gameStorage().setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
     // Keep the setting active for the current session when storage is unavailable.
   }
@@ -50,7 +51,7 @@ function preferences() {
 
 function readPreferences(): StoredPreferences {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = gameStorage().getItem(STORAGE_KEY);
     if (!raw) {
       return {};
     }

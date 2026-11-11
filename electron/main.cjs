@@ -4,6 +4,8 @@ const fs = require("node:fs/promises");
 const { randomUUID } = require("node:crypto");
 const { pathToFileURL } = require("node:url");
 const { APP_URL, developmentUrl, allowedNavigation, assetPath, contentSecurityPolicy } = require("./policy.cjs");
+const { initializeSteam } = require("./steam.cjs");
+const { createProfileStore, profileDirectory } = require("./profile-store.cjs");
 
 const devUrl = app.isPackaged ? undefined : developmentUrl(process.env.CHARSET_DEV_URL);
 const profile = process.env.CHARSET_USER_DATA || path.join(app.getPath("appData"), app.isPackaged ? "Charset" : "Charset Dev");
@@ -16,6 +18,8 @@ protocol.registerSchemesAsPrivileged([{ scheme: "charset", privileges: {
 
 let mainWindow;
 let quitRequested = false;
+let identity;
+let profileStore;
 
 async function createWindow() {
   const { width, height } = screen.getPrimaryDisplay().workAreaSize;
@@ -24,15 +28,44 @@ async function createWindow() {
     minWidth: Math.min(800, width), minHeight: Math.min(500, height),
     backgroundColor: "#050505", show: false, autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, "preload.cjs"), nodeIntegration: false,
+      backgroundThrottling: process.env.CHARSET_TEST !== "1",
+      partition: identity.mode === "steam" ? `persist:steam-${identity.steamId}` : undefined,
+      additionalArguments: [`--charset-identity=${JSON.stringify(identity)}`],
       contextIsolation: true, sandbox: true, webSecurity: true }
   });
   mainWindow = window;
   const contents = window.webContents;
+  const assets = contents.session.protocol;
+  if (!await assets.isProtocolHandled("charset")) assets.handle("charset", async request => {
+    if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });
+    try { return await net.fetch(pathToFileURL(assetPath(path.join(app.getAppPath(), "dist"), request.url)).href); }
+    catch { return new Response("Not found", { status: 404 }); }
+  });
   const checkSender = event => {
     if (event.sender !== contents || event.senderFrame !== contents.mainFrame || !allowedNavigation(event.senderFrame.url, devUrl)) {
       throw new Error("Untrusted save request");
     }
   };
+  ipcMain.handle("charset:load-profile", async event => {
+    checkSender(event);
+    const result = await profileStore.read();
+    if (result.recovered) await dialog.showMessageBox(window, { type: "warning", title: "Charset",
+      message: "The save was damaged. The last valid backup has been loaded.", buttons: ["OK"] });
+    return result;
+  });
+  let saveErrorShown = false;
+  ipcMain.handle("charset:write-profile", async (event, entries) => {
+    checkSender(event);
+    try { await profileStore.write(entries); saveErrorShown = false; }
+    catch (error) {
+      if (!saveErrorShown) {
+        saveErrorShown = true;
+        void dialog.showMessageBox(window, { type: "error", title: "Charset",
+          message: "Could not save progress. Please free disk space before closing the game.", buttons: ["OK"] });
+      }
+      throw error;
+    }
+  });
   ipcMain.handle("charset:export-save", async (event, text, kind = "save") => {
     checkSender(event);
     if (!["save", "replay"].includes(kind)) throw new Error("Invalid file kind");
@@ -119,6 +152,7 @@ async function createWindow() {
     clearTimeout(closeTimer);
     ipcMain.removeListener("charset:close-ready", onCloseReady);
     ipcMain.removeHandler("charset:export-save"); ipcMain.removeHandler("charset:import-save");
+    ipcMain.removeHandler("charset:load-profile"); ipcMain.removeHandler("charset:write-profile");
     mainWindow = undefined;
   });
   window.once("ready-to-show", () => { if (process.env.CHARSET_TEST !== "1") window.show(); });
@@ -132,15 +166,15 @@ else {
   app.on("window-all-closed", () => { if (process.platform !== "darwin" || quitRequested) app.quit(); });
   app.on("activate", () => { if (!mainWindow) void createWindow(); });
   app.whenReady().then(async () => {
+    identity = initializeSteam({ enabled: process.argv.includes("--steam") || process.env.CHARSET_STEAM === "1" || Boolean(process.env.SteamAppId) });
+    const saveRoot = process.env.CHARSET_USER_DATA || (identity.mode === "steam" ? path.join(app.getPath("appData"), "Charset") : profile);
+    profileStore = createProfileStore(profileDirectory(saveRoot, identity));
+    console.info(`Charset platform: ${identity.mode}; saves: ${profileDirectory(saveRoot, identity)}`);
     Menu.setApplicationMenu(null);
-    protocol.handle("charset", async request => {
-      if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });
-      try { return await net.fetch(pathToFileURL(assetPath(path.join(app.getAppPath(), "dist"), request.url)).href); }
-      catch { return new Response("Not found", { status: 404 }); }
-    });
     await createWindow();
   }).catch(error => {
-    dialog.showErrorBox("Charset could not start", String(error));
+    console.error("Charset could not start", error);
+    if (process.env.CHARSET_TEST !== "1") dialog.showErrorBox("Charset could not start", String(error));
     app.exit(1);
   });
 }

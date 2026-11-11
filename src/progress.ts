@@ -1,3 +1,4 @@
+import { gameStorage } from "./storage";
 import { CARD_SLOT_COUNT, CUBE_BOSS_STATS, DEFAULT_DIFFICULTY, DIFFICULTY_MIN, DIFFICULTY_MAX } from "./config";
 import { imitatedCardId } from "./game/cardIdentity";
 import { isLoadoutCardId } from "./game/cardEligibility";
@@ -251,7 +252,7 @@ export function resetProgress() {
   clearSurvivalSaves();
   cachedProgress = emptyProgress();
   try {
-    window.localStorage.removeItem(STORAGE_KEY);
+    gameStorage().removeItem(STORAGE_KEY);
   } catch {
     // Progress still resets for the current session when storage is unavailable.
   }
@@ -283,7 +284,7 @@ function emptyProgress(): StoredProgress {
 
 function readProgress(): StoredProgress {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = gameStorage().getItem(STORAGE_KEY);
     if (!raw) {
       return emptyProgress();
     }
@@ -394,7 +395,7 @@ function chapterCompletedInState(state: StoredProgress, chapterId: string) {
 function writeProgress(state: StoredProgress) {
   cachedProgress = state;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    gameStorage().setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
     // Keep the in-memory state usable even if persistence is blocked.
   }

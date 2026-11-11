@@ -14,6 +14,7 @@ import { TextQualityPlugin } from "./render/textQuality";
 import { installHighDpiRenderer } from "./render/highDpiRenderer";
 import { recoverSaveImport } from "./saveArchive";
 import { installAudio } from "./audio/player";
+import { flushGameStorage } from "./storage";
 
 try { recoverSaveImport(); } catch (error) { console.error("Save recovery is pending", error); }
 const disposeAudio = installAudio();
@@ -44,8 +45,9 @@ game.events.once(Phaser.Core.Events.DESTROY, disposeAudio);
 
 window.addEventListener("contextmenu", (event) => event.preventDefault());
 
-window.charsetDesktop?.onBeforeClose(() => {
+window.charsetDesktop?.onBeforeClose(async () => {
   const battle = game.scene.getScene("GameScene") as GameScene;
-  if (!battle || (!battle.scene.isActive() && !battle.scene.isPaused())) return true;
-  return battle.prepareDesktopClose();
+  if (battle && (battle.scene.isActive() || battle.scene.isPaused()) && !await battle.prepareDesktopClose()) return false;
+  await flushGameStorage();
+  return true;
 });

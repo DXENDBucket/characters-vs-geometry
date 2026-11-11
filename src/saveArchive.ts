@@ -1,3 +1,4 @@
+import { gameStorage } from "./storage";
 import { levelConfigs } from "./data/levels";
 import { cardDefinitions } from "./data/cards";
 import { CUBE_BOSS_STATS, DIFFICULTY_MIN, DIFFICULTY_MAX } from "./config";
@@ -106,13 +107,13 @@ function replaceEntries(storage: Storage, entries: Record<string, string>) {
   for (const [key, raw] of Object.entries(entries)) storage.setItem(key, raw);
 }
 
-export function exportSaveArchive(storage = window.localStorage) {
+export function exportSaveArchive(storage = gameStorage()) {
   const archive: SaveArchive = { format: "charset-save", version: 1, exportedAt: new Date().toISOString(), entries: readEntries(storage) };
   return JSON.stringify(archive, null, 2);
 }
 
 // Write the undo journal first. If interrupted, the next startup restores the previous profile.
-export function importSaveArchive(text: string, storage = window.localStorage) {
+export function importSaveArchive(text: string, storage = gameStorage()) {
   const archive = parseSaveArchive(text);
   recoverSaveImport(storage);
   const previous = readEntries(storage);
@@ -126,7 +127,7 @@ export function importSaveArchive(text: string, storage = window.localStorage) {
   }
 }
 
-export function recoverSaveImport(storage = window.localStorage) {
+export function recoverSaveImport(storage = gameStorage()) {
   const raw = storage.getItem(RECOVERY_KEY);
   if (!raw) return;
   const previous: unknown = JSON.parse(raw);
