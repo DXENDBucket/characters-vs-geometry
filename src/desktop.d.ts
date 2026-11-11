@@ -1,6 +1,7 @@
 interface Window {
   charsetDesktop?: {
     readonly musicAvailable?: boolean;
+    readonly debugToolsAvailable?: boolean;
     readonly coop?: {
       copyCode(): Promise<void>;
       request(action: string, data?: unknown): Promise<unknown>;

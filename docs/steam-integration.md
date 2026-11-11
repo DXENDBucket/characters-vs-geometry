@@ -155,6 +155,16 @@ selection and local backups. Missing primary files are treated as an empty profi
 not resurrected from a stale backup. Damaged files can recover from a valid backup;
 unsupported future versions stop loading to prevent accidental downgrade.
 
+## Debug Tools
+
+Packaged desktop builds hide debug settings and the complete/unlock-all buttons
+unless launched with `--debug-tools`. For Steam testing, add it alongside `--steam`
+in the local launch options, not the default published launch configuration.
+Development builds retain access; production web builds hide these tools.
+Saved debug preferences cannot enable tools without this runtime capability.
+Historical debug replay commands remain intact; multiplayer still denies debug
+commands regardless of the launch flag. This is an entry gate, not anti-cheat.
+
 ## Verification
 
 ```

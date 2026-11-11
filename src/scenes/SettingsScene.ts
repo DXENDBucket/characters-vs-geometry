@@ -25,6 +25,7 @@ import {
   type ControlActionId
 } from "../settings/keybindings";
 import { isDebugModeEnabled, setDebugModeEnabled } from "../settings/preferences";
+import { areDebugToolsAvailable } from "../settings/debugTools";
 
 interface KeybindingRow {
   actionId: ControlActionId;
@@ -140,6 +141,7 @@ export class SettingsScene extends Phaser.Scene {
   }
 
   private createDebugModeControl() {
+    if (!areDebugToolsAvailable()) return;
     const enabled = isDebugModeEnabled();
     this.add
       .text(334, 158, t("settings.debugMode"), {
@@ -352,19 +354,21 @@ export class SettingsScene extends Phaser.Scene {
       })
       .setOrigin(0, 0.5);
 
-    this.createProgressButton(640, 560, t("settings.completeAll"), () => {
-      completeAllLevels();
-      this.disarmProgressReset();
-      this.setProgressMessage(t("settings.allCompleted"));
-      this.refreshProgressSummary();
-    });
-    this.createProgressButton(824, 560, t("settings.unlockAll"), () => {
-      unlockAllCards();
-      this.disarmProgressReset();
-      this.setProgressMessage(t("settings.allUnlocked"));
-      this.refreshProgressSummary();
-    });
-    const reset = this.createProgressButton(1008, 560, t("settings.resetProgress"), () => {
+    if (areDebugToolsAvailable()) {
+      this.createProgressButton(640, 560, t("settings.completeAll"), () => {
+        completeAllLevels();
+        this.disarmProgressReset();
+        this.setProgressMessage(t("settings.allCompleted"));
+        this.refreshProgressSummary();
+      });
+      this.createProgressButton(824, 560, t("settings.unlockAll"), () => {
+        unlockAllCards();
+        this.disarmProgressReset();
+        this.setProgressMessage(t("settings.allUnlocked"));
+        this.refreshProgressSummary();
+      });
+    }
+    const reset = this.createProgressButton(areDebugToolsAvailable() ? 1008 : 640, 560, t("settings.resetProgress"), () => {
       this.handleProgressReset();
     });
     this.progressResetButtonText = reset.label;

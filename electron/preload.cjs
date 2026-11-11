@@ -9,6 +9,7 @@ ipcRenderer.on("charset:prepare-close", async (_event, requestId) => {
 
 contextBridge.exposeInMainWorld("charsetDesktop", {
   musicAvailable: !process.argv.includes("--charset-no-music"),
+  debugToolsAvailable: process.argv.includes("--charset-debug-tools"),
   coop: Object.freeze({
     copyCode: () => ipcRenderer.invoke("charset:coop-copy-code"),
     request: (action, data) => ipcRenderer.invoke("charset:coop-request", action, data),

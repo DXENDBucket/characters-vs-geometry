@@ -99,7 +99,8 @@ test("audio settings normalize corrupt local values and strictly validate archiv
 
 test("audio and debug preferences persist independently, including unavailable storage", () => {
   const storage = fixture();
-  const prefs = createTypeScriptLoader({}, { window: { localStorage: storage } })("src/settings/preferences.ts");
+  const prefs = createTypeScriptLoader({}, { window: { localStorage: storage,
+    charsetDesktop: { debugToolsAvailable: true } } })("src/settings/preferences.ts");
   prefs.setDebugModeEnabled(true);
   prefs.setAudioSettings({ master: .37, muted: true });
   prefs.reloadPreferences();

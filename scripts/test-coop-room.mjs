@@ -74,6 +74,19 @@ test("cooperative battle can reach terminal state and synchronize it to both pla
 });
 test("local i unlock is now 2-9", () => assert.equal(cardUnlockRequirement("i"), "2-9"));
 
+test("cooperative actors cannot enable or use debug tools even if control state was enabled", () => {
+  const room = fixture(); start(room);
+  try {
+    room.runtime.session.controls.debugEnabled = true;
+    for (const actor of ["host", "guest"]) {
+      for (const control of [{ type: "debugMode", enabled: true }, { type: "debugChars" },
+        { type: "debugDamage", mode: "super", point: { x: 500, y: 300 } }]) {
+        assert.equal(room.runtime.executeControl(actor, control), "forbidden");
+      }
+    }
+  } finally { room.close(); }
+});
+
 test("rooms allow 2-4 players, assign unique identities and require everyone ready", () => {
   for (let count = 1; count <= MAX_COOP_PLAYERS; count++) {
     const room = new CoopRoom("TEST", profile("Host", ["A"], ["1-1"]));

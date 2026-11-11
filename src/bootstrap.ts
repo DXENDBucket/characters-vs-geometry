@@ -1,4 +1,7 @@
 import { initializeGameStorage } from "./storage";
+import { configureDebugTools } from "./settings/debugTools";
+
+configureDebugTools(import.meta.env.DEV);
 
 void initializeGameStorage(async (source, target) => {
   const { recoverSaveImport, exportSaveArchive, importSaveArchive } = await import("./saveArchive");

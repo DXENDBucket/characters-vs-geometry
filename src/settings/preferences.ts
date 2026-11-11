@@ -1,6 +1,7 @@
 import { gameStorage } from "../storage";
 import { normalizeAudioSettings, type AudioSettings } from "../audio/settings";
 import { clampDifficulty } from "../config";
+import { areDebugToolsAvailable } from "./debugTools";
 
 const STORAGE_KEY = "characters-vs-geometry-preferences";
 
@@ -22,11 +23,11 @@ export function setSelectedDifficulty(difficulty: number) {
 }
 
 export function isDebugModeEnabled() {
-  return preferences().debugMode === true;
+  return areDebugToolsAvailable() && preferences().debugMode === true;
 }
 
 export function setDebugModeEnabled(enabled: boolean) {
-  writePreferences({ ...preferences(), debugMode: enabled });
+  writePreferences({ ...preferences(), debugMode: enabled && areDebugToolsAvailable() });
 }
 
 export function getAudioSettings() { return normalizeAudioSettings(preferences().audio); }

@@ -170,6 +170,7 @@ import {
   type ToolControlAction
 } from "../settings/keybindings";
 import { isDebugModeEnabled } from "../settings/preferences";
+import { areDebugToolsAvailable } from "../settings/debugTools";
 import { readSurvivalSave, writeSurvivalSave, type SurvivalSave } from "../survivalSaves";
 import type {
   CardDefinition,
@@ -338,7 +339,9 @@ export class GameScene extends Phaser.Scene {
   };
   private autoUpgradeMode = false;
   private debugDamageMode: DebugDamageMode = null;
-  private get debugModeEnabled() { return this.controls.debugEnabled; }
+  private get debugModeEnabled() {
+    return areDebugToolsAvailable() && !this.playback && !this.session.replica && this.controls.debugEnabled;
+  }
   private set debugModeEnabled(value: boolean) { this.controls.debugEnabled = value; }
   private get autoUpgradeEnabled() { return this.playerView.resources.auto.autoUpgradeEnabled; }
   private get autoUpgradeReserveChars() { return this.playerView.resources.auto.reserveChars; }
@@ -1053,6 +1056,8 @@ export class GameScene extends Phaser.Scene {
 
   submitPlayerControl(actorId: string, control: BattleControl): BattleOperationResult {
     if (!validBattleActorId(actorId) || !validBattleControl(control)) return "invalid";
+    if (!areDebugToolsAvailable() && (control.type === "debugChars" || control.type === "debugDamage" ||
+      control.type === "debugMode" && control.enabled)) return "forbidden";
     // A local menu must not reject an already-authorized control from another participant.
     if (this.playback || this.session.replica || this.gameOver) return "unavailable";
     const result = this.authority.submitTrusted(actorId, { type: "control", control });
