@@ -22,7 +22,7 @@ const global: RangeDefinition = { shape: { kind: "global" } };
 
 // Roles are separate: an aura is not a regular attack and a splash is not a targeting range.
 export const towerRangeDefinitions: Partial<Record<CardId, TowerRanges>> = {
-  "~": { skill: TOWER_SKILLS["~"].range },
+  "y": { skill: TOWER_SKILLS["y"].range },
   e: { attack: centered5, aura: centered5 }, g: { attack: centered3, aura: centered3 },
   H: { attack: centered3 }, p: { attack: centered3 }, h: { skill: TOWER_SKILLS.h.range },
   T: { attack: self, aura: centered5 }, o: { skill: TOWER_SKILLS.o.range },

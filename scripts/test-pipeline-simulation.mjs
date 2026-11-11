@@ -32,7 +32,7 @@ const life = load("src/game/unitLifecycle.ts");
 
 function fixture(saved) {
   const state = saved ?? { towers: [], enemies: [], edges: [], projectiles: [], enemyProjectiles: [], mortarProjectiles: [],
-    occupied: new Map(), battleTime: 0, boss: null, chars: 100000, order: 0, cardStates: ["b", "t", "!", "y"].map(id => ({ definition: getCardDefinition(id), readyAt: 0 })) };
+    occupied: new Map(), battleTime: 0, boss: null, chars: 100000, order: 0, cardStates: ["b", "t", "!", "~"].map(id => ({ definition: getCardDefinition(id), readyAt: 0 })) };
   const queue = new BattleActionQueue(), extraction = new TowerExtractionPool();
   state.occupied ??= new Map();
   if (saved?.pending) queue.restore(saved.pending);
@@ -135,7 +135,7 @@ test("queued attachments, extraction and cooldown refunds restore without a disp
   assert.equal(f.state.cardStates.find(c => c.definition.id === "t").readyAt, 40 + getCardDefinition("t").cooldown / level);
   f.targeted.imitate("b", target, 1); assert.equal(target.facingDirection, -1);
   f.targeted.imitate("!", target, 1); assert.equal(target.continuousAttack, true);
-  f.targeted.imitate("y", target, 2); assert.equal(target.inPlay, false);
+  f.targeted.imitate("~", target, 2); assert.equal(target.inPlay, false);
   assert.equal(f.extraction.value, getCardDefinition("B").cost * 5 * .75);
 });
 

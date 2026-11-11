@@ -19,6 +19,7 @@ import type { BattleWallet } from "./battleEconomy";
 import type { BattlePlayerResourceSnapshot } from "./battlePlayerResources";
 
 export interface BattleSaveData {
+  cardRoleVersion?: number;
   wallets?: BattleWallet[];
   playerResources?: BattlePlayerResourceSnapshot[];
   lifecycle?: BattleLifecycleState;

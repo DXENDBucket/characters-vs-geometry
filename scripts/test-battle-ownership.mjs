@@ -158,11 +158,11 @@ test("push includes the protective layer and blocks automatic or pipeline-driven
 });
 
 test("topology preflight includes indirectly remapped foreign towers for connection, move, erase and extraction", () => {
-  const f = fixture(["A", "&", "y"]), source = f.place("a", "&", 3, 1), target = f.place("b", "A", 3, 7);
+  const f = fixture(["A", "&", "~"]), source = f.place("a", "&", 3, 1), target = f.place("b", "A", 3, 7);
   f.reject("a", { type: "topology", target: ref(source), cell: { lane: 3, column: 7 } });
   assert.equal(f.runtime.executeOperation("a", { type: "topology", target: ref(source), cell: { lane: 3, column: 6 } }), "handled");
   const borrowed = f.place("b", "A", 3, 6), cell = { ...towerCell(borrowed) };
-  f.reject("a", erase(source)); f.reject("a", move([source], 2, 1)); f.reject("a", effect("y", source));
+  f.reject("a", erase(source)); f.reject("a", move([source], 2, 1)); f.reject("a", effect("~", source));
   assert.deepEqual(towerCell(borrowed), cell); assert.equal(target.inPlay, true);
 });
 

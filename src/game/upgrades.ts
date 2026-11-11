@@ -20,7 +20,7 @@ const VOLLEY_UPGRADEABLE_CARDS = new Set<CardId>([
   "Z"
 ]);
 const MAX_HP_UPGRADEABLE_CARDS = new Set<CardId>(["()", "[]", "B", "D", "O", "o", "R", "h", "L", "j", "N", "q", "n", "T", "u", "&"]);
-const ATTACK_MULTIPLIER_UPGRADEABLE_CARDS = new Set<CardId>(["~", "d", "z", "x", "Q", "k", "S", "V", "v", "l", "G"]);
+const ATTACK_MULTIPLIER_UPGRADEABLE_CARDS = new Set<CardId>(["y", "d", "z", "x", "Q", "k", "S", "V", "v", "l", "G"]);
 const UPGRADE_SCALE = 0.8;
 
 export function effectiveUpgradeCountForLevel(level: number) {

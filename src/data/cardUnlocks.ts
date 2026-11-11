@@ -71,7 +71,7 @@ export const cardUnlockRequirements: Record<CardId, string | null> = {
   P: "1-7",
   p: "1-8",
   Y: "1-5",
-  y: "4-4",
+  y: "3-9",
   z: "3-8",
   Z: "1-9"
 };

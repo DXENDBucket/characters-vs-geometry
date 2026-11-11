@@ -53,7 +53,7 @@ export interface TowerSkillActions {
 
 export function createTowerSkillRegistry(actions: TowerSkillActions, presentation: () => TowerSkillPresentation): Partial<Record<CardId, TowerSkillDefinition>> {
   const behaviors = {
-    "~": {
+    "y": {
       update: actions.updateFireRingTower, reset: actions.resetFireRingTower,
       imitate: actions.imitateFireRing,
       manual: { isReady: actions.isFireRingReady, activate: ([tower]) => actions.activateFireRingTower(tower) }

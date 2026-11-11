@@ -35,7 +35,7 @@ try {
     for (const scene of game.scene.getScenes(true)) game.scene.stop(scene.sys.settings.key);
     const start = key => {
       game.scene.add(key, new GameScene(key), false);
-      game.scene.start(key, { levelId: "IF-1", seed: 711, selectedCards: ["A", "0", "1", "=", "t", "b", "!", "y"] });
+      game.scene.start(key, { levelId: "IF-1", seed: 711, selectedCards: ["A", "0", "1", "=", "t", "b", "!", "~"] });
       return game.scene.getScene(key);
     };
     const detach = scene => {

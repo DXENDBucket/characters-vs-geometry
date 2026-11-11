@@ -65,13 +65,13 @@ export class TowerSkillSimulation {
   constructor(private readonly runtime: () => TowerSkillSimulationRuntime) {
     this.skillDefinitions = createTowerSkillRegistry({
       updateFireRingTower: (tower, state, seconds, time) => {
-        chargeTowerSkill("~", state, seconds, time, 1, tower.wordSpRecoveryBonus);
-        this.runtime().presentation.borderAlpha(tower, state.sp >= TOWER_SKILLS["~"].maxSp && time >= state.activeUntil ? .65 + .35 * battleMath.sin(time / 100) : 1);
+        chargeTowerSkill("y", state, seconds, time, 1, tower.wordSpRecoveryBonus);
+        this.runtime().presentation.borderAlpha(tower, state.sp >= TOWER_SKILLS["y"].maxSp && time >= state.activeUntil ? .65 + .35 * battleMath.sin(time / 100) : 1);
       },
-      resetFireRingTower: (_tower, state) => resetTowerSkillCharge("~", state),
+      resetFireRingTower: (_tower, state) => resetTowerSkillCharge("y", state),
       isFireRingReady: (tower, time) => {
         const state = getTowerSkillState(tower, "fireRing");
-        return time >= state.activeUntil && towerSkillIsReady("~", state, time);
+        return time >= state.activeUntil && towerSkillIsReady("y", state, time);
       },
       activateFireRingTower: tower => this.activateFireRing(tower),
       imitateFireRing: (tower, event) => this.startFireRing(tower, event.charges ?? 1),
@@ -186,9 +186,9 @@ export class TowerSkillSimulation {
 
   private activateFireRing(tower: Tower) {
     const state = getTowerSkillState(tower, "fireRing");
-    const count = towerSkillStoredCharges("~", state);
+    const count = towerSkillStoredCharges("y", state);
     if (!count || this.runtime().battleTime < state.activeUntil) return;
-    state.sp -= count * TOWER_SKILLS["~"].cost;
+    state.sp -= count * TOWER_SKILLS["y"].cost;
     state.activeUntil = this.runtime().battleTime + FIRE_RING_DURATION;
     if (!this.routeActiveSkill(tower, { kind: "skill", charges: count })) this.startFireRing(tower, count);
   }
@@ -196,7 +196,7 @@ export class TowerSkillSimulation {
   private startFireRing(tower: Tower, count: number) {
     const time = this.runtime().battleTime;
     getTowerSkillState(tower, "fireRing").activeUntil = time + FIRE_RING_DURATION;
-    tower.fireRing = { startedAt: time, count, strength: towerAttackAmount(tower, this.runtime().getDefinition("~")),
+    tower.fireRing = { startedAt: time, count, strength: towerAttackAmount(tower, this.runtime().getDefinition("y")),
       nextHits: Array.from({ length: count }, () => ({})) };
   }
 

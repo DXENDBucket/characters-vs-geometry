@@ -9,10 +9,10 @@ const { getCardDefinition } = load("src/registry/cardDefinitions.ts");
 const { createEnemyState } = load("src/game/enemyState.ts");
 const ring = count => ({ startedAt: 0, count, strength: 75, nextHits: Array.from({ length: count }, () => ({})) });
 
-test("tilde unlocks after AE-EX-1 with attack-category stats and level-scaled burning", () => {
-  const card = getCardDefinition("~");
+test("small y unlocks after 3-9 with attack-category stats and level-scaled burning", () => {
+  const card = getCardDefinition("y");
   assert.deepEqual([card.category, card.cost, card.cooldown, card.attackPower], ["attack", 325, 8000, 300]);
-  assert.equal(load("src/data/cardUnlocks.ts").cardUnlockRequirement("~"), "AE-EX-1");
+  assert.equal(load("src/data/cardUnlocks.ts").cardUnlockRequirement("y"), "3-9");
   const { towerPreviewStats } = load("src/encyclopediaDetails.ts");
   for (const [level, multiplier] of [[1, .25], [2, .45], [3, .65]]) {
     const stats = towerPreviewStats(card, level);
@@ -20,8 +20,8 @@ test("tilde unlocks after AE-EX-1 with attack-category stats and level-scaled bu
   }
 });
 
-test("shared charge capacity caps tilde at seven and w at two without changing initial SP", () => {
-  for (const [id, maximum] of [["~", 7], ["w", 2]]) {
+test("shared charge capacity caps small y at seven and w at two without changing initial SP", () => {
+  for (const [id, maximum] of [["y", 7], ["w", 2]]) {
     const state = { sp: 0, spBuffer: 0, activeUntil: 0 };
     chargeTowerSkill(id, state, 100, 100000);
     assert.equal(towerSkillStoredCharges(id, state), maximum);
@@ -75,19 +75,19 @@ test("each fireball has an independent 750ms target cooldown and skips untargeta
   update(9000); assert.equal(tower.fireRing, undefined);
 });
 
-test("tilde spends all full charges, retains partial charge, and charges while the ring is active", () => {
+test("small y spends all full charges, retains partial charge, and charges while the ring is active", () => {
   const runtime = createRuntime(); runtime.initialize();
-  const tower = runtime.deployment.spawnGeneratedTower("~", 3, 4, 2);
+  const tower = runtime.deployment.spawnGeneratedTower("y", 3, 4, 2);
   const state = getTowerSkillState(tower, "fireRing"); state.sp = 19; state.spBuffer = .5;
-  assert.equal(runtime.skills.activateManualSkills([tower], "~", null), "handled");
+  assert.equal(runtime.skills.activateManualSkills([tower], "y", null), "handled");
   assert.equal(state.sp, 4); assert.equal(state.spBuffer, .5);
   assert.equal(tower.fireRing.count, 3); assert.equal(tower.fireRing.strength, 135);
   runtime.world.battleTime = 1000; runtime.skills.update(1, 1000);
   assert.equal(state.sp, 5);
-  assert.equal(runtime.skills.activateManualSkills([tower], "~", null), "cooldown");
+  assert.equal(runtime.skills.activateManualSkills([tower], "y", null), "cooldown");
   runtime.world.battleTime = 9000; runtime.skills.update(0, 9000);
   assert.equal(tower.fireRing, undefined);
-  assert.equal(runtime.skills.activateManualSkills([tower], "~", null), "handled");
+  assert.equal(runtime.skills.activateManualSkills([tower], "y", null), "handled");
   assert.equal(tower.fireRing.count, 1);
 });
 
@@ -110,11 +110,11 @@ test("w spends one of two charges, pauses during flight and clears charges on up
 
 test("fire ring burns are source-free independent layers, and active rings survive wire checkpoints", () => {
   const runtime = createRuntime(); runtime.initialize();
-  const tower = runtime.deployment.spawnGeneratedTower("~", 3, 4, 1);
+  const tower = runtime.deployment.spawnGeneratedTower("y", 3, 4, 1);
   runtime.spawnEnemy({ kind: "trapezoid", lane: 3, x: tower.x, waveNumber: 1, waveWeight: 70, time: 0, finalDamageReduction: 0 });
   const enemy = runtime.world.enemies[0]; enemy.y = tower.y; enemy.attackAt = 1e12;
   getTowerSkillState(tower, "fireRing").sp = 15;
-  runtime.skills.activateManualSkills([tower], "~", null);
+  runtime.skills.activateManualSkills([tower], "y", null);
   runtime.skills.update(0, 0);
   assert.equal(enemy.statusEffects.filter(e => e.name === "burning").length, 3);
   assert.ok(enemy.statusEffects.every(e => e.strength === 75 && e.expiresAt === 5000));
@@ -127,12 +127,12 @@ test("fire ring burns are source-free independent layers, and active rings survi
 
 test("pipeline payload preserves the spent charges and imitation replays the complete ring", () => {
   const runtime = createRuntime(); runtime.initialize();
-  const source = runtime.deployment.spawnGeneratedTower("~", 3, 4, 1);
+  const source = runtime.deployment.spawnGeneratedTower("y", 3, 4, 1);
   getTowerSkillState(source, "fireRing").sp = 35;
   const { storeTowerAction } = load("src/game/pipelineActionPayload.ts");
   let payload;
-  runtime.skillRuntime.onTowerAction = (tower, event) => { payload = storeTowerAction(tower, getCardDefinition("~"), event, 0); return true; };
-  runtime.skills.activateManualSkills([source], "~", null);
+  runtime.skillRuntime.onTowerAction = (tower, event) => { payload = storeTowerAction(tower, getCardDefinition("y"), event, 0); return true; };
+  runtime.skills.activateManualSkills([source], "y", null);
   assert.equal(source.fireRing, undefined); assert.equal(payload.action.event.charges, 7);
   assert.equal(payload.damage, 75 * 7 * 5);
   runtime.skills.imitateSkill(source, payload.action.event);

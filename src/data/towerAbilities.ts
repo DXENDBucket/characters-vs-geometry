@@ -24,7 +24,7 @@ const mortarVolley = { shotCount: 3, shotInterval: 500 };
 
 // Durations are battle milliseconds. State keys also identify skills in saved battles.
 export const TOWER_SKILLS = {
-  "~": {
+  "y": {
     stateKey: "fireRing", name: { zh: "火环", en: "Fire Ring" },
     initialSp: 0, maxSp: 5, maxCharges: 7, cost: 5, regen: 1, duration: 9_000,
     pauseWhileActive: false, recovery: "wholeTick", resetOnUpgrade: "charge", activation: "manual",

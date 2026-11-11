@@ -577,7 +577,7 @@ function fitCardText(text: Phaser.GameObjects.Text, maxWidth: number) {
 
 export function updateExtractionPool(ui: GameHudElements, amount: number) {
   setVisibleIfChanged(ui.extractionText, amount > 0);
-  setTextIfChanged(ui.extractionText, `y: ${amount}`);
+  setTextIfChanged(ui.extractionText, `~: ${amount}`);
 }
 
 export function updateToolButtonStates(

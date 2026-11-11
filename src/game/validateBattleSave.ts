@@ -20,8 +20,10 @@ import { restoredBattleLifecycle } from "./battleLifecycle";
 import { validateBattleOwners } from "./battleOwnership";
 import { validateBattleWallets } from "./battleEconomy";
 import { validateBattlePlayerResources } from "./battlePlayerResources";
+import { migrateTowerRoles } from "./towerRoleMigration";
 
 export function validateBattleSave(graph: SaveGraph, wave: number, expectedBossKind?: BossKind, allowEnvironmentalDel = false) {
+  graph = migrateTowerRoles(graph);
   const units = new Map<NodeKind, Set<object>>();
   const state = decodeSaveGraph<BattleSaveState>(graph, node => {
     const value = {};

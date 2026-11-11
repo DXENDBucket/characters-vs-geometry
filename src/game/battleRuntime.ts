@@ -485,7 +485,7 @@ export class BattleRuntime {
     const changes = new Map<TowerState, Partial<TowerState>>();
     if (operation.type === "topology") {
       changes.set(targets[0], { topologyTarget: operation.cell, topologyOrder: this.world.battleTime });
-    } else if (operation.type === "erase" || operation.type === "effect" && deploymentCardId(operation.card) === "y") {
+    } else if (operation.type === "erase" || operation.type === "effect" && deploymentCardId(operation.card) === "~") {
       for (const tower of targets) changes.set(tower, { inPlay: false });
     } else if (operation.type === "move") {
       const byId = new Map(this.world.towers.map(tower => [tower.entityId, tower]));

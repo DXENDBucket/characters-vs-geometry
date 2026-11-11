@@ -21,7 +21,7 @@ const { BattlePlayerView } = load("src/game/battlePlayerView.ts");
 const participants = [{ id: "b", permissions: BATTLE_PERMISSIONS }, { id: "a", permissions: BATTLE_PERMISSIONS },
   { id: "viewer", permissions: ["debug", "settings", "loadout", "move"] }];
 const policy = { ...LEGACY_BATTLE_POLICY, towerAccess: "owner", walletMode: "individual", resourceMode: "individual" };
-const config = (cards = ["A", "B", "X", "c", "@", "y", "t", "b", "=", "1"]) => ({ version: BATTLE_RULES_VERSION,
+const config = (cards = ["A", "B", "X", "c", "@", "~", "t", "b", "=", "1"]) => ({ version: BATTLE_RULES_VERSION,
   difficultyVersion: 2, levelId: "AE-EX-2", difficulty: 3, seed: 571, debug: true, unlimitedFirepower: false,
   selectedCards: cards, participants, policy });
 const deploy = (card, lane, column, expected = null) => ({ type: "deploy", card, cell: { lane, column }, expected });
@@ -182,8 +182,8 @@ test("reselection changes only the caller's deck and remembers that player's rem
 test("delayed extraction fills separate pools and consuming one leaves the other untouched", () => {
   const f = fixture(), a = f.place("a", "A", 1, 1), b = f.place("b", "B", 4, 1);
   a.level = 6; b.level = 2; f.runtime.board.refresh();
-  assert.equal(f.runtime.executeOperation("a", effect("y", a)), "handled");
-  assert.equal(f.runtime.executeOperation("b", effect("y", b)), "handled");
+  assert.equal(f.runtime.executeOperation("a", effect("~", a)), "handled");
+  assert.equal(f.runtime.executeOperation("b", effect("~", b)), "handled");
   f.advance(1);
   assert.equal(f.player("a").extraction.value, getCardDefinition("A").cost * 3);
   assert.equal(f.player("b").extraction.value, getCardDefinition("B").cost);

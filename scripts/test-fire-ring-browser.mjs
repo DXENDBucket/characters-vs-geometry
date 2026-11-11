@@ -13,12 +13,12 @@ try {
   await page.goto(option("url") ?? "http://127.0.0.1:5173");
   await page.waitForFunction(() => window.__testGame?.scene.isActive("MainMenuScene"));
   await page.evaluate(() => window.__testGame.scene.getScene("MainMenuScene").scene.start("GameScene", {
-    levelId: "1-9", selectedCards: ["~", "w", "A"], difficulty: 3, persistProgress: false
+    levelId: "1-9", selectedCards: ["y", "w", "A"], difficulty: 3, persistProgress: false
   }));
   await page.waitForFunction(() => window.__testGame.scene.getScene("GameScene").runtime?.deployment);
   await page.evaluate(async () => {
     const s = window.__testGame.scene.getScene("GameScene"), r = s.runtime;
-    window.__ringTower = r.deployment.spawnGeneratedTower("~", 3, 5, 1);
+    window.__ringTower = r.deployment.spawnGeneratedTower("y", 3, 5, 1);
     window.__wingTower = r.deployment.spawnGeneratedTower("w", 5, 9, 1);
     window.__ringTower.skills.fireRing = { sp: 35, spBuffer: 0, activeUntil: 0 };
     window.__wingTower.skills.airPatrol.sp = 20;
@@ -45,10 +45,10 @@ try {
       caretVisible: window.__amplifier.label.visible,
       caretX: window.__amplifier.label.x, levelX: window.__amplifier.levelText.x, levelY: window.__amplifier.levelText.y };
   });
-  assert.deepEqual(overlay, { separated: true, selected: "^", central: "~", caretVisible: true, caretX: 12, levelX: 24, levelY: -17 });
+  assert.deepEqual(overlay, { separated: true, selected: "^", central: "y", caretVisible: true, caretX: 12, levelX: 24, levelY: -17 });
   const started = await page.evaluate(() => {
     const r = window.__testGame.scene.getScene("GameScene").runtime;
-    return [r.skills.activateManualSkills([window.__ringTower], "~", null),
+    return [r.skills.activateManualSkills([window.__ringTower], "y", null),
       r.skills.activateManualSkills([window.__wingTower], "w", null), window.__wingTower.skills.airPatrol.sp];
   });
   assert.deepEqual(started, ["handled", "handled", 10]);
@@ -66,7 +66,7 @@ try {
       charges: labels.map(l => l.text), glyphCenter: tower.label.y + ((top + bottom) / 2 / canvas.height - .5) * tower.label.height };
   });
   assert.equal(first.count, 7); assert.ok(first.commands.length > 100);
-  assert.ok(first.charges.includes("1/2")); assert.ok(first.glyphCenter >= 3 && first.glyphCenter <= 8, `Glyph center: ${first.glyphCenter}`);
+  assert.ok(first.charges.includes("1/2")); assert.ok(Math.abs(first.glyphCenter) <= 12, `Glyph center: ${first.glyphCenter}`);
   await page.screenshot({ path: "logs/fire-ring-battle.png" });
   await page.waitForTimeout(150);
   const second = await page.evaluate(() => {

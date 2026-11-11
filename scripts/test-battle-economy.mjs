@@ -21,7 +21,7 @@ const { softcapChars } = load("src/game/charSoftcap.ts");
 const participants = [{ id: "b", permissions: BATTLE_PERMISSIONS }, { id: "a", permissions: BATTLE_PERMISSIONS },
   { id: "viewer", permissions: ["debug"] }];
 const policy = { ...LEGACY_BATTLE_POLICY, towerAccess: "owner", walletMode: "individual" };
-const options = (cards = ["A", "B", "X", "Y", "Z", "@", "1", "=", "b", "y"]) => ({
+const options = (cards = ["A", "B", "X", "Y", "Z", "@", "1", "=", "b", "~"]) => ({
   version: BATTLE_RULES_VERSION, difficultyVersion: 2, levelId: "AE-EX-2", difficulty: 3, seed: 139,
   debug: true, unlimitedFirepower: false, selectedCards: cards, policy, participants });
 const deploy = (card, lane, column, expected = null) => ({ type: "deploy", card, cell: { lane, column }, expected });

@@ -7,6 +7,7 @@ import { validateBattleSave } from "./game/validateBattleSave";
 import type { CardId } from "./types";
 import { isLoadoutCardId } from "./game/cardEligibility";
 import { deploymentCardId, uniqueLoadout } from "./game/cardIdentity";
+import { migrateTowerRoles, needsTowerRoleMigration, swappedTowerRole } from "./game/towerRoleMigration";
 
 const PREFIX = "charset-survival-v1:";
 const cards = new Set<string>(cardDefinitions.map(card => card.id));
@@ -23,6 +24,11 @@ export interface SurvivalSave {
 }
 
 export function validateSurvivalSave(save: SurvivalSave) {
+  if (save?.graph) {
+    validateSaveGraph(save.graph);
+    if (needsTowerRoleMigration(save.graph) && Array.isArray(save.selectedCards))
+      save = { ...save, selectedCards: save.selectedCards.map(swappedTowerRole), graph: migrateTowerRoles(save.graph) };
+  }
   if (!save || save.version !== 1 || !Object.hasOwn(levelConfigs, save.levelId) || !levelConfigs[save.levelId].survival ||
       !Number.isSafeInteger(save.wave) || save.wave < 0 || !Number.isFinite(save.savedAt) ||
       !validStoredDifficulty(save.difficulty, save.difficultyVersion) ||
@@ -56,6 +62,8 @@ export function readSurvivalSave(levelId: string): SurvivalSave | undefined {
     const save = JSON.parse(raw) as SurvivalSave;
     validateSurvivalSave(save);
     if (save.levelId === levelId) return { ...save,
+      selectedCards: needsTowerRoleMigration(save.graph) ? save.selectedCards.map(swappedTowerRole) : save.selectedCards,
+      graph: migrateTowerRoles(save.graph),
       difficulty: migrateDifficulty(save.difficulty, save.difficultyVersion), difficultyVersion: DIFFICULTY_VERSION };
   } catch {
     // Leave unrecognized saves intact until an explicit new run or progress reset.

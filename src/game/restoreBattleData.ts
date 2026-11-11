@@ -16,6 +16,7 @@ import { restoredBattleLifecycle } from "./battleLifecycle";
 import { decodeSaveGraph, type GraphNode, type SaveGraph } from "./saveGraph";
 import type { BattleSaveData } from "./battleSaveState";
 import { atan2 } from "./battleMath";
+import { migrateTowerRoles } from "./towerRoleMigration";
 
 // Factories need only primitive construction fields. Reference wiring remains the codec's job.
 export function snapshotPrimitiveData<T>(node: GraphNode): T {
@@ -55,6 +56,7 @@ function createDataNode(node: GraphNode): object {
 // Decodes an already-validated checkpoint. Live hydration supplies display factories;
 // both paths run the same defaults, migration and logical status/seat repair.
 export function restoreBattleData(graph: SaveGraph, create?: (node: GraphNode) => object): BattleSaveData {
+  graph = migrateTowerRoles(graph);
   const towers: TowerState[] = [], enemies: EnemyState[] = [], bosses: BossState[] = [];
   const state = decodeSaveGraph<BattleSaveData>(graph, node => {
     const defaults = createDataNode(node);

@@ -79,7 +79,7 @@ const targetedEffectDefinitions: Partial<Record<CardId, TargetedEffectDefinition
       presentation.pulse(target);
     }
   },
-  y: {
+  "~": {
     apply: (runtime, target, level, presentation) => {
       runtime.extraction.extract(target, runtime.getDefinition(target.type).cost, level);
       presentation.pulse(target);

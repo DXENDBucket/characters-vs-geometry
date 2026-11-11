@@ -89,7 +89,7 @@ test("upgrade resets do not restore initial SP or erase guardian charge", () => 
     const state = { sp: 9, spBuffer: .75, activeUntil: 9876, regenMultiplier: 2 };
     resetTowerSkillCharge(id, state);
     assert.deepEqual(state, { sp: id === "h" ? 9 : 0, spBuffer: id === "h" ? .75 : 0,
-      activeUntil: ["h", "#", "~"].includes(id) ? 9876 : 0, regenMultiplier: 2 });
+      activeUntil: ["h", "#", "y"].includes(id) ? 9876 : 0, regenMultiplier: 2 });
   }
 });
 
@@ -177,7 +177,7 @@ test("controller upgrades cancel flight/aiming and preserve h SP, including copi
     skills.resetTowerSkill(unit);
     assert.equal(state.sp, id === "h" ? 8 : 0);
     assert.equal(state.spBuffer, id === "h" ? .5 : 0);
-    assert.equal(state.activeUntil, ["h", "#", "~"].includes(id) ? 5000 : 0);
+    assert.equal(state.activeUntil, ["h", "#", "y"].includes(id) ? 5000 : 0);
     assert.equal(unit.routedSkills[id], undefined);
     if (id === "w") assert.equal(unit.flyingUntil, 0);
   }
