@@ -11,6 +11,10 @@ export function isWordDiscovered(word: string, unlocked: (id: CardId) => boolean
 function wordEffectDescription(definition: WordDefinition, zh: boolean) {
   const descriptions: string[] = [];
   const percent = (ratio: number) => Math.round(ratio * 10000) / 100;
+  const lengthBonus = definition.formationLengthBonus;
+  if (lengthBonus) descriptions.push(zh
+    ? `全局唯一。按场上所有完整单词组合的长度总和，使所有塔的攻击力和最大生命值每单位长度各 +${percent(lengthBonus.perLetter)}%，最多各 +${percent(lengthBonus.cap)}%。计入 Words 自身，以及因全局唯一限制而候补的组合；相同单词的不同组合分别计数，重合字母可重复计数。攻击力加成与其他同类加成加算；生命加成作用于升级后的最大生命值。组合增加、消失或失效时更新，最大生命值变化保持当前血量比例，共享生命网络同样适用。`
+    : `Globally unique. Each letter across all complete word formations grants every tower +${percent(lengthBonus.perLetter)}% ATK and max HP, capped at +${percent(lengthBonus.cap)}% each. Counts Words itself and standby globally unique formations. Separate formations count separately, including overlapping letters. ATK bonuses add together; the HP bonus scales level-adjusted max HP. Updates when formations change, preserving current health ratios, including shared health pools.`);
   const burn = definition.burningOnHit;
   if (burn) descriptions.push(zh
     ? `所在整条直线上的塔造成伤害后，对受击目标施加强度为该次减伤前伤害 ${percent(burn.ratio)}% 的燃烧，持续 ${burn.duration / 1000} 秒。强度不预先扣除护甲、法抗和难度减免。燃烧立即造成第一次法术伤害，之后每秒一次，共 ${Math.ceil(burn.duration / 1000)} 次；跳伤正常计算法抗和减免。每次独立叠加，燃烧无伤害来源，不会再次触发单词的伤害附加效果。`

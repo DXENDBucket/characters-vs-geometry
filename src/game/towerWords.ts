@@ -2,6 +2,7 @@ import { wordDefinitions, type WordDefinition } from "../data/words";
 import { LANES, COLUMNS } from "../config";
 import type { TowerState as Tower } from "./towerState";
 import { towerCell, validTowerCell, type TowerCell } from "./towerTopology";
+import { scaleTowerHealthCapacity } from "./towerHealthRules";
 
 export interface TowerWordMatch {
   definition: WordDefinition;
@@ -111,8 +112,11 @@ export function syncTowerWords(towers: Tower[], order?: string[]) {
     order.splice(0, order.length, ...retained);
     bindWordActivationOrder(towers, order);
   }
+  // Count complete formations, including standby globals; shared letters count per formation.
+  const totalLength = matches.reduce((sum, match) => sum + match.towers.length, 0);
   for (const tower of towers) {
     let bonus = 0;
+    let healthBonus = 0;
     let armor = 0, resistance = 0, healing = 0, stasis = 0, chain = 0;
     let burning: Tower["wordBurning"];
     if (eligible(tower)) {
@@ -121,6 +125,12 @@ export function syncTowerWords(towers: Tower[], order?: string[]) {
         if (!match.active || applied.has(match.definition.word)) continue;
         if (!towerWordAffectsCell(match, cell)) continue;
         bonus += match.definition.attackBonus ?? 0;
+        const lengthBonus = match.definition.formationLengthBonus;
+        if (lengthBonus) {
+          const amount = Math.min(lengthBonus.cap, totalLength * lengthBonus.perLetter);
+          bonus += amount;
+          healthBonus += amount;
+        }
         armor += match.definition.armorBonus ?? 0;
         resistance += match.definition.magicResistanceBonus ?? 0;
         healing += match.definition.healingReceivedBonus ?? 0;
@@ -133,6 +143,11 @@ export function syncTowerWords(towers: Tower[], order?: string[]) {
     }
     if (bonus) tower.wordAttackBonus = bonus;
     else delete tower.wordAttackBonus;
+    const previousHealthBonus = tower.wordMaxHpBonus ?? 0;
+    if (healthBonus !== previousHealthBonus) {
+      scaleTowerHealthCapacity(tower, (1 + healthBonus) / (1 + previousHealthBonus));
+      if (healthBonus) tower.wordMaxHpBonus = healthBonus; else delete tower.wordMaxHpBonus;
+    }
     if (armor) tower.wordArmorBonus = armor; else delete tower.wordArmorBonus;
     if (resistance) tower.wordMagicResistanceBonus = resistance; else delete tower.wordMagicResistanceBonus;
     if (healing) tower.wordHealingReceivedBonus = healing; else delete tower.wordHealingReceivedBonus;

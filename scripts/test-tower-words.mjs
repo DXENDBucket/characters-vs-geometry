@@ -146,7 +146,104 @@ test("mapped word outlines separate A from adjacent XE without enclosing empty c
 test("encyclopedia discovery accepts either case for each letter and does not gate matching", () => {
   assert.equal(isWordDiscovered("AXE", id => ["A", "x", "E"].includes(id)), true);
   assert.equal(isWordDiscovered("AXE", id => ["A", "X"].includes(id)), false);
-  assert.deepEqual(wordEncyclopediaEntries().map(entry => entry.word), ["AXE", "CARE", "CHAIN", "Charset", "FIRE", "ICE", "RISK"]);
+  assert.deepEqual(wordEncyclopediaEntries().map(entry => entry.word), ["AXE", "CARE", "CHAIN", "Charset", "FIRE", "ICE", "RISK", "Words"]);
+});
+
+test("Words counts its own letters, overlapping formations and standby globals without stacking itself", () => {
+  const towers = [], queue = [];
+  const add = (word, lane) => {
+    const group = [...word].map((id, col) => tower(id, lane, col));
+    towers.push(...group); syncTowerWords(towers, queue); return group;
+  };
+  const first = add("Words", 6), second = add("WORDS", 5);
+  add("Charset", 0); add("Charset", 1);
+  // Two AXEs share X: three letters apiece, not five unique cells.
+  towers.push(tower("A", 2, 9), tower("X", 3, 9), tower("E", 4, 9), tower("A", 3, 8), tower("E", 3, 10));
+  const receiver = tower("B", 3, 12); towers.push(receiver);
+  syncTowerWords(towers, queue); calculateTowerFinalStats(receiver);
+  assert.equal(receiver.wordMaxHpBonus, 30 * .007);
+  assert.ok(Math.abs(receiver.wordAttackBonus - (.15 + 30 * .007)) < 1e-10);
+  assert.equal(towerWordMatches(towers).filter(m => m.definition.word === "Words" && m.active).length, 1);
+  assert.equal(towerWordMatches(towers).find(m => m.definition.word === "Words" && m.active).towers[0], first[0]);
+  first[0].inPlay = false; syncTowerWords(towers, queue);
+  assert.equal(towerWordMatches(towers).find(m => m.definition.word === "Words" && m.active).towers[0], second[0]);
+  assert.equal(receiver.wordMaxHpBonus, 25 * .007);
+  second[0].nullified = true; syncTowerWords(towers, queue);
+  assert.equal(receiver.wordMaxHpBonus, undefined);
+  assert.equal(receiver.wordAttackBonus, .15);
+});
+
+test("Words caps its own ATK and HP at 50%, without capping other words", () => {
+  const towers = [..."WORDS"].map((id, col) => tower(id, 0, col));
+  for (let lane = 1; lane < 7; lane++) {
+    for (const [column, id] of [..."AXEAXEAXEAXE"].entries()) towers.push(tower(id, lane, column));
+  }
+  syncTowerWords(towers);
+  const target = towers.find(t => t.lane === 1);
+  assert.ok(towerWordMatches(towers).reduce((sum, m) => sum + m.towers.length, 0) > 72);
+  assert.equal(target.wordMaxHpBonus, .5);
+  assert.equal(target.wordAttackBonus, .65);
+});
+
+test("Words health changes preserve ratios, including negative HP, and do not replace normal upgrade healing", () => {
+  const { syncTowerFinalStats } = load("src/game/unitStatRules.ts");
+  const target = tower("B", 3, 10), negative = tower("B", 4, 10);
+  target.hp = target.maxHp * .4; negative.hp = -negative.maxHp * .05;
+  const towers = [..."WORDS"].map((id, col) => tower(id, 0, col));
+  towers.push(target, negative);
+  const refresh = () => { syncTowerWords(towers); for (const t of towers) syncTowerFinalStats(t); };
+  const ratio = t => t.hp / t.maxHp;
+  refresh();
+  assert.ok(Math.abs(ratio(target) - .4) < 1e-10);
+  assert.ok(Math.abs(ratio(negative) + .05) < 1e-10);
+  assert.equal(target.maxHp, target.baseStats.maxHp * 1.035);
+  const before = target.hp, previousMax = target.maxHp;
+  target.level = 2; syncTowerFinalStats(target, { healMaxHpIncrease: true });
+  assert.ok(Math.abs(target.hp - (before + target.maxHp - previousMax)) < 1e-8);
+  const upgradedRatio = ratio(target);
+  towers[0].nullified = true; refresh();
+  assert.ok(Math.abs(ratio(target) - upgradedRatio) < 1e-10);
+  assert.ok(Math.abs(ratio(negative) + .05) < 1e-10);
+  towers[0].nullified = false; refresh(); refresh();
+  assert.ok(Math.abs(ratio(target) - upgradedRatio) < 1e-10);
+});
+
+test("Words preserves shared health ratios while formations and topology change", () => {
+  const { changeTowerHealth } = load("src/game/towerHealthRules.ts");
+  const runtime = createRuntime(); runtime.initialize();
+  const u = runtime.deployment.spawnGeneratedTower("u", 3, 9, 1);
+  const b = runtime.deployment.spawnGeneratedTower("B", 3, 10, 2);
+  runtime.board.refresh(); changeTowerHealth(b, -b.healthPool.maxHp * .6);
+  const baseline = b.healthPool.maxHp;
+  for (const [col, id] of [..."WORDS"].entries()) runtime.deployment.spawnGeneratedTower(id, 0, col, 1);
+  runtime.board.refresh();
+  assert.ok(Math.abs(b.healthPool.hp / b.healthPool.maxHp - .4) < 1e-10);
+  assert.ok(Math.abs(b.healthPool.maxHp - baseline * 1.035) < 1e-8);
+  const first = runtime.world.towers.find(t => t.type === "W");
+  first.nullified = true; runtime.board.refresh();
+  assert.ok(Math.abs(b.healthPool.maxHp - baseline) < 1e-8);
+  assert.ok(Math.abs(u.hp / u.maxHp - .4) < 1e-10);
+  first.nullified = false; runtime.board.refresh();
+  b.column = 12; runtime.board.refresh();
+  assert.equal(b.healthPool, undefined);
+  assert.ok(Math.abs(b.hp / b.maxHp - .4) < 1e-10);
+});
+
+test("Words bonuses and HP survive wire checkpoints and continue deterministically", () => {
+  const runtime = createRuntime(); runtime.initialize();
+  for (const [col, id] of [..."WORDS"].entries()) runtime.deployment.spawnGeneratedTower(id, 0, col, 1);
+  runtime.board.refresh();
+  const source = runtime.world.towers[0];
+  const { changeTowerHealth } = load("src/game/towerHealthRules.ts");
+  changeTowerHealth(source, -source.maxHp * .3);
+  const restored = cloneCheckpoint(runtime, undefined, true);
+  assert.equal(restored.world.towers[0].wordMaxHpBonus, .035);
+  assert.equal(restored.world.towers[0].hp, source.hp);
+  for (const battle of [runtime, restored]) {
+    battle.world.towers[0].nullified = true; battle.board.refresh(); step(battle, 60);
+    battle.world.towers[0].nullified = false; battle.board.refresh(); step(battle, 60);
+  }
+  assert.equal(battleChecksum(captureBattleSnapshot(runtime.snapshot("A"))), battleChecksum(captureBattleSnapshot(restored.snapshot("A"))));
 });
 
 test("crossing FIRE lines grant one burn, and moving a source outside removes the effect", () => {

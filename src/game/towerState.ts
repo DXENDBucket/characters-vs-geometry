@@ -37,6 +37,7 @@ export interface TowerState extends NumberTowerState {
   healthPool?: TowerHealthPool<TowerState>;
   unyieldingRatio?: number;
   wordAttackBonus?: number;
+  wordMaxHpBonus?: number;
   wordArmorBonus?: number;
   wordMagicResistanceBonus?: number;
   wordHealingReceivedBonus?: number;

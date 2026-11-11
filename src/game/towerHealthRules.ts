@@ -60,6 +60,23 @@ export function syncTowerHealthCapacity(tower: Tower, previousMaxHp: number, hea
   }
 }
 
+// Percentage capacity effects preserve health, including shared pools and negative HP.
+// Apply their delta separately so ordinary upgrade healing keeps its existing rules.
+export function scaleTowerHealthCapacity(tower: Tower, multiplier: number) {
+  if (multiplier === 1) return;
+  const previousMaxHp = tower.finalStats.maxHp;
+  tower.maxHp = tower.finalStats.maxHp = previousMaxHp * multiplier;
+  const pool = tower.healthPool;
+  if (pool) {
+    const fraction = ratio(pool.hp, pool.maxHp);
+    pool.maxHp += (tower.maxHp - previousMaxHp) / pool.linkCount;
+    pool.hp = pool.maxHp * fraction;
+    syncPool(pool);
+  } else {
+    tower.hp *= multiplier;
+  }
+}
+
 // Rebuild only after topology changes. Old pools remain snapshots until every
 // new component is calculated, so a split cannot influence a later merge.
 export function syncTowerHealthNetworks(towers: Tower[], changed?: TowerHealthObserver) {

@@ -35,14 +35,14 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(150);
   await page.screenshot({ path: "logs/words-charset-encyclopedia.png" });
-  for (const word of ["CARE", "CHAIN", "ICE", "RISK"]) {
+  for (const word of ["CARE", "CHAIN", "ICE", "RISK", "Words"]) {
     const description = await page.evaluate(word => {
       const panel = window.__testGame.scene.getScene("EncyclopediaScene").panel;
       const entry = panel.currentEntries().find(entry => entry.word === word);
       panel.selectEntry(entry);
       return entry.description;
     }, word);
-    assert.ok(description.includes(word === "ICE" ? "0.25" : word === "CHAIN" ? "75%" : "50%"));
+    assert.ok(description.includes(word === "ICE" ? "0.25" : word === "CHAIN" ? "75%" : word === "Words" ? "0.7%" : "50%"));
     await page.screenshot({ path: `logs/words-${word.toLowerCase()}-encyclopedia.png` });
   }
   await page.evaluate(() => window.__testGame.scene.getScene("EncyclopediaScene").scene.start("GameScene", {
@@ -187,6 +187,17 @@ try {
   await page.screenshot({ path: "logs/words-chain-hit.png" });
   await page.waitForTimeout(250);
   await page.waitForFunction(() => !window.__testGame.scene.getScene("GameScene").battlefield.worldLayer.list.includes(window.__chainGraphic));
+  const words = await page.evaluate(() => {
+    const s = window.__testGame.scene.getScene("GameScene"), target = s.towers.find(t => t.type === "B");
+    const oldMax = target.maxHp, oldRatio = target.hp / target.maxHp;
+    for (const [column, id] of [..."WORDS"].entries()) s.runtime.deployment.spawnGeneratedTower(id, 4, column, 1);
+    s.runtime.board.refresh(); s.syncBattleOverlays();
+    return { bonus: target.wordMaxHpBonus, oldMax, max: target.maxHp, oldRatio, ratio: target.hp / target.maxHp };
+  });
+  assert.ok(words.bonus > 0 && words.bonus <= .5);
+  assert.ok(Math.abs(words.max - words.oldMax * (1 + words.bonus)) < 1e-8);
+  assert.ok(Math.abs(words.ratio - words.oldRatio) < 1e-10);
+  await page.screenshot({ path: "logs/words-global-bonus.png" });
   assert.deepEqual(errors, []);
   console.log("Word encyclopedia, shared animated frame, activation wave, removal and remote & connection passed at desktop/mobile sizes.");
 } finally { await browser.close(); }

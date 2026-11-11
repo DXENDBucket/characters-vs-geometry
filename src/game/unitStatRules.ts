@@ -47,7 +47,7 @@ export function calculateTowerFinalStats(tower: Tower, towers?: Tower[], towerAu
     ? undefined
     : baseStats.attackSpeed * towerZealAttackSpeedMultiplier(towers, tower, towerAuraSources);
 
-  finalStats.maxHp = maxHp;
+  finalStats.maxHp = maxHp * (1 + (tower.wordMaxHpBonus ?? 0));
   finalStats.armor = baseStats.armor * Math.max(0, 1 + (tower.wordArmorBonus ?? 0));
   finalStats.magicResistance = baseStats.magicResistance * Math.max(0, 1 + (tower.wordMagicResistanceBonus ?? 0));
   finalStats.attackSpeed = attackSpeed;
