@@ -416,7 +416,7 @@ export function createCardViews(scene: Phaser.Scene, states: readonly BattleCard
 
     const previewBorder = createUnitBorder(scene, definition.category, 19, 2).setPosition(x + 37, y + 34);
     const label = scene.add
-      .text(x + 37, y + (definition.id === "*" ? 37 : 31), definition.id, {
+      .text(x + 37, y + (definition.id === "*" ? 37 : definition.id === "~" ? 32 : 31), definition.id, {
         color: uiTextColors.primary,
         fontFamily: "monospace",
         fontSize: definition.id.startsWith("?") ? (definition.id.length > 2 ? "17px" : "23px") : "27px",

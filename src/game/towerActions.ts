@@ -10,7 +10,7 @@ type NativeTowerEvent<E, B, P> =
   | { kind: "trap"; target: E | B | "boss" }
   | { kind: "retaliation"; target: E }
   | { kind: "reflection"; projectile: P }
-  | { kind: "skill"; x?: number; y?: number; laneOffset?: number; columnOffset?: number };
+  | { kind: "skill"; x?: number; y?: number; laneOffset?: number; columnOffset?: number; charges?: number };
 
 export type NativeTowerActionEvent = NativeTowerEvent<Enemy, CubeBoss, EnemyProjectile | MortarProjectile>;
 export type NativeTowerActionDataEvent = NativeTowerEvent<EnemyState, BossState, EnemyProjectileState | MortarProjectileState>;

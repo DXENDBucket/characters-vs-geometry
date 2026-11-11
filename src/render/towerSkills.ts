@@ -9,6 +9,7 @@ import { syncTowerFlyingPositionVisual, syncNumberSkillRange } from "../game/tow
 import { syncHealthBar } from "./towerHealth";
 import { TOWER_SKILL_INDICATORS } from "./towerSkillIndicators";
 import { makeHealParticles, makeSpellMortarImpact, makeSpellMortarShot } from "./combatEffects";
+import { createStoredSkillVisuals } from "./storedTowerSkills";
 
 export interface TowerSkillViewHooks {
   beforeTowerUpdates(): void;
@@ -17,6 +18,7 @@ export interface TowerSkillViewHooks {
 }
 export function createTowerSkillPresentation(scene: Phaser.Scene, hooks?: TowerSkillViewHooks): TowerSkillPresentation {
   const flights = new WeakMap<SpellMortarFlight, ReturnType<typeof makeSpellMortarShot>>();
+  const stored = createStoredSkillVisuals(scene);
   return {
     ...TOWER_SKILL_INDICATORS,
     health: tower => syncHealthBar(tower as Tower),
@@ -27,7 +29,8 @@ export function createTowerSkillPresentation(scene: Phaser.Scene, hooks?: TowerS
     },
     flying: (tower, time) => syncTowerFlyingPositionVisual(tower as Tower, time),
     numberRange: (tower, time) => syncNumberSkillRange(scene, tower as Tower, time),
-    beginTowerUpdates: () => hooks?.beforeTowerUpdates(),
+    beginTowerUpdates: () => { hooks?.beforeTowerUpdates(); stored.cleanup(); },
+    storedSkill: (tower, time) => stored.sync(tower, time),
     mortarReady: (tower, time) => {
       if (hooks?.isMortarSelected(tower)) (tower as Tower).border.setAlpha(0.35 + Math.sin(time / 70) * 0.32 + 0.32);
     },
@@ -43,6 +46,7 @@ export function createTowerSkillPresentation(scene: Phaser.Scene, hooks?: TowerS
 export function createTowerSkillRuntime(live: () => TowerSkillRuntime, presentation: TowerSkillPresentation): TowerSkillSimulationRuntime {
   return {
     presentation,
+    applyBurning: (target, strength, duration) => live().applyBurning(target, strength, duration),
     get towers() { return live().towers; }, get enemies() { return live().enemies; }, get boss() { return live().boss; },
     get battleTime() { return live().battleTime; }, get gameOver() { return live().gameOver; }, get battlePaused() { return live().battlePaused; },
     onTowerAction: (tower, event) => live().onTowerAction?.(tower as Tower, event as TowerActionEvent),

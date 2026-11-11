@@ -64,7 +64,8 @@ export function validateBattleSave(graph: SaveGraph, wave: number, expectedBossK
     (value.kind === "trap" && (value.target === "boss" || member("enemy")(value.target) || member("boss")(value.target))) ||
     (value.kind === "retaliation" && member("enemy")(value.target)) ||
     (value.kind === "reflection" && (member("enemyProjectile")(value.projectile) || member("mortar")(value.projectile))) ||
-    (value.kind === "skill" && ["x", "y", "laneOffset", "columnOffset"].every(key => value[key] === undefined || finite(value[key])))
+    (value.kind === "skill" && ["x", "y", "laneOffset", "columnOffset"].every(key => value[key] === undefined || finite(value[key])) &&
+      (value.charges === undefined || Number.isSafeInteger(value.charges) && (value.charges as number) >= 1 && (value.charges as number) <= 7))
   );
   const actionStats = (value: unknown) => record(value) &&
     ["maxHp", "armor", "magicResistance", "attackPower"].every(key => finite(value[key])) &&
@@ -301,6 +302,14 @@ export function validateBattleSave(graph: SaveGraph, wave: number, expectedBossK
         require(["laser", "mortar", "wings"].includes(value.bossCompanionActionPhase as string));
       }
       if (kind === "tower") {
+        if (value.fireRing !== undefined) {
+          const ring = value.fireRing;
+          require(record(ring) && finite(ring.startedAt) && ring.startedAt >= 0 &&
+            Number.isSafeInteger(ring.count) && (ring.count as number) >= 1 && (ring.count as number) <= 7 &&
+            finite(ring.strength) && ring.strength >= 0 && Array.isArray(ring.nextHits) && ring.nextHits.length === ring.count &&
+            ring.nextHits.every(hits => record(hits) && Object.entries(hits).every(([id, next]) =>
+              /^(enemy|boss):[1-9]\d*$/.test(id) && finite(next) && next >= 0)));
+        }
         require(value.wordAttackBonus === undefined || finite(value.wordAttackBonus) && value.wordAttackBonus >= 0);
         require(value.wordMaxHpBonus === undefined || finite(value.wordMaxHpBonus) && value.wordMaxHpBonus >= 0);
         require(value.wordSpRecoveryBonus === undefined || finite(value.wordSpRecoveryBonus) && value.wordSpRecoveryBonus >= 0);

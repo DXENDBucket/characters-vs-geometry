@@ -45,7 +45,7 @@ export function createTower(
   const trueDamageBorder = createTrueDamageBorder(scene);
   const flyingHalo = createTowerFlyingHalo(scene);
   const label = scene.add
-    .text(0, -3, definition.id, {
+    .text(0, definition.id === "~" ? -1.5 : -3, definition.id, {
       color: "#f5f5f5",
       fontFamily: "monospace",
       fontSize: "34px",

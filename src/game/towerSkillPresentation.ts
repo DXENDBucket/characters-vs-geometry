@@ -1,6 +1,7 @@
 import type { TowerState } from "./towerState";
 import type { SpellMortarFlight } from "./towerSkillSimulation";
 export interface TowerSkillPresentation {
+  storedSkill?(tower: TowerState, time: number): void;
   health(tower: TowerState): void;
   heal(x: number, y: number): void;
   borderVisible(tower: TowerState, visible: boolean): void;

@@ -11,8 +11,8 @@ import type { BattleResult } from "./battleLifecycle";
 import type { BattleAction, ScheduleBattleAction } from "./battleActions";
 import type { TowerActionDataListener } from "./towerActions";
 import { createTowerState, type TowerState } from "./towerState";
-import { createEnemyState, type CreateEnemyOptions } from "./enemyState";
-import { createBossState } from "./bossState";
+import { createEnemyState, type CreateEnemyOptions, type EnemyState } from "./enemyState";
+import { createBossState, type BossState } from "./bossState";
 import { createTowerProjectileState, createHomingTowerProjectileState, createMortarProjectileState,
   type EnemyProjectileState } from "./projectileState";
 import type { EnemySpawnOptions } from "./waveSpawner";
@@ -42,7 +42,7 @@ import { getHitProductionAmount } from "./towerRules";
 import { syncTowerTopology, towerCell, physicalTowerCell } from "./towerTopology";
 import { updateTowerStatusEffects } from "./statusEffects";
 import { bindWordActivationOrder, wordCardCooldownMultiplier } from "./towerWords";
-import { damageTower, damageEnemy, damageBoss, removeTower, settleTowerHealth, updateBurningEffects,
+import { damageTower, damageEnemy, damageBoss, removeTower, settleTowerHealth, updateBurningEffects, applyBurning,
   detonateSlowAuraTower, type UnitLifecycleRuntime } from "./unitLifecycle";
 import { advanceTowerAttacks, executeTowerVolley } from "./towerCombat";
 import type { TowerAttackRuntime } from "./towerCombatRuntime";
@@ -267,6 +267,7 @@ export class BattleRuntime {
     });
     this.nullification = new TowerNullificationSimulation(() => nullificationPorts);
     this.skillRuntime = ports({
+      applyBurning: (target: EnemyState | BossState, strength: number, duration: number) => applyBurning(this.lifecycle, target, strength, duration),
       ...damage, presentation: NO_TOWER_SKILL_PRESENTATION, getDefinition: getCardDefinition,
       scheduleBattleAction: this.schedule, onTowerAction: this.routeTowerAction,
       get gameOver() { return world.gameOver; }, get battlePaused() { return session.controls.paused; },

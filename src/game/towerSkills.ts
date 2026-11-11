@@ -24,6 +24,7 @@ export interface TowerSkillRuntime {
   getDefinition: (id: CardId) => CardDefinition;
   damageEnemy: (enemy: Enemy, damage: number, damageType: DamageType, sourceTower?: Tower) => void;
   damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss, sourceTower?: Tower) => void;
+  applyBurning: TowerSkillSimulationRuntime["applyBurning"];
   onTargetingChanged: () => void;
   prepareSkillTargeting: () => void;
   beginTowerPush: (tower: Tower) => void;

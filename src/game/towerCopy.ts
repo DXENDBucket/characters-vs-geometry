@@ -50,6 +50,7 @@ export function syncTowerCopies<T extends Tower>(runtime: TowerCopyRuntime<T>) {
       pool.hp = ratio * pool.maxHp;
     }
     tower.skills = initialTowerSkillStates(copiedType ?? "@");
+    delete tower.fireRing;
     tower.flyingUntil = 0;
     tower.reflectProjectiles = !!definition.reflectProjectiles;
     // Switching forms starts a fresh attack/arming cycle, never a free immediate attack.

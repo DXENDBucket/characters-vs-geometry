@@ -137,6 +137,10 @@ function pauseTowerTimers(tower: Tower, time: number, durationMs: number) {
   }
   if (tower.healingUpdatedAt !== undefined) tower.healingUpdatedAt += durationMs;
   for (const skill of Object.values(tower.skills)) if (skill.activeUntil > time) skill.activeUntil += durationMs;
+  if (tower.fireRing) {
+    tower.fireRing.startedAt += durationMs;
+    for (const hits of tower.fireRing.nextHits) for (const id of Object.keys(hits)) hits[id] += durationMs;
+  }
   for (const effect of tower.statusEffects) if (effect.expiresAt > time) effect.expiresAt += durationMs;
   for (const [type, until] of Object.entries(tower.routedSkills ?? {})) {
     if (until! > time) tower.routedSkills![type as keyof NonNullable<Tower["routedSkills"]>] = until! + durationMs;

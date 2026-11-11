@@ -3,9 +3,11 @@ import type { CardDefinition, CardId, EquationAxis, NumberTowerState, SkillState
   StoredTowerShot, TowerBaseStats, TowerFinalStats, TowerHealthPool } from "../types";
 import { deploymentCardId } from "./cardIdentity";
 import { initialTowerSkillStates } from "./towerSkillRules";
+import type { FireRingState } from "./fireRingRules";
 
 export interface TowerState extends NumberTowerState {
   entityId?: string;
+  fireRing?: FireRingState;
   ownerId?: string;
   nullified?: boolean;
   nullifiedUntil?: number;

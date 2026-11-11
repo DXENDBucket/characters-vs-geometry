@@ -42,7 +42,7 @@ test("deployment and copy initialization keep independent, lazy skill states com
 
 test("charge timing matches the old algorithms through active, ready and fractional boundary ticks", () => {
   const legacy = {
-    w: { max: 10, cost: 10, duration: 10000, paused: true },
+    w: { max: 10, capacity: 20, cost: 10, duration: 10000, paused: true },
     o: { max: 10, cost: 10, duration: 6000, paused: true, elapsed: true },
     j: { max: 10, cost: 10, duration: 10000, paused: true, elapsed: true },
     c: { max: 20, cost: 20, duration: 10000, paused: true },
@@ -59,13 +59,14 @@ test("charge timing matches the old algorithms through active, ready and fractio
       time += seconds * 1000;
       const paused = old.paused && time < expected.activeUntil;
       // These controller paths skip charging an already full state; o/j/# always call gainSkillSp.
-      const callCharge = ["o", "j", "#"].includes(id) || actual.sp < old.max;
+      const capacity = old.capacity ?? old.max;
+      const callCharge = ["o", "j", "#"].includes(id) || actual.sp < capacity;
       if (callCharge) chargeTowerSkill(id, actual, seconds, time, level);
       if (!paused && callCharge) {
         const elapsed = old.elapsed ? Math.min(seconds, Math.max(0, (time - expected.activeUntil) / 1000)) : seconds;
         expected.spBuffer += elapsed * (id === "#" ? 1 + .5 * (level - 1) : 1);
-        while (expected.spBuffer >= 1 && expected.sp < old.max) { expected.sp++; expected.spBuffer--; }
-        if (expected.sp >= old.max) { expected.sp = old.max; expected.spBuffer = 0; }
+        while (expected.spBuffer >= 1 && expected.sp < capacity) { expected.sp++; expected.spBuffer--; }
+        if (expected.sp >= capacity) { expected.sp = capacity; expected.spBuffer = 0; }
       }
       assert.equal(towerSkillIsReady(id, actual, time), !paused && expected.sp >= old.max);
       // Full SP can wait for a target. Spending must remain separate from recovery/readiness.
@@ -88,7 +89,7 @@ test("upgrade resets do not restore initial SP or erase guardian charge", () => 
     const state = { sp: 9, spBuffer: .75, activeUntil: 9876, regenMultiplier: 2 };
     resetTowerSkillCharge(id, state);
     assert.deepEqual(state, { sp: id === "h" ? 9 : 0, spBuffer: id === "h" ? .75 : 0,
-      activeUntil: ["h", "#"].includes(id) ? 9876 : 0, regenMultiplier: 2 });
+      activeUntil: ["h", "#", "~"].includes(id) ? 9876 : 0, regenMultiplier: 2 });
   }
 });
 
@@ -101,6 +102,7 @@ const runtimeLoad = createTypeScriptLoader({
   },
   "src/game/unitStatRules.ts": { towerFinalStats: tower => tower.finalStats, towerAttackAmount: () => 500 },
   "src/render/towerHealth.ts": { syncHealthBar() {} },
+  "src/render/storedTowerSkills.ts": { createStoredSkillVisuals: () => ({ cleanup() {}, sync() {} }) },
   "src/render/combatEffects.ts": { makeHealParticles() {}, makeShiftEffect() {} }
 });
 const { TowerSkillController } = runtimeLoad("src/game/towerSkills.ts");
@@ -175,7 +177,7 @@ test("controller upgrades cancel flight/aiming and preserve h SP, including copi
     skills.resetTowerSkill(unit);
     assert.equal(state.sp, id === "h" ? 8 : 0);
     assert.equal(state.spBuffer, id === "h" ? .5 : 0);
-    assert.equal(state.activeUntil, ["h", "#"].includes(id) ? 5000 : 0);
+    assert.equal(state.activeUntil, ["h", "#", "~"].includes(id) ? 5000 : 0);
     assert.equal(unit.routedSkills[id], undefined);
     if (id === "w") assert.equal(unit.flyingUntil, 0);
   }

@@ -22,6 +22,7 @@ export function storeTowerAction(source: Tower, definition: CardDefinition, even
   if (event.kind === "retaliation") damage = towerAttackAmount(source, definition, definition.reflectAttackMultiplier ?? 1);
   if (event.kind === "reflection") damage = projectileDamageBudget(event.projectile);
   if (event.kind === "skill" && type === "S") damage = attack * SPELL_MORTAR_SHOT_COUNT;
+  if (event.kind === "skill" && type === "~") damage = attack * (event.charges ?? 1) * 5;
   const damageType = time < source.trueDamageUntil ? "true" :
     event.kind === "reflection" ? event.projectile.damageType : definition.damageType ?? "physical";
   return { type: "bolt", sourceTower: source, sourceBehaviorType: type, damage, damageType,

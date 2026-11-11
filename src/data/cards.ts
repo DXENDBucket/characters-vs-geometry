@@ -5,6 +5,11 @@ import type { CardDefinition, CardId } from "../types";
 
 export const cardDefinitions: CardDefinition[] = [
   {
+    id: "~", category: "attack", cost: 475, cooldown: 8_000,
+    maxHp: 1_200, armor: 150, magicResistance: 0, attackPower: 300,
+    attackMultiplier: 0.25, damageType: "magic", stats: "BURN 25% / 5s"
+  },
+  {
     id: "[]", category: "defense", cost: 275, cooldown: 20_000,
     maxHp: 3_000, armor: 600, magicResistance: 0, attackPower: 0, stats: "3000 A600 MR0"
   },

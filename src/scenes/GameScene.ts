@@ -117,6 +117,7 @@ import {
 import { sameTutorialInteraction, type TutorialInteraction } from "../game/tutorialInteraction";
 import { createTutorialController, tutorialLoadout } from "../game/tutorialRegistry";
 import {
+  applyBurning,
   damageBoss,
   damageEnemy,
   type UnitLifecycleRuntime
@@ -1438,6 +1439,7 @@ export class GameScene extends Phaser.Scene {
       damageEnemy: (enemy, damage, damageType, sourceTower) =>
         damageEnemy(this.unitLifecycleRuntime(), enemy, damage, damageType, sourceTower),
       damageBoss: (damage, damageType, targetPart, sourceTower) => damageBoss(this.unitLifecycleRuntime(), damage, damageType, targetPart, sourceTower),
+      applyBurning: (target, strength, duration) => applyBurning(this.unitLifecycleRuntime(), target, strength, duration),
       onTargetingChanged: () => this.updateCards()
     };
   }

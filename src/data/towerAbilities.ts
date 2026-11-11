@@ -6,6 +6,7 @@ export interface TowerSkillData {
   name: { zh: string; en: string };
   initialSp: number;
   maxSp: number;
+  maxCharges?: number;
   cost: number;
   regen: number;
   regenPerLevel?: number;
@@ -23,9 +24,15 @@ const mortarVolley = { shotCount: 3, shotInterval: 500 };
 
 // Durations are battle milliseconds. State keys also identify skills in saved battles.
 export const TOWER_SKILLS = {
+  "~": {
+    stateKey: "fireRing", name: { zh: "火环", en: "Fire Ring" },
+    initialSp: 0, maxSp: 5, maxCharges: 7, cost: 5, regen: 1, duration: 9_000,
+    pauseWhileActive: false, recovery: "wholeTick", resetOnUpgrade: "charge", activation: "manual",
+    range: { shape: { kind: "circle", radius: 2.5 } }
+  },
   w: {
     stateKey: "airPatrol", name: { zh: "巡空", en: "Air Patrol" },
-    initialSp: 8, maxSp: 10, cost: 10, regen: 1, duration: 10_000,
+    initialSp: 8, maxSp: 10, maxCharges: 2, cost: 10, regen: 1, duration: 10_000,
     pauseWhileActive: true, recovery: "wholeTick", resetOnUpgrade: "chargeAndActive", activation: "manual",
     range: { shape: { kind: "cells", cells: [[0, 0]] }, label: { zh: "自身", en: "Self" } }
   },

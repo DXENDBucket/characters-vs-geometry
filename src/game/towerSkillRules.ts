@@ -21,12 +21,21 @@ export function towerSkillIsReady(id: TowerSkillCardId, state: SkillState, time:
   return (!skill.pauseWhileActive || time >= state.activeUntil) && state.sp >= skill.maxSp;
 }
 
+export function towerSkillCapacity(id: TowerSkillCardId) {
+  const skill: TowerSkillData = TOWER_SKILLS[id];
+  return skill.maxSp * (skill.maxCharges ?? 1);
+}
+
+export function towerSkillStoredCharges(id: TowerSkillCardId, state: SkillState) {
+  return Math.floor(state.sp / TOWER_SKILLS[id].cost);
+}
+
 export function chargeTowerSkill(id: TowerSkillCardId, state: SkillState, seconds: number, time: number, level = 1, recoveryBonus = 0) {
   const skill: TowerSkillData = TOWER_SKILLS[id];
   if (skill.pauseWhileActive && time < state.activeUntil) return;
   // o/j historically charge only the inactive portion of a boundary tick; others charge a whole tick.
   const elapsed = skill.recovery === "elapsed" ? Math.min(seconds, Math.max(0, (time - state.activeUntil) / 1000)) : seconds;
-  gainSkillSp(state, elapsed * (skill.regen + Math.max(0, level - 1) * (skill.regenPerLevel ?? 0)) * Math.max(0, 1 + recoveryBonus), skill.maxSp);
+  gainSkillSp(state, elapsed * (skill.regen + Math.max(0, level - 1) * (skill.regenPerLevel ?? 0)) * Math.max(0, 1 + recoveryBonus), towerSkillCapacity(id));
 }
 
 export function spendTowerSkill(id: TowerSkillCardId, state: SkillState) {

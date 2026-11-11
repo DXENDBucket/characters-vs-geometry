@@ -28,6 +28,11 @@ export interface TowerSkillDefinition extends RegisteredSkillDefinition<Tower, v
 }
 
 export interface TowerSkillActions {
+  updateFireRingTower: TowerSkillDefinition["update"];
+  resetFireRingTower: NonNullable<TowerSkillDefinition["reset"]>;
+  activateFireRingTower: (tower: Tower) => void;
+  isFireRingReady: ManualTowerSkill["isReady"];
+  imitateFireRing: NonNullable<TowerSkillDefinition["imitate"]>;
   onAction?: (tower: Tower) => boolean | void;
   imitatePush: NonNullable<TowerSkillDefinition["imitate"]>;
   imitateSpellMortar: NonNullable<TowerSkillDefinition["imitate"]>;
@@ -48,6 +53,11 @@ export interface TowerSkillActions {
 
 export function createTowerSkillRegistry(actions: TowerSkillActions, presentation: () => TowerSkillPresentation): Partial<Record<CardId, TowerSkillDefinition>> {
   const behaviors = {
+    "~": {
+      update: actions.updateFireRingTower, reset: actions.resetFireRingTower,
+      imitate: actions.imitateFireRing,
+      manual: { isReady: actions.isFireRingReady, activate: ([tower]) => actions.activateFireRingTower(tower) }
+    },
     "#": {
       imitate: actions.imitatePush,
       update: (tower, state, seconds, time) => updatePushSkill(tower, state, seconds, time, presentation()),

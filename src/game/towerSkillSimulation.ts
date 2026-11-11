@@ -21,7 +21,8 @@ import { enemyIsHighFlying } from "./enemyCombatRules";
 import { forEachSnapshot } from "./iteration";
 import { getTowerSkillState } from "./skillState";
 import { TOWER_SKILLS } from "../data/towerAbilities";
-import { chargeTowerSkill, resetTowerSkillCharge, spendTowerSkill, towerSkillIsReady } from "./towerSkillRules";
+import { chargeTowerSkill, resetTowerSkillCharge, spendTowerSkill, towerSkillIsReady, towerSkillCapacity, towerSkillStoredCharges } from "./towerSkillRules";
+import { FIRE_RING_DURATION, updateFireRing } from "./fireRingRules";
 import { createTowerSkillRegistry, type TowerSkillDefinition } from "./towerSkillRegistry";
 import { forEachBossAreaHit, bossPartIntersectsRect } from "./unitGeometry";
 import { effectiveTowerLevel, setTowerFlyingUntil, towerDamageType, settleTowerMoveVisual } from "./towerRules";
@@ -42,6 +43,7 @@ export interface TowerSkillSimulationRuntime {
   getDefinition(id: CardId): CardDefinition;
   damageEnemy(enemy: Enemy, damage: number, type: DamageType, source?: Tower): void;
   damageBoss(damage: number, type: DamageType, part?: CubeBoss, source?: Tower): void;
+  applyBurning(target: Enemy | CubeBoss, strength: number, duration: number): void;
 }
 export interface SpellMortarFlight {
   source: Tower;
@@ -62,6 +64,17 @@ export class TowerSkillSimulation {
 
   constructor(private readonly runtime: () => TowerSkillSimulationRuntime) {
     this.skillDefinitions = createTowerSkillRegistry({
+      updateFireRingTower: (tower, state, seconds, time) => {
+        chargeTowerSkill("~", state, seconds, time, 1, tower.wordSpRecoveryBonus);
+        this.runtime().presentation.borderAlpha(tower, state.sp >= TOWER_SKILLS["~"].maxSp && time >= state.activeUntil ? .65 + .35 * battleMath.sin(time / 100) : 1);
+      },
+      resetFireRingTower: (_tower, state) => resetTowerSkillCharge("~", state),
+      isFireRingReady: (tower, time) => {
+        const state = getTowerSkillState(tower, "fireRing");
+        return time >= state.activeUntil && towerSkillIsReady("~", state, time);
+      },
+      activateFireRingTower: tower => this.activateFireRing(tower),
+      imitateFireRing: (tower, event) => this.startFireRing(tower, event.charges ?? 1),
       onAction: tower => this.routeActiveSkill(tower),
       imitatePush: (tower, event) => this.runtime().imitateTowerPush?.(tower, event.laneOffset ?? 0, event.columnOffset ?? 0),
       imitateSpellMortar: (tower, event) => { if (event.x !== undefined && event.y !== undefined) this.fireSpellMortar(tower, event.x, event.y); },
@@ -95,6 +108,9 @@ export class TowerSkillSimulation {
     this.clockLevelsByOwner.clear();
     let activeClockLevelSum = 0;
     for (const tower of this.runtime().towers) {
+      updateFireRing(tower, time, this.runtime().enemies, this.runtime().boss, (target, strength, duration) =>
+        this.runtime().applyBurning(target, strength, duration));
+      this.runtime().presentation.storedSkill?.(tower, time);
       for (const [type, until] of Object.entries(tower.routedSkills ?? {})) {
         if (time >= until!) delete tower.routedSkills![type as CardId];
       }
@@ -166,6 +182,22 @@ export class TowerSkillSimulation {
     const runtime = this.runtime();
     const state = getTowerSkillState(tower, "clock");
     return towerBehaviorType(tower) === "c" && towerSkillIsReady("c", state, runtime.battleTime);
+  }
+
+  private activateFireRing(tower: Tower) {
+    const state = getTowerSkillState(tower, "fireRing");
+    const count = towerSkillStoredCharges("~", state);
+    if (!count || this.runtime().battleTime < state.activeUntil) return;
+    state.sp -= count * TOWER_SKILLS["~"].cost;
+    state.activeUntil = this.runtime().battleTime + FIRE_RING_DURATION;
+    if (!this.routeActiveSkill(tower, { kind: "skill", charges: count })) this.startFireRing(tower, count);
+  }
+
+  private startFireRing(tower: Tower, count: number) {
+    const time = this.runtime().battleTime;
+    getTowerSkillState(tower, "fireRing").activeUntil = time + FIRE_RING_DURATION;
+    tower.fireRing = { startedAt: time, count, strength: towerAttackAmount(tower, this.runtime().getDefinition("~")),
+      nextHits: Array.from({ length: count }, () => ({})) };
   }
 
   // Local pickers must not initialize or mutate authoritative skill state.
@@ -314,7 +346,7 @@ export class TowerSkillSimulation {
       this.syncFlying(tower, time);
     }
 
-    if (state.sp < AIR_PATROL_SKILL_MAX) {
+    if (state.sp < towerSkillCapacity("w")) {
       this.runtime().presentation.borderAlpha(tower, 1);
       chargeTowerSkill("w", state, seconds, time, 1, tower.wordSpRecoveryBonus);
     }
@@ -420,9 +452,9 @@ export class TowerSkillSimulation {
       targetX: action.targetX, targetY: action.targetY, damage: action.damage, damageType: action.damageType, progress: 0 });
   }
 
-  private routeActiveSkill(tower: Tower) {
+  private routeActiveSkill(tower: Tower, event: Extract<TowerActionEvent, { kind: "skill" }> = { kind: "skill" }) {
     const type = towerBehaviorType(tower), definition = this.skillDefinitions[type];
-    if (!definition || !this.runtime().onTowerAction?.(tower, { kind: "skill" })) return false;
+    if (!definition || !this.runtime().onTowerAction?.(tower, event)) return false;
     (tower.routedSkills ??= {})[type] = getTowerSkillState(tower, definition.stateKey).activeUntil;
     return true;
   }
