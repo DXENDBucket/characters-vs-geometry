@@ -226,7 +226,8 @@ export function advanceEnemies(runtime: EnemyAdvanceRuntime, time: number, secon
             enemy,
             towerAttackAmount(target, blockerDefinition, blockerDefinition.reflectAttackMultiplier),
             towerDamageType(target, blockerDefinition.damageType ?? "physical", time),
-            target
+            target,
+            { singleTarget: true }
           );
           runtime.presentation.reflect(target.x, target.y);
         }

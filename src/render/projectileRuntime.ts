@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import type { DamageHitOptions } from "../game/damage";
 import type { CubeBoss, DamageType, Enemy, EnemyProjectile, MortarProjectile, Projectile, Tower } from "../types";
 import type { TowerActionListener } from "../game/towerActions";
 import type { ProjectileRuntime } from "../game/projectileRuntime";
@@ -21,8 +22,8 @@ export interface LiveProjectileRuntime {
   occupied: Map<string, Tower>;
   battleTime: number;
   getBoss(): CubeBoss | null;
-  damageEnemy(enemy: Enemy, damage: number, damageType: DamageType, source?: Tower): void;
-  damageBoss(damage: number, damageType: DamageType, part?: CubeBoss): void;
+  damageEnemy(enemy: Enemy, damage: number, damageType: DamageType, source?: Tower, options?: DamageHitOptions): void;
+  damageBoss(damage: number, damageType: DamageType, part?: CubeBoss, source?: Tower, options?: DamageHitOptions): void;
   damageTower(tower: Tower, damage: number, damageType: DamageType): void;
   routeProjectile?: (projectile: Projectile) => boolean;
   interceptProjectile?: (projectile: EnemyProjectile | MortarProjectile, from: { x: number; y: number }) => boolean;
@@ -81,8 +82,8 @@ export function projectileSimulationRuntime(live: LiveProjectileRuntime): Projec
     get slowAuraSources() { return live.slowAuraSources; },
     set slowAuraSources(value) { live.slowAuraSources = value; },
     getBoss: () => live.getBoss(),
-    damageEnemy: (enemy, damage, type, source) => live.damageEnemy(enemy as Enemy, damage, type, source as Tower | undefined),
-    damageBoss: (damage, type, part) => live.damageBoss(damage, type, part as CubeBoss | undefined),
+    damageEnemy: (enemy, damage, type, source, options) => live.damageEnemy(enemy as Enemy, damage, type, source as Tower | undefined, options),
+    damageBoss: (damage, type, part, source, options) => live.damageBoss(damage, type, part as CubeBoss | undefined, source as Tower | undefined, options),
     damageTower: (tower, damage, type) => live.damageTower(tower as Tower, damage, type),
     routeProjectile: projectile => live.routeProjectile?.(projectile as Projectile) ?? false,
     interceptProjectile: (projectile, from) => live.interceptProjectile?.(projectile as EnemyProjectile | MortarProjectile, from) ?? false,

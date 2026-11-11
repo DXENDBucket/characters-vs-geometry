@@ -21,6 +21,7 @@ export interface UnitLifecyclePresentation extends EnemyReleasePresentation {
   removeProjectile(projectile: { x: number; y: number }): void;
   slowAuraPulse(tower: TowerState): void;
   burningSpread?(x: number, y: number, radius: number): void;
+  chainHit?(fromX: number, fromY: number, toX: number, toY: number, type: DamageType): void;
 }
 export const NO_UNIT_LIFECYCLE_PRESENTATION: UnitLifecyclePresentation = Object.freeze({
   ...NO_ENEMY_RELEASE_PRESENTATION,

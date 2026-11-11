@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import type { DamageHitOptions } from "./damage";
 import type { TowerActionListener } from "./towerActions";
 import type { ScheduleBattleAction, TowerShockAction } from "./battleActions";
 import type { CardDefinition, CardId, CubeBoss, DamageType, Enemy, Tower } from "../types";
@@ -15,8 +16,8 @@ export interface TriggerTowerRuntime {
   gameOver: boolean;
   getDefinition: (id: CardId) => CardDefinition;
   removeTower: (tower: Tower) => void;
-  damageEnemy: (enemy: Enemy, damage: number, damageType: DamageType, sourceTower?: Tower) => boolean;
-  damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss, sourceTower?: Tower) => boolean;
+  damageEnemy: (enemy: Enemy, damage: number, damageType: DamageType, sourceTower?: Tower, options?: DamageHitOptions) => boolean;
+  damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss, sourceTower?: Tower, options?: DamageHitOptions) => boolean;
 }
 
 

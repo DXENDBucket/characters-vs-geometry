@@ -47,8 +47,8 @@ export function towerCombatRuntime(live: CardBehaviorRuntime): TowerCombatRuntim
       createHomingProjectile: spec => createHomingTowerProjectile(live.scene, spec),
       createMortar: spec => createMortarProjectile(live.scene, spec),
       damageTower: (tower, amount, type) => live.damageTower(tower as Tower, amount, type),
-      damageEnemy: (enemy, amount, type, source) => live.damageEnemy(enemy as Enemy, amount, type, source as Tower | undefined),
-      damageBoss: (amount, type, part) => live.damageBoss(amount, type, part as CubeBoss | undefined),
+      damageEnemy: (enemy, amount, type, source, options) => live.damageEnemy(enemy as Enemy, amount, type, source as Tower | undefined, options),
+      damageBoss: (amount, type, part, source, options) => live.damageBoss(amount, type, part as CubeBoss | undefined, source as Tower | undefined, options),
       storeBlockedEnemies: (tower, definition) => live.storeBlockedEnemies(tower as Tower, definition),
       gainChars: (amount, x, y, source) => live.gainChars(amount, x, y, source),
       spawnTower: (id, lane, column, level, direction, source) => live.spawnTower(id, lane, column, level, direction, source)

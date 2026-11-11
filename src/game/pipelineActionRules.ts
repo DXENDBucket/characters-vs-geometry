@@ -79,7 +79,7 @@ export function executePipelineAction(shot: StoredTowerShot, outlet: Tower, runt
         case "detonation": runtime.detonate(outlet); break;
         case "targeted": runtime.targeted(action.type, outlet, action.level); break;
         case "retaliation":
-          if (event.target.inPlay) combat.damageEnemy(event.target, damage, shot.damageType, shot.sourceTower);
+          if (event.target.inPlay) combat.damageEnemy(event.target, damage, shot.damageType, shot.sourceTower, { singleTarget: true });
           break;
         case "reflection": {
           const projectile = { ...event.projectile, damage: event.projectile.damage * ratio,

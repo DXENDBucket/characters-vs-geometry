@@ -1,4 +1,5 @@
 import * as battleMath from "./battleMath";
+import type { DamageHitOptions } from "./damage";
 import { enemyHomingHit, steerEnemyHomingProjectile } from "./enemyHomingProjectiles";
 import { CHEVRON_LEADER } from "../data/chevronLeader";
 import { towerAreaTargets, towerDamageReceiver } from "./towerOccupancy";
@@ -57,8 +58,8 @@ export interface ProjectileRuntime {
   occupied: Map<string, Tower>;
   battleTime: number;
   getBoss: () => CubeBoss | null;
-  damageEnemy: (enemy: Enemy, damage: number, damageType: DamageType, sourceTower?: Tower) => void;
-  damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss, sourceTower?: Tower) => void;
+  damageEnemy: (enemy: Enemy, damage: number, damageType: DamageType, sourceTower?: Tower, options?: DamageHitOptions) => void;
+  damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss, sourceTower?: Tower, options?: DamageHitOptions) => void;
   damageTower: (tower: Tower, damage: number, damageType: DamageType) => void;
   slowAuraSources?: SlowAuraSources;
 }
@@ -155,14 +156,14 @@ export function updateTowerProjectiles(runtime: ProjectileRuntime, seconds: numb
         const previousEnemyCount = runtime.enemies.length;
         forEachProjectileHit(projectile, damage => {
           if (!hit.inPlay) return;
-          runtime.damageEnemy(hit, directImpactDamage(projectile, hit, damage), projectile.damageType, projectile.sourceTower);
+          runtime.damageEnemy(hit, directImpactDamage(projectile, hit, damage), projectile.damageType, projectile.sourceTower, { singleTarget: true });
           if (hit.inPlay) applyProjectileDebuff(runtime, projectile, hit, runtime.battleTime);
         });
         invalidateDirectTargetsIfNeeded(hit, previousEnemyCount);
       } else {
         runtime.presentation.hit(projectile.x, projectile.y, projectile.damageType);
         forEachProjectileHit(projectile, damage => {
-          if (hitBoss && hitBoss.hp > 0) runtime.damageBoss(directImpactDamage(projectile, hitBoss, damage), projectile.damageType, hitBoss, projectile.sourceTower);
+          if (hitBoss && hitBoss.hp > 0) runtime.damageBoss(directImpactDamage(projectile, hitBoss, damage), projectile.damageType, hitBoss, projectile.sourceTower, { singleTarget: true });
         });
       }
     } else {
@@ -856,7 +857,7 @@ function detonateSingleTargetTowerMortar(runtime: ProjectileRuntime, projectile:
   if (target) {
     forEachProjectileHit(projectile, damage => {
       if (!target.inPlay) return;
-      runtime.damageEnemy(target, damage, projectile.damageType, projectile.sourceTower);
+      runtime.damageEnemy(target, damage, projectile.damageType, projectile.sourceTower, { singleTarget: true });
       if (target.inPlay) applyMortarDebuff(runtime, projectile, target, runtime.battleTime);
     });
     return;
@@ -865,7 +866,7 @@ function detonateSingleTargetTowerMortar(runtime: ProjectileRuntime, projectile:
   const bossPart = bossPartInRadius(runtime.getBoss(), projectile.targetX, projectile.targetY, hitRadius);
   if (bossPart) {
     forEachProjectileHit(projectile, damage => {
-      if (bossPart.hp > 0) runtime.damageBoss(damage, projectile.damageType, bossPart, projectile.sourceTower);
+      if (bossPart.hp > 0) runtime.damageBoss(damage, projectile.damageType, bossPart, projectile.sourceTower, { singleTarget: true });
     });
   }
 }

@@ -41,6 +41,7 @@ export interface TowerState extends NumberTowerState {
   wordMagicResistanceBonus?: number;
   wordHealingReceivedBonus?: number;
   wordStasisOnHit?: number;
+  wordChainOnHit?: number;
   wordBurning?: { ratio: number; duration: number };
   id: string;
   type: CardId;

@@ -19,11 +19,11 @@ import type { ProjectileState as Projectile, EnemyProjectileState as EnemyProjec
 import type { UnitLifecyclePresentation } from "./unitLifecyclePresentation";
 import type { EnemySpawnOptions } from "./waveSpawner";
 import { bossFinalStats, enemyDefenseStats } from "./combatStats";
-import { calculateDamage } from "./damage";
+import { calculateDamage, type DamageHitOptions } from "./damage";
 import { changeEnemyHealth, detachEnemyHealth } from "./enemyHealth";
 import { updateChevronPhase } from "./chevronLeader";
 import { destroyContainedEnemies, releaseParenthesisPassengers, releaseBurrowCargo } from "./enemyReleaseRules";
-import { enemyIsHighFlying } from "./enemyCombatRules";
+import { enemyIsBurrowed, enemyIsHighFlying } from "./enemyCombatRules";
 import { spawnSplitEnemies } from "./enemySplitRules";
 import { isPointInSlowAura } from "./slowAura";
 import {
@@ -115,7 +115,7 @@ export function damageTower(runtime: UnitLifecycleRuntime, tower: Tower, damage:
   if (defeated) {
     for (const member of defeated) removeTower(runtime, member);
   }
-  applyWordOnHit(runtime, tower, actualDamage, sourceTower);
+  applyWordOnHit(runtime, tower, damage, actualDamage, damageType, sourceTower);
 }
 
 export function damageBoss(
@@ -123,7 +123,8 @@ export function damageBoss(
   damage: number,
   damageType: DamageType,
   targetPart?: CubeBoss,
-  sourceTower?: Tower
+  sourceTower?: Tower,
+  options?: DamageHitOptions
 ): boolean {
   const root = runtime.getBoss();
   if (!root) {
@@ -155,7 +156,7 @@ export function damageBoss(
     syncBossCopyHp(boss);
     runtime.presentation.bossHit(damagedPart, damageType);
     runtime.presentation.bossInvincible(damagedPart);
-    applyWordOnHit(runtime, damagedPart, actualDamage, sourceTower);
+    applyWordOnHit(runtime, damagedPart, damage, actualDamage, damageType, sourceTower, options);
     return true;
   }
 
@@ -170,7 +171,7 @@ export function damageBoss(
     syncBossCopyHp(boss);
     runtime.presentation.bossHit(damagedPart, damageType);
     runtime.presentation.bossInvincible(damagedPart);
-    applyWordOnHit(runtime, damagedPart, actualDamage, sourceTower);
+    applyWordOnHit(runtime, damagedPart, damage, actualDamage, damageType, sourceTower, options);
     return true;
   }
 
@@ -188,6 +189,7 @@ export function damageBoss(
     const defeatedParts = [boss, ...(boss.octahedronCopies ?? [])];
     if (runtime.onBossDefeated?.(boss)) {
       if (boss.hp <= 0) for (const part of defeatedParts) spreadBurningOnDeath(runtime, part);
+      applyWordOnHit(runtime, damagedPart, damage, actualDamage, damageType, sourceTower, options);
       return true;
     }
     if (root.independentBosses?.length) {
@@ -202,7 +204,7 @@ export function damageBoss(
     }
     for (const part of defeatedParts) spreadBurningOnDeath(runtime, part);
   }
-  applyWordOnHit(runtime, damagedPart, actualDamage, sourceTower);
+  applyWordOnHit(runtime, damagedPart, damage, actualDamage, damageType, sourceTower, options);
   return true;
 }
 
@@ -228,7 +230,7 @@ export function damageEnemy(
   damage: number,
   damageType: DamageType,
   sourceTower?: Tower,
-  periodic = false
+  options?: DamageHitOptions
 ): boolean {
   if (!enemy.inPlay) {
     return false;
@@ -240,7 +242,7 @@ export function damageEnemy(
     runtime.presentation.enemyPosition(enemy);
   }
 
-  if (!periodic && enemyIsHighFlying(enemy)) {
+  if (!options?.periodic && enemyIsHighFlying(enemy)) {
     return false;
   }
 
@@ -275,6 +277,7 @@ export function damageEnemy(
     runtime.presentation.solarBomb(enemy);
     syncPassengerPositionState(enemy);
     runtime.presentation.enemyPosition(enemy);
+    applyWordOnHit(runtime, enemy, damage, actualDamage, damageType, sourceTower, options);
     return true;
   }
 
@@ -297,7 +300,7 @@ export function damageEnemy(
       removeEnemy(runtime, member, true);
     }
   }
-  applyWordOnHit(runtime, enemy, actualDamage, sourceTower);
+  applyWordOnHit(runtime, enemy, damage, actualDamage, damageType, sourceTower, options);
   return true;
 }
 
@@ -312,7 +315,7 @@ function burningUnitAlive(runtime: UnitLifecycleRuntime, unit: BurningUnit) {
 function damageBurningUnit(runtime: UnitLifecycleRuntime, unit: BurningUnit, strength: number) {
   if (!burningUnitAlive(runtime, unit)) return false;
   if ("rank" in unit) damageBoss(runtime, strength, "magic", unit);
-  else if ("kind" in unit) damageEnemy(runtime, unit, strength, "magic", undefined, true);
+  else if ("kind" in unit) damageEnemy(runtime, unit, strength, "magic", undefined, { periodic: true });
   else damageTower(runtime, unit, strength, "magic");
   return burningUnitAlive(runtime, unit);
 }
@@ -323,14 +326,38 @@ export function applyBurning(runtime: UnitLifecycleRuntime, unit: BurningUnit, s
   damageBurningUnit(runtime, unit, strength);
 }
 
-function applyWordOnHit(runtime: UnitLifecycleRuntime, unit: BurningUnit, damage: number, source?: Tower) {
-  if (!source || source.nullified || damage <= 0 || !burningUnitAlive(runtime, unit)) return;
+function applyWordOnHit(runtime: UnitLifecycleRuntime, unit: BurningUnit, rawDamage: number,
+  actualDamage: number, damageType: DamageType, source?: Tower, options?: DamageHitOptions) {
+  if (!source || source.nullified || actualDamage <= 0) return;
+  if (options?.singleTarget && source.wordChainOnHit && "kind" in unit) {
+    applyChainHit(runtime, unit, rawDamage * source.wordChainOnHit, damageType, source);
+  }
+  if (!burningUnitAlive(runtime, unit)) return;
   if (source.wordStasisOnHit && "kind" in unit && !("rank" in unit)) {
     applyStatusEffect(unit, "stasis", source.wordStasisOnHit, runtime.battleTime);
   }
   if (source.wordBurning) {
-    applyBurning(runtime, unit, damage * source.wordBurning.ratio, source.wordBurning.duration);
+    applyBurning(runtime, unit, rawDamage * source.wordBurning.ratio, source.wordBurning.duration);
   }
+}
+
+function applyChainHit(runtime: UnitLifecycleRuntime, origin: Enemy | CubeBoss, damage: number,
+  damageType: DamageType, source: Tower) {
+  let nearest: Enemy | CubeBoss | undefined;
+  let distance = Infinity;
+  const consider = (target: Enemy | CubeBoss) => {
+    if (target === origin || !burningUnitAlive(runtime, target)) return;
+    if (!("rank" in target) && (enemyIsBurrowed(target) || enemyIsHighFlying(target) || target.parenthesisCarrier)) return;
+    const next = (target.x - origin.x) ** 2 + (target.y - origin.y) ** 2;
+    if (next < distance) { distance = next; nearest = target; }
+  };
+  for (const enemy of runtime.enemies) consider(enemy);
+  forEachBossPart(runtime.getBoss(), consider);
+  if (!nearest) return;
+  runtime.presentation.chainHit?.(origin.x, origin.y, nearest.x, nearest.y, damageType);
+  // The bounce keeps its source, but is not a fresh single-target attack.
+  if ("rank" in nearest) damageBoss(runtime, damage, damageType, nearest, source);
+  else damageEnemy(runtime, nearest, damage, damageType, source);
 }
 
 export function updateBurningEffects(runtime: UnitLifecycleRuntime) {

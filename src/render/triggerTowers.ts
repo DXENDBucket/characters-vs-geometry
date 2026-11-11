@@ -25,8 +25,8 @@ export function triggerTowerRuntime(live: LiveRuntime): TriggerTowerRuntime {
       scheduleBattleAction: (delay, action) => live.scheduleBattleAction(delay, action),
       onTowerAction: (tower, event) => live.onTowerAction?.(tower as Tower, event as TowerActionEvent),
       removeTower: tower => live.removeTower(tower as Tower),
-      damageEnemy: (enemy, damage, type, source) => live.damageEnemy(enemy as Enemy, damage, type, source as Tower | undefined),
-      damageBoss: (damage, type, part) => live.damageBoss(damage, type, part as CubeBoss | undefined)
+      damageEnemy: (enemy, damage, type, source, options) => live.damageEnemy(enemy as Enemy, damage, type, source as Tower | undefined, options),
+      damageBoss: (damage, type, part, source, options) => live.damageBoss(damage, type, part as CubeBoss | undefined, source as Tower | undefined, options)
     };
     adapters.set(live, runtime);
   }

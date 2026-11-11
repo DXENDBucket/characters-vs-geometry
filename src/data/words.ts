@@ -7,6 +7,7 @@ export interface WordDefinition {
   magicResistanceBonus?: number;
   healingReceivedBonus?: number;
   stasisOnHit?: number;
+  chainOnHit?: number;
   cardCooldownBonus?: number;
   burningOnHit?: { ratio: number; duration: number };
   scope?: "line" | "global";
@@ -15,6 +16,7 @@ export interface WordDefinition {
 export const wordDefinitions: readonly WordDefinition[] = [
   { word: "AXE", attackBonus: 0.15 },
   { word: "CARE", healingReceivedBonus: 0.5 },
+  { word: "CHAIN", chainOnHit: 0.75 },
   { word: "Charset", maxActive: 1, scope: "global", cardCooldownBonus: 0.3 },
   { word: "FIRE", burningOnHit: { ratio: 0.1, duration: 5000 } },
   { word: "ICE", stasisOnHit: 250 },

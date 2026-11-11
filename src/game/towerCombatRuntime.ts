@@ -1,4 +1,5 @@
 import type { CardDefinition, CardId, DamageType } from "../types";
+import type { DamageHitOptions } from "./damage";
 import type { TowerState } from "./towerState";
 import type { EnemyState } from "./enemyState";
 import type { BossState } from "./bossState";
@@ -23,8 +24,8 @@ export interface TowerCombatRuntime extends TowerReadinessRuntime {
   createHomingProjectile(spec: HomingTowerProjectileSpec): ProjectileState;
   createMortar(spec: MortarProjectileSpec): MortarProjectileState;
   damageTower(tower: TowerState, damage: number, type: DamageType): void;
-  damageEnemy(enemy: EnemyState, damage: number, type: DamageType, source?: TowerState): boolean;
-  damageBoss(damage: number, type: DamageType, part?: BossState, source?: TowerState): boolean;
+  damageEnemy(enemy: EnemyState, damage: number, type: DamageType, source?: TowerState, options?: DamageHitOptions): boolean;
+  damageBoss(damage: number, type: DamageType, part?: BossState, source?: TowerState, options?: DamageHitOptions): boolean;
   storeBlockedEnemies(tower: TowerState, definition: CardDefinition): void;
   gainChars(amount: number, x: number, y: number, source?: TowerState): void;
   spawnTower(id: CardId, lane: number, column: number, level: number, facingDirection?: -1 | 1, source?: TowerState): TowerState | null;

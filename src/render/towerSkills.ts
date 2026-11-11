@@ -50,6 +50,6 @@ export function createTowerSkillRuntime(live: () => TowerSkillRuntime, presentat
     scheduleBattleAction: (delay, action) => live().scheduleBattleAction(delay, action),
     getDefinition: id => live().getDefinition(id),
     damageEnemy: (enemy, damage, type, source) => live().damageEnemy(enemy as Enemy, damage, type, source as Tower | undefined),
-    damageBoss: (damage, type, part) => live().damageBoss(damage, type, part as CubeBoss | undefined)
+    damageBoss: (damage, type, part, source) => live().damageBoss(damage, type, part as CubeBoss | undefined, source as Tower | undefined)
   };
 }

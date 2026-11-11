@@ -1437,7 +1437,7 @@ export class GameScene extends Phaser.Scene {
       getDefinition: (id) => this.getDefinition(id),
       damageEnemy: (enemy, damage, damageType, sourceTower) =>
         damageEnemy(this.unitLifecycleRuntime(), enemy, damage, damageType, sourceTower),
-      damageBoss: (damage, damageType, targetPart) => damageBoss(this.unitLifecycleRuntime(), damage, damageType, targetPart),
+      damageBoss: (damage, damageType, targetPart, sourceTower) => damageBoss(this.unitLifecycleRuntime(), damage, damageType, targetPart, sourceTower),
       onTargetingChanged: () => this.updateCards()
     };
   }

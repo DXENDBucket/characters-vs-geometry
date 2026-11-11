@@ -665,7 +665,7 @@ function fireSlash(tower: Tower, definition: CardDefinition, runtime: CardBehavi
     runtime.presentation.slash(target.x, target.y, damageType);
     repeatHits(hitCount, () => {
       if (!target.inPlay) return;
-      runtime.damageEnemy(target, damage, damageType, tower);
+      runtime.damageEnemy(target, damage, damageType, tower, { singleTarget: true });
       gainAttackProduction(definition, runtime, target.x, target.y, tower);
     });
     return;
@@ -682,7 +682,7 @@ function fireSlash(tower: Tower, definition: CardDefinition, runtime: CardBehavi
   runtime.presentation.slash(x, y, damageType);
   repeatHits(hitCount, () => {
     if (bossPart.hp <= 0) return;
-    runtime.damageBoss(damage, damageType, bossPart, tower);
+    runtime.damageBoss(damage, damageType, bossPart, tower, { singleTarget: true });
     gainAttackProduction(definition, runtime, x, y, tower);
   });
 }

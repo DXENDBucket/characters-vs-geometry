@@ -146,7 +146,7 @@ test("mapped word outlines separate A from adjacent XE without enclosing empty c
 test("encyclopedia discovery accepts either case for each letter and does not gate matching", () => {
   assert.equal(isWordDiscovered("AXE", id => ["A", "x", "E"].includes(id)), true);
   assert.equal(isWordDiscovered("AXE", id => ["A", "X"].includes(id)), false);
-  assert.deepEqual(wordEncyclopediaEntries().map(entry => entry.word), ["AXE", "CARE", "Charset", "FIRE", "ICE", "RISK"]);
+  assert.deepEqual(wordEncyclopediaEntries().map(entry => entry.word), ["AXE", "CARE", "CHAIN", "Charset", "FIRE", "ICE", "RISK"]);
 });
 
 test("crossing FIRE lines grant one burn, and moving a source outside removes the effect", () => {
@@ -158,6 +158,16 @@ test("crossing FIRE lines grant one burn, and moving a source outside removes th
   assert.deepEqual(towers.at(-1).wordBurning, { ratio: .1, duration: 5000 });
   towers.at(-1).column = 8; syncTowerWords(towers);
   assert.equal(towers.at(-1).wordBurning, undefined);
+});
+
+test("repeated CHAIN words grant one bounce modifier, with line scope and removal", () => {
+  const towers = [..."CHAINCHAIN"].map((id, column) => tower(id, 3, column));
+  const outside = tower("A", 4, 12); towers.push(outside);
+  syncTowerWords(towers);
+  assert.equal(towers[2].wordChainOnHit, .75);
+  assert.equal(outside.wordChainOnHit, undefined);
+  towers[0].inPlay = false; towers[5].inPlay = false; syncTowerWords(towers);
+  assert.equal(towers[2].wordChainOnHit, undefined);
 });
 
 test("FIRE and its independent burn timers survive checkpoints with deterministic continuation", () => {
@@ -217,7 +227,7 @@ test("CARE boosts the healed recipient once, including shared HP, without amplif
 
 test("new word modifiers and ICE status survive wire checkpoints", () => {
   const runtime = createRuntime(); runtime.initialize();
-  for (const [lane, word] of [[0, "CARE"], [2, "RISK"], [4, "ICE"]]) {
+  for (const [lane, word] of [[0, "CARE"], [2, "RISK"], [4, "ICE"], [6, "CHAIN"]]) {
     for (const [column, id] of [...word].entries()) runtime.deployment.spawnGeneratedTower(id, lane, column, 1);
   }
   runtime.board.refresh();
@@ -228,6 +238,7 @@ test("new word modifiers and ICE status survive wire checkpoints", () => {
   assert.equal(restored.world.enemies[0].statusEffects[0].name, "stasis");
   assert.equal(restored.world.towers.find(t => t.lane === 0).wordHealingReceivedBonus, .5);
   assert.equal(restored.world.towers.find(t => t.lane === 2).wordArmorBonus, -.5);
+  assert.equal(restored.world.towers.find(t => t.lane === 6).wordChainOnHit, .75);
   for (let i = 0; i < 120; i++) { step(runtime); step(restored); }
   assert.equal(battleChecksum(captureBattleSnapshot(runtime.snapshot("A"))), battleChecksum(captureBattleSnapshot(restored.snapshot("A"))));
 });

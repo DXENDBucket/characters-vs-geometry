@@ -1,4 +1,5 @@
 import type { DamageType } from "../types";
+import type { DamageHitOptions } from "./damage";
 import type { EnemyState } from "./enemyState";
 import type { TowerState } from "./towerState";
 import type { BossState } from "./bossState";
@@ -21,7 +22,7 @@ export interface EnemySimulationRuntime {
   createProjectile(state: EnemyProjectileState): EnemyProjectileState;
   createMortar(spec: MortarProjectileSpec): MortarProjectileState;
   damageTower(tower: TowerState, amount: number, type: DamageType): void;
-  damageEnemy(enemy: EnemyState, amount: number, type: DamageType, source?: TowerState): boolean;
+  damageEnemy(enemy: EnemyState, amount: number, type: DamageType, source?: TowerState, options?: DamageHitOptions): boolean;
   damageBoss(amount: number, type: DamageType, part?: BossState): boolean;
   onRetaliation?: (tower: TowerState, enemy: EnemyState) => boolean;
   triggerTrapTower(tower: TowerState, target: EnemyState | BossState | "boss"): void;

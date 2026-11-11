@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import type { DamageHitOptions } from "./damage";
 import type { TowerActionListener } from "./towerActions";
 import type { ScheduleBattleAction } from "./battleActions";
 import type { ProjectileMotionFrame } from "./projectileMotion";
@@ -20,8 +21,8 @@ export interface CombatRuntime {
   projectiles: Projectile[];
   enemyProjectiles: EnemyProjectile[];
   mortarProjectiles: MortarProjectile[];
-  damageEnemy: (enemy: Enemy, damage: number, damageType: DamageType, sourceTower?: Tower) => boolean;
-  damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss, sourceTower?: Tower) => boolean;
+  damageEnemy: (enemy: Enemy, damage: number, damageType: DamageType, sourceTower?: Tower, options?: DamageHitOptions) => boolean;
+  damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss, sourceTower?: Tower, options?: DamageHitOptions) => boolean;
   damageTower: (tower: Tower, damage: number, damageType: DamageType) => void;
   storeBlockedEnemies: (tower: Tower, definition: CardDefinition) => void;
   gainChars: (amount: number, x: number, y: number, source?: TowerState) => void;

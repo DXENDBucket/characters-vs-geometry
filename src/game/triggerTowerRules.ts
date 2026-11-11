@@ -1,4 +1,5 @@
 import type { TowerActionDataListener as TowerActionListener } from "./towerActions";
+import type { DamageHitOptions } from "./damage";
 import { towerBehaviorType } from "./towerIdentity";
 import type { TowerShockAction } from "./battleActions";
 import { BOARD_HEIGHT, BOARD_WIDTH, BOARD_X, BOARD_Y, CELL_HEIGHT, CELL_WIDTH } from "../config";
@@ -24,8 +25,8 @@ export interface TriggerTowerRuntime {
   gameOver: boolean;
   getDefinition: (id: CardId) => CardDefinition;
   removeTower: (tower: Tower) => void;
-  damageEnemy: (enemy: Enemy, damage: number, damageType: DamageType, sourceTower?: Tower) => boolean;
-  damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss, sourceTower?: Tower) => boolean;
+  damageEnemy: (enemy: Enemy, damage: number, damageType: DamageType, sourceTower?: Tower, options?: DamageHitOptions) => boolean;
+  damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss, sourceTower?: Tower, options?: DamageHitOptions) => boolean;
 }
 
 export { isShockTower } from "./towerRules";
@@ -112,16 +113,16 @@ export function triggerTrapTower(runtime: TriggerTowerRuntime, tower: Tower, tar
   runtime.removeTower(tower);
   runtime.presentation.trap(x, y, damageType);
   if (target === "boss") {
-    runtime.damageBoss(damage, damageType, undefined, tower);
+    runtime.damageBoss(damage, damageType, undefined, tower, { singleTarget: true });
     return;
   }
 
   if (isBossTrapTarget(target)) {
-    runtime.damageBoss(damage, damageType, target, tower);
+    runtime.damageBoss(damage, damageType, target, tower, { singleTarget: true });
     return;
   }
 
-  runtime.damageEnemy(target, damage, damageType, tower);
+  runtime.damageEnemy(target, damage, damageType, tower, { singleTarget: true });
 }
 
 function isBossTrapTarget(target: Enemy | CubeBoss): target is CubeBoss {

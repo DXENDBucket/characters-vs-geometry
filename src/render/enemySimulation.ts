@@ -101,7 +101,7 @@ export function enemySimulationRuntime(live: EnemyAdvanceRuntime): EnemySimulati
       createProjectile: state => restoreEnemyProjectile(live.scene, state),
       createMortar: spec => createMortarProjectile(live.scene, spec),
       damageTower: (tower, amount, type) => live.damageTower(tower as Tower, amount, type),
-      damageEnemy: (enemy, amount, type, source) => live.damageEnemy(enemy as Enemy, amount, type, source as Tower | undefined),
+      damageEnemy: (enemy, amount, type, source, options) => live.damageEnemy(enemy as Enemy, amount, type, source as Tower | undefined, options),
       damageBoss: (amount, type, part) => live.damageBoss(amount, type, part as CubeBoss | undefined),
       onRetaliation: (tower, enemy) => live.onTowerAction?.(tower as Tower, { kind: "retaliation", target: enemy as Enemy }) ?? false,
       triggerTrapTower: (tower, target) => live.triggerTrapTower(tower as Tower, target as Enemy | CubeBoss | "boss"),

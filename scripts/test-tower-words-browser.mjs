@@ -35,14 +35,14 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(150);
   await page.screenshot({ path: "logs/words-charset-encyclopedia.png" });
-  for (const word of ["CARE", "ICE", "RISK"]) {
+  for (const word of ["CARE", "CHAIN", "ICE", "RISK"]) {
     const description = await page.evaluate(word => {
       const panel = window.__testGame.scene.getScene("EncyclopediaScene").panel;
       const entry = panel.currentEntries().find(entry => entry.word === word);
       panel.selectEntry(entry);
       return entry.description;
     }, word);
-    assert.ok(description.includes(word === "ICE" ? "0.25" : "50%"));
+    assert.ok(description.includes(word === "ICE" ? "0.25" : word === "CHAIN" ? "75%" : "50%"));
     await page.screenshot({ path: `logs/words-${word.toLowerCase()}-encyclopedia.png` });
   }
   await page.evaluate(() => window.__testGame.scene.getScene("EncyclopediaScene").scene.start("GameScene", {
@@ -67,7 +67,7 @@ try {
   const firstFrame = await page.evaluate(() => [...window.__testGame.scene.getScene("GameScene").battlefield.worldLayer.list.find(obj => obj.name === "word-frame").commandBuffer]);
   await page.waitForTimeout(800);
   assert.notDeepEqual(await page.evaluate(() => [...window.__testGame.scene.getScene("GameScene").battlefield.worldLayer.list.find(obj => obj.name === "word-frame").commandBuffer]), firstFrame);
-  assert.equal(await page.evaluate(() => window.__testGame.scene.getScene("GameScene").battlefield.worldLayer.list.filter(obj => obj.name === "word-activation-wave").length), 0);
+  await page.waitForFunction(() => !window.__testGame.scene.getScene("GameScene").battlefield.worldLayer.list.some(obj => obj.name === "word-activation-wave"));
   await page.screenshot({ path: "logs/words-battle.png" });
   await page.setViewportSize({ width: 800, height: 600 });
   await page.screenshot({ path: "logs/words-battle-small.png" });
@@ -169,6 +169,24 @@ try {
   await page.screenshot({ path: "logs/words-fire-spread.png" });
   await page.waitForTimeout(550);
   assert.equal(await page.evaluate(() => window.__testGame.scene.getScene("GameScene").battlefield.worldLayer.list.filter(obj => obj.name === "burning-spread").length), 0);
+  const chain = await page.evaluate(() => {
+    const s = window.__testGame.scene.getScene("GameScene");
+    for (const [column, id] of [..."CHAIN"].entries()) s.runtime.deployment.spawnGeneratedTower(id, 0, column, 1);
+    s.runtime.board.refresh();
+    for (const x of [700, 850]) s.runtime.spawnEnemy({ kind: "trapezoid", lane: 0, x,
+      waveNumber: 1, waveWeight: 70, time: s.battleTime, finalDamageReduction: 0 });
+    const [first, next] = s.enemies.slice(-2), source = s.towers.find(t => t.type === "A" && t.lane === 0);
+    const before = next.hp;
+    s.runtime.combat.damageEnemy(first, 1000, "true", source, { singleTarget: true });
+    s.syncBattleOverlays();
+    const graphic = s.battlefield.worldLayer.list.find(obj => obj.name === "word-chain-hit");
+    window.__chainGraphic = graphic;
+    return { ratio: source.wordChainOnHit, loss: before - next.hp, commands: graphic?.commandBuffer.length };
+  });
+  assert.equal(chain.ratio, .75); assert.equal(chain.loss, 750); assert.ok(chain.commands > 0);
+  await page.screenshot({ path: "logs/words-chain-hit.png" });
+  await page.waitForTimeout(250);
+  await page.waitForFunction(() => !window.__testGame.scene.getScene("GameScene").battlefield.worldLayer.list.includes(window.__chainGraphic));
   assert.deepEqual(errors, []);
   console.log("Word encyclopedia, shared animated frame, activation wave, removal and remote & connection passed at desktop/mobile sizes.");
 } finally { await browser.close(); }

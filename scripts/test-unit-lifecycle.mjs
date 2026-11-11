@@ -64,7 +64,7 @@ function fixture(state = {}) {
   }) };
 }
 
-test("FIRE derives independent source-free burns from actual damage and ticks exactly five times", () => {
+test("FIRE derives independent source-free burns from pre-mitigation damage and ticks exactly five times", () => {
   const letters = [..."FIRE"].map((id, column) => tower(id, column, 3));
   const source = tower("A", 6, 3), outside = tower("A", 6, 2), target = enemy("trapezoid");
   const f = fixture({ towers: [...letters, source, outside], enemies: [target], battleTime: 0 });
@@ -73,10 +73,10 @@ test("FIRE derives independent source-free burns from actual damage and ticks ex
   assert.equal(outside.wordBurning, undefined);
   const hp = target.hp;
   life.damageEnemy(f.runtime, target, 1000, "physical", source);
-  // 100 armor: 900 actual physical damage; 80 MR: each 90-strength burn deals 18.
-  assert.ok(Math.abs(target.hp - (hp - 900 - 18)) < 1e-8);
+  // 100 armor: 900 physical damage; raw 1000 yields a 100-strength burn, then 80 MR leaves 20.
+  assert.ok(Math.abs(target.hp - (hp - 900 - 20)) < 1e-8);
   assert.equal(target.statusEffects.length, 1, "Immediate burn must not retrigger FIRE");
-  assert.deepEqual(target.statusEffects[0], { name: "burning", expiresAt: 5000, strength: 90, nextTickAt: 1000 });
+  assert.deepEqual(target.statusEffects[0], { name: "burning", expiresAt: 5000, strength: 100, nextTickAt: 1000 });
   life.damageEnemy(f.runtime, target, 200, "true", source);
   life.damageEnemy(f.runtime, target, 100, "true", outside);
   life.damageEnemy(f.runtime, target, 100, "true");
@@ -85,9 +85,112 @@ test("FIRE derives independent source-free burns from actual damage and ticks ex
   for (const time of [999, 1000, 1999, 2000, 2999, 3000, 3999, 4000, 4999, 5000, 6000]) {
     f.runtime.battleTime = time; life.updateBurningEffects(f.runtime);
     const ticks = Math.min(4, Math.floor(time / 1000));
-    assert.ok(Math.abs(target.hp - (afterHits - ticks * (90 + 20) * .2)) < 1e-8);
+    assert.ok(Math.abs(target.hp - (afterHits - ticks * (100 + 20) * .2)) < 1e-8);
   }
   assert.equal(target.statusEffects.length, 0);
+});
+
+test("FIRE does not double-dip resistance or difficulty reduction on enemies, towers or bosses", () => {
+  const source = tower("A"), target = enemy("trapezoid"), boss = createBossState("cube", .5);
+  source.wordBurning = { ratio: .1, duration: 5000 };
+  target.baseStats.finalDamageReduction = .5;
+  const f = fixture({ towers: [source], enemies: [target], boss, battleTime: 0 });
+  const hp = target.hp;
+  life.damageEnemy(f.runtime, target, 1000, "magic", source);
+  assert.equal(target.statusEffects[0].strength, 100);
+  assert.ok(Math.abs(target.hp - (hp - 100 - 10)) < 1e-8);
+  life.damageBoss(f.runtime, 1000, "magic", boss, source);
+  assert.equal(boss.statusEffects[0].strength, 100);
+  const defender = tower("O"); f.runtime.towers.push(defender);
+  life.damageTower(f.runtime, defender, 1000, "physical", source);
+  assert.equal(defender.statusEffects[0].strength, 100);
+});
+
+test("CHAIN bounces raw damage once to the nearest enemy, preserving hit type and armor checks", () => {
+  const source = tower("A"), first = enemy("trapezoid", 7), nearest = enemy("trapezoid", 8), far = enemy("trapezoid", 10);
+  source.wordChainOnHit = .75;
+  first.baseStats.finalDamageReduction = .5;
+  const f = fixture({ towers: [source], enemies: [first, far, nearest] });
+  const hp = first.hp;
+  life.damageEnemy(f.runtime, first, 1000, "physical", source, { singleTarget: true });
+  assert.equal(first.hp, hp - 450);
+  assert.equal(nearest.hp, hp - 650, "750 raw minus the second target's 100 armor");
+  assert.equal(far.hp, hp, "No second bounce");
+  life.damageEnemy(f.runtime, first, 100, "magic", source, { singleTarget: true });
+  assert.ok(Math.abs(nearest.hp - (hp - 650 - 15)) < 1e-8);
+  life.damageEnemy(f.runtime, first, 100, "true", source, { singleTarget: true });
+  assert.ok(Math.abs(nearest.hp - (hp - 650 - 15 - 75)) < 1e-8);
+});
+
+test("CHAIN supports lethal first hits and bosses in either direction, but not invincible first hits", () => {
+  const source = tower("A"), first = enemy("trapezoid", 7), boss = createBossState("cube", 0);
+  source.wordChainOnHit = .75;
+  boss.x = x(8); boss.y = first.y;
+  const f = fixture({ towers: [source], enemies: [first], boss });
+  const hp = boss.hp;
+  first.hp = 1;
+  life.damageEnemy(f.runtime, first, 1000, "true", source, { singleTarget: true });
+  assert.equal(first.inPlay, false);
+  assert.equal(boss.hp, hp - 750);
+  const next = enemy("trapezoid", 9); f.runtime.enemies.push(next);
+  const nextHp = next.hp;
+  life.damageBoss(f.runtime, 1000, "true", boss, source, { singleTarget: true });
+  assert.equal(next.hp, nextHp - 750);
+  boss.invincibleUntil = 2000;
+  life.damageBoss(f.runtime, 1000, "true", boss, source, { singleTarget: true });
+  assert.equal(next.hp, nextHp - 750);
+  applyStatusEffect(next, "invincible", 1000, f.runtime.battleTime);
+  life.damageEnemy(f.runtime, next, 1000, "true", source, { singleTarget: true });
+  assert.equal(boss.hp, hp - 1750);
+});
+
+test("CHAIN skips untargetable enemies, does nothing without another target, and keeps on-hit source", () => {
+  const source = tower("A"), first = enemy("trapezoid", 5), flying = enemy("trapezoid", 5.1), burrowed = enemy("trapezoid", 5.2);
+  source.wordChainOnHit = .75;
+  flying.highFlightUntil = 5000; burrowed.burrowed = true;
+  const f = fixture({ towers: [source], enemies: [first, flying, burrowed] });
+  const hp = first.hp;
+  life.damageEnemy(f.runtime, first, 100, "true", source, { singleTarget: true });
+  assert.equal(first.hp, hp - 100); assert.equal(flying.hp, hp); assert.equal(burrowed.hp, hp);
+  const nearest = enemy("trapezoid", 7); f.runtime.enemies.push(nearest);
+  source.wordBurning = { ratio: .1, duration: 5000 }; source.wordStasisOnHit = 250;
+  life.damageEnemy(f.runtime, first, 1000, "physical", source, { singleTarget: true });
+  assert.equal(nearest.statusEffects.find(e => e.name === "burning").strength, 75);
+  assert.equal(nearest.statusEffects.find(e => e.name === "stasis").expiresAt, 1250);
+});
+
+test("real CHAIN projectile multi-hits remain separate, while explosive shells never bounce", () => {
+  for (const type of ["bolt", "shell"]) {
+    const source = tower("A"), first = enemy("trapezoid", 7), next = enemy("trapezoid", 9);
+    source.wordChainOnHit = .75;
+    const f = fixture({ towers: [source], enemies: [first, next] }), r = f.runtime;
+    const hp = next.hp;
+    r.projectiles.push(createTowerProjectileState({ type, lane: 3, x: first.x, y: first.y, sourceTower: source,
+      speed: 0, damage: 200, damageType: "physical", hitCount: 2, splashRadius: 20, angleDegrees: 0, maxX: Infinity }));
+    updateTowerProjectiles({ ...r, presentation: NO_PROJECTILE_PRESENTATION,
+      damageEnemy: (...args) => life.damageEnemy(r, ...args), damageBoss: (...args) => life.damageBoss(r, ...args) }, 0);
+    assert.equal(next.hp, type === "bolt" ? hp - 100 : hp, "Each bounce is 150 minus 100 armor, not merged");
+  }
+});
+
+test("S's targeted mortar and lasers cannot trigger CHAIN even when only one enemy is hit", () => {
+  const { TowerSkillSimulation } = load("src/game/towerSkillSimulation.ts");
+  const { cardBehaviorsById } = load("src/game/cardBehaviorRules.ts");
+  const { NO_TOWER_SKILL_PRESENTATION } = load("src/game/towerSkillPresentation.ts");
+  const { NO_TOWER_COMBAT_PRESENTATION } = load("src/game/towerCombatPresentation.ts");
+  for (const type of ["S", "d"]) {
+    const source = tower(type, 4), first = enemy("trapezoid", 5), outside = enemy("trapezoid", 5, 0);
+    source.wordChainOnHit = .75;
+    const f = fixture({ towers: [source], enemies: [first, outside] }), r = f.runtime;
+    const hp = outside.hp, firstHp = first.hp;
+    const runtime = { ...r, getDefinition: getCardDefinition, gameOver: false,
+      presentation: type === "S" ? NO_TOWER_SKILL_PRESENTATION : NO_TOWER_COMBAT_PRESENTATION,
+      damageEnemy: (...args) => life.damageEnemy(r, ...args), damageBoss: (...args) => life.damageBoss(r, ...args) };
+    if (type === "S") new TowerSkillSimulation(() => runtime).detonateSpellMortar(first.x, first.y, 1000, "magic", source);
+    else cardBehaviorsById.d.execute(source, getCardDefinition("d"), runtime, 1);
+    assert.ok(first.hp < firstHp, `${type} actually hit its target`);
+    assert.equal(outside.hp, hp, `${type} must not bounce to the only other enemy`);
+  }
 });
 
 test("burns retain separate durations and work on towers, without creating attacker attribution", () => {

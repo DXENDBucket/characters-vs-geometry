@@ -1,5 +1,10 @@
 import type { DamageType } from "../types";
 
+export interface DamageHitOptions {
+  singleTarget?: boolean;
+  periodic?: boolean;
+}
+
 export function calculateDamage(rawDamage: number, damageType: DamageType, armor: number, magicResistance: number) {
   if (damageType === "true") {
     return rawDamage;
