@@ -1,0 +1,21 @@
+"AppBuild"
+{
+    "AppID" "5595200"
+    "Desc" "Charset Windows test build"
+    "ContentRoot" "../release/win-unpacked"
+    "BuildOutput" "../release/steampipe-output"
+    "Depots"
+    {
+        "5595201"
+        {
+            "FileMapping"
+            {
+                "LocalPath" "*"
+                "DepotPath" "."
+                "Recursive" "1"
+            }
+            "FileExclusion" "*.pdb"
+            "FileExclusion" "steam_appid.txt"
+        }
+    }
+}

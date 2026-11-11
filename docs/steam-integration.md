@@ -1,6 +1,39 @@
 # Steam desktop integration
 
 App ID: `5595200`.
+Windows Depot ID: `5595201`.
+
+## Upload a Windows test build
+
+Run from the repository in your own PowerShell terminal:
+
+```powershell
+npm run desktop:pack
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/steam-upload.ps1
+```
+
+The upload script defaults to the downloaded SDK under
+`~/Downloads/steamworks_sdk_165/sdk/tools/ContentBuilder/builder/steamcmd.exe`.
+Pass `-SteamCmdPath` to use another SDK location. It prompts for the login name;
+SteamCMD itself handles the password and Steam Guard. Never put credentials in
+the VDF, source control or chat. SteamCMD may retain login state in the SDK folder,
+which stays outside the repository.
+
+`steam/app_build_5595200.vdf` uploads only `release/win-unpacked`, not the installer,
+repository, saves or SDK. Upload logs and cache remain under ignored `release/`.
+No `SetLive` is configured: uploading does not change any branch automatically.
+Check SteamCMD for a successful BuildID and confirm it on SteamPipe > Builds.
+
+In Steamworks, configure and publish a Windows launch option with executable
+`Charset.exe`, arguments `--steam`, and the working directory left at the install
+root. Ensure Depot 5595201 belongs to the developer's Developer Comp package.
+Create a password-protected test branch, assign the uploaded build to it, and
+select that branch in Steam's game Properties > Betas. Install and launch from
+Steam, change a setting or make progress, then exit normally and wait for Cloud
+sync. Verify download on another Steam installation without manually deleting
+the original save. Local SDK initialization alone does not verify Auto-Cloud.
+
+SteamPipe reference: https://partner.steamgames.com/doc/sdk/uploading
 
 ## Current scope
 
