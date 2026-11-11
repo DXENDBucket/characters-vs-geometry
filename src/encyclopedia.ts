@@ -8,6 +8,7 @@ import { attackIntervalMs } from "./game/attackSpeed";
 import { isTowerOverlayType } from "./game/towerOccupancy";
 import { DAMAGE_SYMBOLS, EFFECT_SYMBOLS, getLanguage, t } from "./i18n";
 import { allCardDefinitions, getCardDefinition } from "./registry/cardDefinitions";
+import { cardSummary } from "./cardSummary";
 import { enemyFamily, getEnemyDefinition } from "./registry/enemies";
 import { statusEffectDefinitions } from "./data/statusEffects";
 import { sortEnemyEncyclopediaEntries } from "./enemyEncyclopediaCatalog";
@@ -781,7 +782,7 @@ function towerLines(card: CardDefinition) {
     [t("label.armor"), card.category === "special" ? "/" : card.armor ?? 0],
     [t("label.mr"), card.category === "special" ? "/" : card.magicResistance ?? 0]
   ]);
-  const effectParts = [card.stats];
+  const effectParts = [cardSummary(card)];
   if (card.attackSpeed !== undefined) {
     effectParts.push(`${isZh() ? "攻速" : "AS"} ${card.attackSpeed} (${seconds(attackIntervalMs(card.attackSpeed))})`);
   }

@@ -1,5 +1,6 @@
 import { initializeGameStorage } from "./storage";
 import { configureDebugTools } from "./settings/debugTools";
+import { syncDesktopLanguage } from "./i18n";
 
 configureDebugTools(import.meta.env.DEV);
 
@@ -7,7 +8,7 @@ void initializeGameStorage(async (source, target) => {
   const { recoverSaveImport, exportSaveArchive, importSaveArchive } = await import("./saveArchive");
   recoverSaveImport(source);
   importSaveArchive(exportSaveArchive(source), target);
-}).then(() => import("./main")).catch(error => {
+}).then(async () => { await syncDesktopLanguage(); await import("./main"); }).catch(error => {
   console.error("Charset startup failed", error);
   window.charsetDesktop?.onBeforeClose(() => true);
   const root = document.getElementById("app");

@@ -18,6 +18,7 @@ import {
 } from "../config";
 import { createUnlockedCardDetails } from "./cardUnlockDetails";
 import { t } from "../i18n";
+import { cardSummary } from "../cardSummary";
 import type { AlphaGameObject, CardId, CardView, CubeBoss } from "../types";
 import type { BattleCardState } from "../game/battleLoadout";
 import { createUnitBorder } from "./unitShapes";
@@ -429,7 +430,7 @@ export function createCardViews(scene: Phaser.Scene, states: readonly BattleCard
       fontFamily: "monospace",
       fontSize: "18px"
     });
-    const statsText = scene.add.text(x + 78, y + 35, definition.stats, {
+    const statsText = scene.add.text(x + 78, y + 35, cardSummary(definition), {
       color: uiTextColors.secondary,
       fontFamily: "monospace",
       fontSize: "13px"

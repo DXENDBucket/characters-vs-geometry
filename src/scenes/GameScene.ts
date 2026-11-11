@@ -171,6 +171,7 @@ import {
 } from "../settings/keybindings";
 import { isDebugModeEnabled } from "../settings/preferences";
 import { areDebugToolsAvailable } from "../settings/debugTools";
+import { cardSummary } from "../cardSummary";
 import { readSurvivalSave, writeSurvivalSave, type SurvivalSave } from "../survivalSaves";
 import type {
   CardDefinition,
@@ -1863,6 +1864,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private refreshBattleSettings() {
+    for (const view of this.cardList?.cards ?? []) view.statsText.setText(cardSummary(view.state.definition));
     if (!this.playback) {
       this.requestControl({ type: "debugMode", enabled: isDebugModeEnabled() });
     }

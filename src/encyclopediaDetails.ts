@@ -74,7 +74,7 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
       field("攻击速度", "Attack speed", `${n(card.attackSpeed)} · ${seconds(attackIntervalMs(card.attackSpeed))}`),
       field("单次效果", "Per hit", effect),
       field("发射与判定", "Volley / hits", utility || production ? l("每周期一次", "Once per cycle")
-        : `${timings} ` + l("连发", "volleys") + ` × ${bullets} ` + l(healing ? "次治疗" : "发／次", healing ? "heals" : "shots") + ` · ` + l("各发判定 ", "hits per shot ") + Array.from({ length: timings }, (_, i) => volleyHitsAt(hits, i)).join("/")),
+        : `${timings} ` + l("连发", "shots per volley") + ` × ${bullets} ` + l(healing ? "次治疗" : "发／次", healing ? "heals per shot" : "projectiles per shot") + ` · ` + l("各发判定 ", "hits per shot ") + Array.from({ length: timings }, (_, i) => volleyHitsAt(hits, i)).join("/")),
       field("命中方式", "Resolution", utility || production ? "/" : hitMode)];
     regular.description = description;
     if (id === "e" || id === "g") regular.description = l("每次治疗覆盖范围内所有受伤塔，包括自身与负生命状态的塔。", "Each pulse heals all injured towers in range, including self and towers with negative HP.");

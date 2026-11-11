@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld("charsetDesktop", {
   }),
   identity: Object.freeze(JSON.parse(process.argv.find(arg => arg.startsWith("--charset-identity="))?.slice("--charset-identity=".length) ?? '{"mode":"local"}')),
   loadProfile: () => ipcRenderer.invoke("charset:load-profile"),
+  setLanguage: language => ipcRenderer.invoke("charset:set-language", language),
   writeProfile: entries => ipcRenderer.invoke("charset:write-profile", entries),
   exportSave: text => ipcRenderer.invoke("charset:export-save", text),
   importSave: () => ipcRenderer.invoke("charset:import-save"),

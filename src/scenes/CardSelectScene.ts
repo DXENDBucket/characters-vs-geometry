@@ -1,4 +1,5 @@
 import { gameStorage } from "../storage";
+import { cardSummary } from "../cardSummary";
 import Phaser from "phaser";
 import { navigateToScene } from "../render/sceneNavigation";
 import { playUiClick } from "../audio/player";
@@ -561,12 +562,14 @@ export class CardSelectScene extends Phaser.Scene {
         .setOrigin(0, 0);
       if (isTowerShellType(definition.id)) { drawTowerShellBorder(border, palette.white, 3, 0, definition.id); border.setScale(22 / 34); label.setVisible(false); }
       const statsText = this.add
-        .text(x - 10, y - 5, definition.stats, {
+        .text(x - 10, y - 5, cardSummary(definition), {
           color: uiTextColors.secondary,
           fontFamily: "monospace",
-          fontSize: "13px"
+          fontSize: "13px",
+          wordWrap: { width: 92, useAdvancedWrap: true }
         })
         .setOrigin(0, 0);
+      statsText.setScale(Math.min(1, 92 / Math.max(1, statsText.width), 40 / Math.max(1, statsText.height)));
 
       const cardObjects: Phaser.GameObjects.GameObject[] = [frame, border, label, costText, statsText];
       this.cardPoolList.add(cardObjects);

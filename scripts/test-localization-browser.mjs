@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+const option = name => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
+const { chromium } = await import(option("playwright") ? pathToFileURL(option("playwright")).href : "playwright");
+const browser = await chromium.launch({ executablePath: option("browser"), headless: true });
+try {
+  await mkdir("logs", { recursive: true });
+  for (const language of ["en", "zh-CN"]) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 760 } });
+    const errors = []; page.on("pageerror", error => errors.push(error.message));
+    await page.addInitScript(language => localStorage.setItem("characters-vs-geometry-language", language), language);
+    await page.route("**/src/main.ts*", async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: await response.text() + "\nwindow.__testGame=game;" });
+    });
+    await page.goto(option("url") ?? "http://127.0.0.1:5173");
+    await page.waitForFunction(() => window.__testGame?.scene.getScenes(true).length);
+    const start = async (key, data = {}) => {
+      await page.evaluate(({ key, data }) => {
+        const game = window.__testGame;
+        for (const scene of game.scene.getScenes(true)) game.scene.stop(scene.sys.settings.key);
+        game.scene.start(key, data);
+      }, { key, data });
+      await page.waitForTimeout(300);
+    };
+    await start("CoopScene");
+    const title = await page.locator(".coop-content h1").innerText();
+    assert.equal(title, language === "en" ? "Co-op" : "同场合作");
+    await page.locator("#coop-address").fill("http://[");
+    await page.locator(".coop-actions button").first().click();
+    await page.waitForFunction(() => document.querySelector(".coop-error")?.textContent.length > 0);
+    assert.match(await page.locator(".coop-error").innerText(), language === "en" ? /Enter a server address/ : /请输入服务器地址/);
+    const state = { code: "ABCD", phase: "lobby", levelId: "1-1", levels: ["1-1"], difficulty: 3, maxPlayers: 4,
+      players: [{ id: "host", name: "Host", cards: ["A", "X"], ready: false }, { id: "guest", name: "Guest", cards: ["B"], ready: true }] };
+    await page.route("**/api/coop/**", route => route.fulfill({ json: route.request().url().endsWith("/create") ? { token: "test", actorId: "host", state } : state }));
+    await page.locator("#coop-address").fill(new URL(page.url()).origin);
+    await page.locator(".coop-actions button").first().click();
+    await page.waitForSelector(".coop-players");
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 760 });
+      await page.waitForTimeout(100);
+      const overflow = await page.locator(".coop-screen").evaluate(el => el.scrollWidth > el.clientWidth);
+      assert.equal(overflow, false, `${language} co-op at ${width}px`);
+      await page.screenshot({ path: `logs/localization-coop-${language}-${width}.png` });
+    }
+    await page.setViewportSize({ width: 1280, height: 760 });
+    await page.evaluate(async () => {
+      const url = performance.getEntriesByType("resource").map(entry => entry.name).find(url => new URL(url).pathname === "/src/progress.ts");
+      const progress = await import(url ?? "/src/progress.ts"); progress.completeAllLevels(); progress.unlockAllCards();
+    });
+    await start("CardSelectScene", { levelId: "1-1" });
+    for (const category of ["uppercase", "lowercase", "ascii"]) {
+      const measurements = await page.evaluate(category => {
+        const scene = window.__testGame.scene.getScene("CardSelectScene");
+        scene.setCardPoolCase(category);
+        return scene.cardPoolList.list.filter(obj => obj.type === "Text" && Number.parseFloat(obj.style.fontSize) === 13)
+          .map(obj => ({ text: obj.text, width: obj.displayWidth, height: obj.displayHeight }));
+      }, category);
+      assert(measurements.length, `${language} ${category} cards should be present`);
+      for (const m of measurements) assert(m.width <= 92.1 && m.height <= 40.1, JSON.stringify(m));
+      await page.screenshot({ path: `logs/localization-cards-${language}-${category}.png` });
+    }
+    await start("GameScene", { levelId: "1-1", selectedCards: ["b", "x", "@"], persistProgress: false, seed: 1 });
+    const changed = await page.evaluate(async language => {
+      const scene = window.__testGame.scene.getScene("GameScene");
+      const before = scene.cardList.cards.map(v => v.statsText.text);
+      const url = performance.getEntriesByType("resource").map(entry => entry.name).find(url => new URL(url).pathname === "/src/i18n.ts");
+      const { setLanguage } = await import(url ?? "/src/i18n.ts");
+      setLanguage(language === "en" ? "zh-CN" : "en"); scene.refreshBattleSettings();
+      return { before, after: scene.cardList.cards.map(v => v.statsText.text) };
+    }, language);
+    assert.notDeepEqual(changed.before, changed.after);
+    assert.deepEqual(errors, []);
+    await page.close();
+    console.log(`${language}: co-op, card bounds and live language refresh passed`);
+  }
+} finally { await browser.close(); }

@@ -51,9 +51,11 @@ export class CoopClient {
 }
 
 export function coopAddress(text: string) {
-  const url = new URL(text.includes("://") ? text : `http://${text}`);
+  let url: URL;
+  try { url = new URL(text.includes("://") ? text : `http://${text}`); }
+  catch { throw new Error("Invalid server address"); }
   if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
-    throw new Error("请输入服务器地址，例如 http://192.168.1.2:5180");
+    throw new Error("Invalid server address");
   }
   return url.origin;
 }

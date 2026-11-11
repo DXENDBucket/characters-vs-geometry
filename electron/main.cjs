@@ -6,6 +6,7 @@ const { pathToFileURL } = require("node:url");
 const { APP_URL, developmentUrl, allowedNavigation, assetPath, contentSecurityPolicy } = require("./policy.cjs");
 const { initializeSteam } = require("./steam.cjs");
 const { createProfileStore, profileDirectory } = require("./profile-store.cjs");
+const { createDesktopLocale } = require("./locale.cjs");
 
 const devUrl = app.isPackaged ? undefined : developmentUrl(process.env.CHARSET_DEV_URL);
 const profile = process.env.CHARSET_USER_DATA || path.join(app.getPath("appData"), app.isPackaged ? "Charset" : "Charset Dev");
@@ -21,6 +22,8 @@ let quitRequested = false;
 let identity;
 let profileStore;
 let steamClient;
+let desktopLocale = createDesktopLocale("en");
+const desktopText = key => desktopLocale.text(key);
 
 async function createWindow() {
   const { width, height } = screen.getPrimaryDisplay().workAreaSize;
@@ -52,9 +55,14 @@ async function createWindow() {
   ipcMain.handle("charset:load-profile", async event => {
     checkSender(event);
     const result = await profileStore.read();
+    desktopLocale.fromProfile(result.entries);
     if (result.recovered) await dialog.showMessageBox(window, { type: "warning", title: "Charset",
-      message: "The save was damaged. The last valid backup has been loaded.", buttons: ["OK"] });
+      message: desktopText("recovered"), buttons: [desktopText("ok")] });
     return result;
+  });
+  ipcMain.handle("charset:set-language", (event, language) => {
+    checkSender(event);
+    desktopLocale.setLanguage(language);
   });
   ipcMain.handle("charset:coop-request", async (event, action, data) => {
     checkSender(event);
@@ -82,7 +90,7 @@ async function createWindow() {
       if (!saveErrorShown) {
         saveErrorShown = true;
         void dialog.showMessageBox(window, { type: "error", title: "Charset",
-          message: "Could not save progress. Please free disk space before closing the game.", buttons: ["OK"] });
+          message: desktopText("saveFailed"), buttons: [desktopText("ok")] });
       }
       throw error;
     }
@@ -92,8 +100,8 @@ async function createWindow() {
     if (!["save", "replay"].includes(kind)) throw new Error("Invalid file kind");
     if (typeof text !== "string" || Buffer.byteLength(text, "utf8") > 32 * 1024 * 1024) throw new Error("Invalid save size");
     const { canceled, filePath } = await dialog.showSaveDialog(window, {
-      title: kind === "replay" ? "Export Charset Replay" : "Export Charset Save", defaultPath: `Charset-${kind}-${new Date().toISOString().slice(0, 10)}.json`,
-      filters: [{ name: kind === "replay" ? "Charset Replay" : "Charset Save", extensions: ["json"] }]
+      title: desktopText(kind === "replay" ? "exportReplay" : "exportSave"), defaultPath: `Charset-${kind}-${new Date().toISOString().slice(0, 10)}.json`,
+      filters: [{ name: desktopText(kind === "replay" ? "replayFile" : "saveFile"), extensions: ["json"] }]
     });
     if (canceled || !filePath) return false;
     const temporary = `${filePath}.${randomUUID()}.tmp`;
@@ -104,8 +112,8 @@ async function createWindow() {
   ipcMain.handle("charset:import-save", async (event, kind = "save") => {
     checkSender(event);
     if (!["save", "replay"].includes(kind)) throw new Error("Invalid file kind");
-    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: kind === "replay" ? "Import Charset Replay" : "Import Charset Save",
-      properties: ["openFile"], filters: [{ name: kind === "replay" ? "Charset Replay" : "Charset Save", extensions: ["json"] }] });
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: desktopText(kind === "replay" ? "importReplay" : "importSave"),
+      properties: ["openFile"], filters: [{ name: desktopText(kind === "replay" ? "replayFile" : "saveFile"), extensions: ["json"] }] });
     if (canceled || !filePaths[0]) return null;
     if ((await fs.stat(filePaths[0])).size > 32 * 1024 * 1024) throw new Error("Save file too large");
     return fs.readFile(filePaths[0], "utf8");
@@ -146,8 +154,8 @@ async function createWindow() {
     if (saved === true) finishClose();
     else {
       quitRequested = false;
-      void dialog.showMessageBox(window, { type: "error", title: "Charset", message: "Could not save the battle.",
-        detail: "The window will stay open. Please free some disk space and try again.", buttons: ["OK"] });
+      void dialog.showMessageBox(window, { type: "error", title: "Charset", message: desktopText("battleSaveFailed"),
+        detail: desktopText("stayOpen"), buttons: [desktopText("ok")] });
     }
   };
   ipcMain.on("charset:close-ready", onCloseReady);
@@ -162,8 +170,8 @@ async function createWindow() {
     closeTimer = setTimeout(async () => {
       if (window.isDestroyed() || pendingClose !== requestId) return;
       const { response } = await dialog.showMessageBox(window, { type: "warning", title: "Charset",
-        message: "The game has not finished saving.", detail: "Closing now may lose the current battle.",
-        buttons: ["Keep Open", "Close Without Saving"], defaultId: 0, cancelId: 0 });
+        message: desktopText("stillSaving"), detail: desktopText("loseBattle"),
+        buttons: [desktopText("keepOpen"), desktopText("closeWithoutSaving")], defaultId: 0, cancelId: 0 });
       if (window.isDestroyed() || pendingClose !== requestId) return;
       pendingClose = 0;
       if (response === 1) finishClose(); else quitRequested = false;
@@ -177,6 +185,7 @@ async function createWindow() {
     ipcMain.removeListener("charset:close-ready", onCloseReady);
     ipcMain.removeHandler("charset:export-save"); ipcMain.removeHandler("charset:import-save");
     ipcMain.removeHandler("charset:load-profile"); ipcMain.removeHandler("charset:write-profile");
+    ipcMain.removeHandler("charset:set-language");
     mainWindow = undefined;
   });
   window.once("ready-to-show", () => { if (process.env.CHARSET_TEST !== "1") window.show(); });
@@ -190,6 +199,7 @@ else {
   app.on("window-all-closed", () => { if (process.platform !== "darwin" || quitRequested) app.quit(); });
   app.on("activate", () => { if (!mainWindow) void createWindow(); });
   app.whenReady().then(async () => {
+    desktopLocale = createDesktopLocale(app.getLocale());
     identity = initializeSteam({ enabled: process.argv.includes("--steam") || process.env.CHARSET_STEAM === "1" || Boolean(process.env.SteamAppId),
       onReady: client => { steamClient = client; } });
     const saveRoot = process.env.CHARSET_USER_DATA || (identity.mode === "steam" ? path.join(app.getPath("appData"), "Charset") : profile);
@@ -199,7 +209,7 @@ else {
     await createWindow();
   }).catch(error => {
     console.error("Charset could not start", error);
-    if (process.env.CHARSET_TEST !== "1") dialog.showErrorBox("Charset could not start", String(error));
+    if (process.env.CHARSET_TEST !== "1") dialog.showErrorBox(desktopText("startupFailed"), desktopText("startupAdvice") + "\n\n" + String(error));
     app.exit(1);
   });
 }

@@ -70,7 +70,7 @@ export function enemyDetailSections(kind: EnemyKind, description: string): Detai
       resolution = l("从两端同时发射两颗加速追踪弹，仅命中锁定目标；目标消失后改锁弹幕附近最近的塔，不再优先飞行", "Two accelerating homing shots from opposite ends, hitting only their locked target; on target loss, retarget the nearest tower to the shot without flight priority");
     }
     attack.fields = [f("目标规则", "Targeting", target), f("攻击速度", "Attack speed", `${n(speed)} · ${s(attackIntervalMs(speed))}`),
-      f("单次伤害", "Per hit", damage), f("连发与判定", "Volley / hits", `${shots} ` + l("连发 · 各发判定 ", "shots · hits per shot ") + Array.from({ length: shots }, (_, i) => volleyHitsAt(hits, i)).join("/")),
+      f("单次伤害", "Per hit", damage), f("连发与判定", "Volley / hits", `${shots} ` + l("连发 · 各发判定 ", "shots per volley · hits per shot ") + Array.from({ length: shots }, (_, i) => volleyHitsAt(hits, i)).join("/")),
       f("命中方式", "Resolution", resolution)];
     if (family === "minus") attack.fields.push(f("每次发射", "Per shot", l("两颗同时发射，每颗独立判定", "Two simultaneous projectiles, resolved independently")));
     if (mode === "mortar") attack.fields.push(f("周期说明", "Cycle", l("整段连发结束后，再等待攻击间隔", "The attack interval starts after the full volley")));
