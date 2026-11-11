@@ -36,16 +36,16 @@ try {
     deploy.spawnGeneratedTower("B", 3, 8, 1);
     s.syncBattleOverlays(); s.shifter.setActive(true); s.shifter.selectTower(a, false);
     return { bonus: a.wordAttackBonus, attack: a.finalStats.attackPower, base: a.baseStats.attackPower,
-      frames: s.towers.filter(t => t.body.getByName("word-frame")?.visible).length,
+      frames: s.battlefield.worldLayer.list.filter(obj => obj.name === "word-frame").length,
       waves: s.battlefield.worldLayer.list.filter(obj => obj.name === "word-activation-wave").length };
   });
   assert.equal(result.bonus, .15); assert.equal(result.attack, result.base * 1.15);
-  assert.equal(result.frames, 3); assert.equal(result.waves, 1);
+  assert.equal(result.frames, 1); assert.equal(result.waves, 1);
   await page.waitForTimeout(220);
   await page.screenshot({ path: "logs/words-activation.png" });
-  const firstRotation = await page.evaluate(() => window.__testGame.scene.getScene("GameScene").towers[0].body.getByName("word-frame").rotation);
+  const firstFrame = await page.evaluate(() => [...window.__testGame.scene.getScene("GameScene").battlefield.worldLayer.list.find(obj => obj.name === "word-frame").commandBuffer]);
   await page.waitForTimeout(800);
-  assert.ok(await page.evaluate(old => window.__testGame.scene.getScene("GameScene").towers[0].body.getByName("word-frame").rotation > old, firstRotation));
+  assert.notDeepEqual(await page.evaluate(() => [...window.__testGame.scene.getScene("GameScene").battlefield.worldLayer.list.find(obj => obj.name === "word-frame").commandBuffer]), firstFrame);
   assert.equal(await page.evaluate(() => window.__testGame.scene.getScene("GameScene").battlefield.worldLayer.list.filter(obj => obj.name === "word-activation-wave").length), 0);
   await page.screenshot({ path: "logs/words-battle.png" });
   await page.setViewportSize({ width: 800, height: 600 });
@@ -54,7 +54,20 @@ try {
     const s = window.__testGame.scene.getScene("GameScene");
     s.runtime.removeTower(s.towers.find(t => t.type === "X")); s.runtime.board.refresh(); s.syncBattleOverlays();
   });
-  assert.equal(await page.evaluate(() => window.__testGame.scene.getScene("GameScene").towers.filter(t => t.body.getByName("word-frame")?.visible).length), 0);
+  assert.equal(await page.evaluate(() => window.__testGame.scene.getScene("GameScene").battlefield.worldLayer.list.filter(obj => obj.name === "word-frame").length), 0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const linked = await page.evaluate(async () => {
+    const s = window.__testGame.scene.getScene("GameScene"), deploy = s.runtime.deployment;
+    const x = deploy.spawnGeneratedTower("X", 1, 9, 1), link = deploy.spawnGeneratedTower("&", 3, 4, 1);
+    const { connectTowerTopology } = await import("/src/game/towerTopology.ts");
+    connectTowerTopology(link, { lane: 1, column: 9 }, s.towers, s.battleTime);
+    s.runtime.board.refresh(); s.syncBattleOverlays();
+    return { bonus: x.wordAttackBonus, lineBonus: s.towers.find(t => t.type === "B").wordAttackBonus,
+      frames: s.battlefield.worldLayer.list.filter(obj => obj.name === "word-frame").length };
+  });
+  assert.deepEqual(linked, { bonus: .15, lineBonus: .15, frames: 1 });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: "logs/words-topology.png" });
   assert.deepEqual(errors, []);
-  console.log("Word encyclopedia, live ATK, animated frames, one-shot activation wave and removal passed at desktop/mobile sizes.");
+  console.log("Word encyclopedia, shared animated frame, activation wave, removal and remote & connection passed at desktop/mobile sizes.");
 } finally { await browser.close(); }
