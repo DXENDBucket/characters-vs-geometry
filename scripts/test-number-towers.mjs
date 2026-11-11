@@ -73,6 +73,8 @@ test("logical auras and range outlines include remote cells and leave holes", ()
   const { CELL_WIDTH, CELL_HEIGHT } = load("src/config.ts");
   const edge = tower => [tower.x - e.x - CELL_WIDTH / 2, tower.y - e.y - CELL_HEIGHT / 2,
     tower.x - e.x + CELL_WIDTH / 2, tower.y - e.y - CELL_HEIGHT / 2];
-  assert.ok(lines.some(line => JSON.stringify(line) === JSON.stringify(edge(remote))));
-  assert.ok(lines.some(line => JSON.stringify(line) === JSON.stringify(edge(swap))));
+  const hasEdge = expected => lines.some(line => JSON.stringify(line) === JSON.stringify(expected) ||
+    JSON.stringify([line[2], line[3], line[0], line[1]]) === JSON.stringify(expected));
+  assert.ok(hasEdge(edge(remote)));
+  assert.ok(hasEdge(edge(swap)));
 });

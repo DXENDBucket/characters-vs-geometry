@@ -116,6 +116,33 @@ test("topology uses logical tower cells and derived caches refresh after movemen
   syncTowerWords(towers); assert.ok(towers.every(t => t.wordAttackBonus === undefined));
 });
 
+test("mapped word outlines separate A from adjacent XE without enclosing empty cells or drawing their shared edge", () => {
+  const towers = [tower("A", 3, 2), tower("&", 3, 3), tower("&", 3, 4), tower("X", 1, 8), tower("E", 1, 9)];
+  connectTowerTopology(towers[1], { lane: 1, column: 8 }, towers, 0);
+  connectTowerTopology(towers[2], { lane: 1, column: 9 }, towers, 1);
+  syncTowerWords(towers);
+  const matches = towerWordMatches(towers);
+  assert.equal(matches.length, 1);
+  const { cellBoundaryEdges } = load("src/render/cellOutline.ts");
+  const edges = cellBoundaryEdges(matches[0].towers);
+  assert.equal(edges.length, 10, "A has four outer edges; XE together have six");
+  assert.equal(edges.some(({ from, to }) => from.column === 9 && to.column === 9), false);
+  const { BOARD_X, BOARD_Y, CELL_WIDTH, CELL_HEIGHT } = load("src/config.ts");
+  const lines = [];
+  const graphic = { setDepth() { return this; }, setName() { return this; }, setPosition() { return this; },
+    setRotation() { return this; }, clear() { lines.length = 0; return this; }, lineStyle() { return this; },
+    lineBetween(...line) { lines.push(line); return this; } };
+  const scene = { add: { graphics: () => graphic }, events: { once() {} }, tweens: { addCounter() {} } };
+  load("src/render/towerWords.ts").syncTowerWordVisuals(scene, towers, 100);
+  assert.ok(lines.length > 0);
+  for (const [x1, y1, x2, y2] of lines) {
+    const x = ((x1 + x2) / 2 - BOARD_X) / CELL_WIDTH, y = ((y1 + y2) / 2 - BOARD_Y) / CELL_HEIGHT;
+    assert.ok(edges.some(({ from, to }) => Math.abs((x - from.column) * (to.lane - from.lane) -
+      (y - from.lane) * (to.column - from.column)) < 1e-8 && x >= Math.min(from.column, to.column) &&
+      x <= Math.max(from.column, to.column) && y >= Math.min(from.lane, to.lane) && y <= Math.max(from.lane, to.lane)));
+  }
+});
+
 test("encyclopedia discovery accepts either case for each letter and does not gate matching", () => {
   assert.equal(isWordDiscovered("AXE", id => ["A", "x", "E"].includes(id)), true);
   assert.equal(isWordDiscovered("AXE", id => ["A", "X"].includes(id)), false);

@@ -79,6 +79,17 @@ try {
   assert.deepEqual(linked, { bonus: .15, lineBonus: .15, frames: 1 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: "logs/words-topology.png" });
+  await page.evaluate(async () => {
+    const s = window.__testGame.scene.getScene("GameScene");
+    s.runtime.removeTower(s.towers.find(t => t.type === "E"));
+    s.runtime.deployment.spawnGeneratedTower("E", 1, 10, 1);
+    const link = s.runtime.deployment.spawnGeneratedTower("&", 3, 5, 1);
+    const { connectTowerTopology } = await import("/src/game/towerTopology.ts");
+    connectTowerTopology(link, { lane: 1, column: 10 }, s.towers, s.battleTime);
+    s.runtime.board.refresh(); s.syncBattleOverlays();
+  });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: "logs/words-topology-islands.png" });
   const charset = await page.evaluate(() => {
     const s = window.__testGame.scene.getScene("GameScene");
     for (const lane of [6, 5]) {

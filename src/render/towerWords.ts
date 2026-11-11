@@ -2,7 +2,8 @@ import type Phaser from "phaser";
 import type { Tower } from "../types";
 import { palette, BOARD_X, BOARD_Y, CELL_WIDTH, CELL_HEIGHT } from "../config";
 import { towerWordMatches, towerWordCells, type TowerWordMatch } from "../game/towerWords";
-import { physicalTowerCell } from "../game/towerTopology";
+import { physicalTowerCell, towerCell } from "../game/towerTopology";
+import { cellBoundaryEdges } from "./cellOutline";
 
 const frames = new WeakMap<Phaser.Scene, Map<string, Phaser.GameObjects.Graphics>>();
 const activeWords = new WeakMap<Phaser.Scene, Set<string>>();
@@ -40,10 +41,17 @@ export function syncTowerWordVisuals(scene: Phaser.Scene, towers: Tower[], time:
 }
 
 function drawWordFrame(graphic: Phaser.GameObjects.Graphics, match: TowerWordMatch, time: number) {
+  if (match.towers.some(tower => {
+    const logical = towerCell(tower);
+    return logical.lane !== tower.lane || logical.column !== tower.column;
+  })) {
+    drawMappedWordFrame(graphic, match, time);
+    return;
+  }
   const angle = Math.atan2(match.direction.lane * CELL_HEIGHT, match.direction.column * CELL_WIDTH);
   const cos = Math.cos(angle), sin = Math.sin(angle);
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  // Bound actual animated positions, including letters joined through remote & cells.
+  // Ordinary words follow the letters' actual animated positions.
   for (const member of match.towers) {
     const { x, y } = (member as Tower).body;
     const u = x * cos + y * sin, v = -x * sin + y * cos;
@@ -69,6 +77,21 @@ function drawWordFrame(graphic: Phaser.GameObjects.Graphics, match: TowerWordMat
         x + (endX - x) * b / length, y + (endY - y) * b / length);
     }
     distance += length;
+  }
+}
+
+function drawMappedWordFrame(graphic: Phaser.GameObjects.Graphics, match: TowerWordMatch, time: number) {
+  graphic.setPosition(0, 0).setRotation(0).clear().lineStyle(2, match.active ? palette.gold : 0x8c343e, .85);
+  const phase = time / 45 % 12;
+  for (const { from, to } of cellBoundaryEdges(match.towers)) {
+    const x = BOARD_X + from.column * CELL_WIDTH, y = BOARD_Y + from.lane * CELL_HEIGHT;
+    const dx = (to.column - from.column) * CELL_WIDTH, dy = (to.lane - from.lane) * CELL_HEIGHT;
+    const length = Math.hypot(dx, dy);
+    for (let start = phase - 12; start < length; start += 12) {
+      const a = Math.max(0, start), b = Math.min(length, start + 7);
+      if (b > a) graphic.lineBetween(x + dx * a / length, y + dy * a / length,
+        x + dx * b / length, y + dy * b / length);
+    }
   }
 }
 
