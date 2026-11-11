@@ -7,6 +7,7 @@ import {
   TETRAHEDRON_BOSS_HASTE_MULTIPLIER,
   TETRAHEDRON_BOSS_INVINCIBLE_DURATION
 } from "../config";
+import { CELL_WIDTH } from "../config";
 import { advanceBossPosition, isIcosahedronBoss, isTetrahedronBoss } from "./bossRules";
 import { startDelSweep, delSweepActive } from "./delSweep";
 import { startDelLaneSweep, delLaneSweepInvincible } from "./delLaneSweep";
@@ -38,6 +39,9 @@ import { changeTowerHealth, syncTowerHealthNetworks, towerHealthDepleted } from 
 import { syncUnyieldingAuras } from "./towerAuras";
 import { towerFinalStats } from "./unitStatRules";
 import { syncTowerOccupancy, towerDamageReceiver } from "./towerOccupancy";
+import { addBurningState, advanceBurningState, remainingBurns, BURNING_SPREAD_RADIUS } from "./rules/burning";
+import { invalidateEnemyStatus } from "./statusEffects";
+import { forEachSnapshot } from "./iteration";
 
 const gridCellKey = (lane: number, column: number) => `${lane}:${column}`;
 
@@ -95,7 +99,7 @@ export function settleTowerHealth(runtime: UnitLifecycleRuntime) {
   return removed;
 }
 
-export function damageTower(runtime: UnitLifecycleRuntime, tower: Tower, damage: number, damageType: DamageType) {
+export function damageTower(runtime: UnitLifecycleRuntime, tower: Tower, damage: number, damageType: DamageType, sourceTower?: Tower) {
   if (!tower.inPlay) {
     return;
   }
@@ -111,13 +115,15 @@ export function damageTower(runtime: UnitLifecycleRuntime, tower: Tower, damage:
   if (defeated) {
     for (const member of defeated) removeTower(runtime, member);
   }
+  applyWordBurning(runtime, tower, actualDamage, sourceTower);
 }
 
 export function damageBoss(
   runtime: UnitLifecycleRuntime,
   damage: number,
   damageType: DamageType,
-  targetPart?: CubeBoss
+  targetPart?: CubeBoss,
+  sourceTower?: Tower
 ): boolean {
   const root = runtime.getBoss();
   if (!root) {
@@ -149,6 +155,7 @@ export function damageBoss(
     syncBossCopyHp(boss);
     runtime.presentation.bossHit(damagedPart, damageType);
     runtime.presentation.bossInvincible(damagedPart);
+    applyWordBurning(runtime, damagedPart, actualDamage, sourceTower);
     return true;
   }
 
@@ -163,6 +170,7 @@ export function damageBoss(
     syncBossCopyHp(boss);
     runtime.presentation.bossHit(damagedPart, damageType);
     runtime.presentation.bossInvincible(damagedPart);
+    applyWordBurning(runtime, damagedPart, actualDamage, sourceTower);
     return true;
   }
 
@@ -177,7 +185,9 @@ export function damageBoss(
   if (boss.hp <= 0) {
     boss.hp = 0;
     syncBossCopyHp(boss);
+    const defeatedParts = [boss, ...(boss.octahedronCopies ?? [])];
     if (runtime.onBossDefeated?.(boss)) {
+      if (boss.hp <= 0) for (const part of defeatedParts) spreadBurningOnDeath(runtime, part);
       return true;
     }
     if (root.independentBosses?.length) {
@@ -190,7 +200,9 @@ export function damageBoss(
       removeBoss(runtime);
       runtime.endLevel();
     }
+    for (const part of defeatedParts) spreadBurningOnDeath(runtime, part);
   }
+  applyWordBurning(runtime, damagedPart, actualDamage, sourceTower);
   return true;
 }
 
@@ -215,7 +227,8 @@ export function damageEnemy(
   enemy: Enemy,
   damage: number,
   damageType: DamageType,
-  sourceTower?: Tower
+  sourceTower?: Tower,
+  periodic = false
 ): boolean {
   if (!enemy.inPlay) {
     return false;
@@ -227,7 +240,7 @@ export function damageEnemy(
     runtime.presentation.enemyPosition(enemy);
   }
 
-  if (enemyIsHighFlying(enemy)) {
+  if (!periodic && enemyIsHighFlying(enemy)) {
     return false;
   }
 
@@ -284,7 +297,82 @@ export function damageEnemy(
       removeEnemy(runtime, member, true);
     }
   }
+  applyWordBurning(runtime, enemy, actualDamage, sourceTower);
   return true;
+}
+
+type BurningUnit = Tower | Enemy | CubeBoss;
+
+function burningUnitAlive(runtime: UnitLifecycleRuntime, unit: BurningUnit) {
+  if ("rank" in unit) return unit.hp > 0 && !!runtime.getBoss() && !!bossHealthOwner(runtime.getBoss()!, unit);
+  if ("kind" in unit) return unit.inPlay && unit.hp > 0;
+  return unit.inPlay && !unit.nullified && !towerHealthDepleted(unit);
+}
+
+function damageBurningUnit(runtime: UnitLifecycleRuntime, unit: BurningUnit, strength: number) {
+  if (!burningUnitAlive(runtime, unit)) return false;
+  if ("rank" in unit) damageBoss(runtime, strength, "magic", unit);
+  else if ("kind" in unit) damageEnemy(runtime, unit, strength, "magic", undefined, true);
+  else damageTower(runtime, unit, strength, "magic");
+  return burningUnitAlive(runtime, unit);
+}
+
+export function applyBurning(runtime: UnitLifecycleRuntime, unit: BurningUnit, strength: number, duration: number) {
+  if (!burningUnitAlive(runtime, unit) || !addBurningState(unit, strength, duration, runtime.battleTime)) return;
+  if ("kind" in unit && !("rank" in unit)) invalidateEnemyStatus(unit);
+  damageBurningUnit(runtime, unit, strength);
+}
+
+function applyWordBurning(runtime: UnitLifecycleRuntime, unit: BurningUnit, damage: number, source?: Tower) {
+  if (source?.wordBurning && !source.nullified && damage > 0) {
+    applyBurning(runtime, unit, damage * source.wordBurning.ratio, source.wordBurning.duration);
+  }
+}
+
+export function updateBurningEffects(runtime: UnitLifecycleRuntime) {
+  const update = (unit: BurningUnit) => {
+    if (burningUnitAlive(runtime, unit) && unit.statusEffects.some(effect => effect.name === "burning")) advanceBurningState(unit, runtime.battleTime,
+      strength => damageBurningUnit(runtime, unit, strength));
+  };
+  forEachSnapshot(runtime.towers, update);
+  forEachSnapshot(runtime.enemies, update);
+  for (const part of bossParts(runtime.getBoss())) update(part);
+}
+
+interface BurningSpread { x: number; y: number; burns: ReturnType<typeof remainingBurns> }
+const burningSpreads = new WeakMap<UnitLifecycleRuntime, BurningSpread[]>();
+
+function spreadBurningOnDeath(runtime: UnitLifecycleRuntime, source: BurningUnit) {
+  const burns = remainingBurns(source, runtime.battleTime);
+  if (!burns.length) return;
+  // Consume the departing unit's burns exactly once, including shared-health death cascades.
+  source.statusEffects = source.statusEffects.filter(effect => effect.name !== "burning");
+  const entry = { x: source.x, y: source.y, burns };
+  const pending = burningSpreads.get(runtime);
+  if (pending) { pending.push(entry); return; }
+  const queue = [entry];
+  burningSpreads.set(runtime, queue);
+  try {
+    for (let index = 0; index < queue.length; index++) {
+      const spread = queue[index], radius = BURNING_SPREAD_RADIUS * CELL_WIDTH;
+      runtime.presentation.burningSpread?.(spread.x, spread.y, radius);
+      const targets: BurningUnit[] = [];
+      const collect = (unit: BurningUnit) => {
+        if (burningUnitAlive(runtime, unit) && (unit.x - spread.x) ** 2 + (unit.y - spread.y) ** 2 <= radius ** 2) targets.push(unit);
+      };
+      runtime.towers.forEach(collect); runtime.enemies.forEach(collect);
+      forEachBossPart(runtime.getBoss(), collect);
+      if (!targets.length) continue;
+      // Attach every layer before immediate ticks, so lethal propagation carries the whole share.
+      for (const target of targets) {
+        for (const burn of spread.burns) addBurningState(target, burn.strength / targets.length, burn.duration, runtime.battleTime);
+        if ("kind" in target && !("rank" in target)) invalidateEnemyStatus(target);
+      }
+      for (const target of targets) for (const burn of spread.burns) {
+        if (!damageBurningUnit(runtime, target, burn.strength / targets.length)) break;
+      }
+    }
+  } finally { burningSpreads.delete(runtime); }
 }
 
 export function removeBoss(runtime: UnitLifecycleRuntime, animate = true) {
@@ -299,17 +387,20 @@ export function removeBoss(runtime: UnitLifecycleRuntime, animate = true) {
 }
 
 export function removeEnemy(runtime: UnitLifecycleRuntime, enemy: Enemy, animate: boolean) {
+  const died = enemy.inPlay && enemy.hp <= 0;
   detachEnemyHealth(enemy);
   enemy.inPlay = false;
   removeEnemyFromField(runtime.enemies, enemy);
   destroyContainedEnemies(enemy, cargo => runtime.presentation.removeEnemy(cargo, false));
   runtime.presentation.removeEnemy(enemy, animate);
+  if (died) spreadBurningOnDeath(runtime, enemy);
 }
 
 export function removeTower(runtime: UnitLifecycleRuntime, tower: Tower) {
   if (!tower.inPlay) {
     return;
   }
+  const died = towerHealthDepleted(tower);
 
   if (towerBehaviorType(tower) === "T") {
     if (!runtime.onDetonation?.(tower)) detonateSlowAuraTower(runtime, tower);
@@ -328,6 +419,7 @@ export function removeTower(runtime: UnitLifecycleRuntime, tower: Tower) {
   runtime.onTowerRemoved?.(tower);
   settleTowerHealth(runtime);
   runtime.presentation.removeTower(tower);
+  if (died) spreadBurningOnDeath(runtime, tower);
 }
 
 export function detonateSlowAuraTower(runtime: UnitLifecycleRuntime, tower: Tower) {

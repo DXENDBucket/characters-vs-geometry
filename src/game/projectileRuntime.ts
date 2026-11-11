@@ -58,7 +58,7 @@ export interface ProjectileRuntime {
   battleTime: number;
   getBoss: () => CubeBoss | null;
   damageEnemy: (enemy: Enemy, damage: number, damageType: DamageType, sourceTower?: Tower) => void;
-  damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss) => void;
+  damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss, sourceTower?: Tower) => void;
   damageTower: (tower: Tower, damage: number, damageType: DamageType) => void;
   slowAuraSources?: SlowAuraSources;
 }
@@ -162,7 +162,7 @@ export function updateTowerProjectiles(runtime: ProjectileRuntime, seconds: numb
       } else {
         runtime.presentation.hit(projectile.x, projectile.y, projectile.damageType);
         forEachProjectileHit(projectile, damage => {
-          if (hitBoss && hitBoss.hp > 0) runtime.damageBoss(directImpactDamage(projectile, hitBoss, damage), projectile.damageType, hitBoss);
+          if (hitBoss && hitBoss.hp > 0) runtime.damageBoss(directImpactDamage(projectile, hitBoss, damage), projectile.damageType, hitBoss, projectile.sourceTower);
         });
       }
     } else {
@@ -194,7 +194,7 @@ export function updateTowerProjectiles(runtime: ProjectileRuntime, seconds: numb
         if (bossFalloff.falloff > 0) {
           const { part, falloff } = bossFalloff;
           forEachProjectileHit(projectile, damage => {
-            if (part && part.hp > 0) runtime.damageBoss(damage * falloff, projectile.damageType, part);
+            if (part && part.hp > 0) runtime.damageBoss(damage * falloff, projectile.damageType, part, projectile.sourceTower);
           });
         }
       }
@@ -793,7 +793,7 @@ function detonateTowerMortar(runtime: ProjectileRuntime, projectile: MortarProje
     projectile.targetX - projectile.rangeX, projectile.targetX + projectile.rangeX,
     projectile.targetY - projectile.rangeY, projectile.targetY + projectile.rangeY), bossPart => {
     forEachProjectileHit(projectile, damage => {
-      if (bossPart.hp > 0) runtime.damageBoss(damage, projectile.damageType, bossPart);
+      if (bossPart.hp > 0) runtime.damageBoss(damage, projectile.damageType, bossPart, projectile.sourceTower);
     });
   });
 }
@@ -826,7 +826,7 @@ function detonateRadialFalloffTowerMortar(runtime: ProjectileRuntime, projectile
     if (bossFalloff.falloff > 0) {
       const { part, falloff } = bossFalloff;
       forEachProjectileHit(projectile, damage => {
-        if (part && part.hp > 0) runtime.damageBoss(damage * falloff, projectile.damageType, part);
+        if (part && part.hp > 0) runtime.damageBoss(damage * falloff, projectile.damageType, part, projectile.sourceTower);
       });
     }
   }
@@ -865,7 +865,7 @@ function detonateSingleTargetTowerMortar(runtime: ProjectileRuntime, projectile:
   const bossPart = bossPartInRadius(runtime.getBoss(), projectile.targetX, projectile.targetY, hitRadius);
   if (bossPart) {
     forEachProjectileHit(projectile, damage => {
-      if (bossPart.hp > 0) runtime.damageBoss(damage, projectile.damageType, bossPart);
+      if (bossPart.hp > 0) runtime.damageBoss(damage, projectile.damageType, bossPart, projectile.sourceTower);
     });
   }
 }

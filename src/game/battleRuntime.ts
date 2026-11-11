@@ -42,7 +42,7 @@ import { getHitProductionAmount } from "./towerRules";
 import { syncTowerTopology, towerCell, physicalTowerCell } from "./towerTopology";
 import { updateTowerStatusEffects } from "./statusEffects";
 import { bindWordActivationOrder, wordCardCooldownMultiplier } from "./towerWords";
-import { damageTower, damageEnemy, damageBoss, removeTower, settleTowerHealth,
+import { damageTower, damageEnemy, damageBoss, removeTower, settleTowerHealth, updateBurningEffects,
   detonateSlowAuraTower, type UnitLifecycleRuntime } from "./unitLifecycle";
 import { advanceTowerAttacks, executeTowerVolley } from "./towerCombat";
 import type { TowerAttackRuntime } from "./towerCombatRuntime";
@@ -400,6 +400,7 @@ export class BattleRuntime {
       syncMirrors: () => this.mirrors.syncMirrors(), updateLevelAurasIfNeeded: () => this.board.updateIfNeeded(),
       cardCooldownMultiplier: () => this.skills.cardCooldownMultiplier(),
       baseCardCooldownMultiplier: () => wordCardCooldownMultiplier(world.towers),
+      updateBurning: () => updateBurningEffects(this.lifecycle),
       updatePlayerCardClocks: delta => this.players.advanceClocks(delta, playerClockMultiplier),
       gainChars: (amount, x, y, source) => this.gainChars(amount, x, y, source), hasTimedProducers: HAS_TIMED_PRODUCERS,
       getDefinition: getCardDefinition, routeProduction: tower => this.routeTowerAction(tower, { kind: "production" }) ?? false,

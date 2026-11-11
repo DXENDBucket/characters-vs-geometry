@@ -405,7 +405,7 @@ function fireMagicLaser(tower: Tower, definition: CardDefinition, runtime: CardB
 
   const bossPart = magicLaserBossPart(tower, runtime.boss, endX);
   if (bossPart) {
-    runtime.damageBoss(damage, damageType, bossPart);
+    runtime.damageBoss(damage, damageType, bossPart, tower);
   }
 }
 
@@ -682,7 +682,7 @@ function fireSlash(tower: Tower, definition: CardDefinition, runtime: CardBehavi
   runtime.presentation.slash(x, y, damageType);
   repeatHits(hitCount, () => {
     if (bossPart.hp <= 0) return;
-    runtime.damageBoss(damage, damageType, bossPart);
+    runtime.damageBoss(damage, damageType, bossPart, tower);
     gainAttackProduction(definition, runtime, x, y, tower);
   });
 }
@@ -701,7 +701,7 @@ function fireArcWave(tower: Tower, definition: CardDefinition, runtime: CardBeha
 
   const bossPart = arcWaveBossPart(tower, runtime.boss);
   if (bossPart) {
-    runtime.damageBoss(damage, damageType, bossPart);
+    runtime.damageBoss(damage, damageType, bossPart, tower);
   }
 }
 

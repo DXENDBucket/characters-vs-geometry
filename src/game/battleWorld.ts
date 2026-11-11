@@ -83,6 +83,7 @@ export interface BattleWorldSystems<E extends BattleEntities = BattleEntities> e
   updateLevelAurasIfNeeded(): void;
   cardCooldownMultiplier(): number;
   baseCardCooldownMultiplier?(): number;
+  updateBurning?(): void;
   updatePlayerCardClocks?(delta: number): void;
   gainChars(amount: number, x: number, y: number, source?: E["tower"]): void;
   hasTimedProducers: boolean;
@@ -188,6 +189,7 @@ export class BattleWorld<E extends BattleEntities = BattleEntities> implements B
         if (systems.eraseSealedCell(lane, column)) systems.updateLevelAuras();
       })) systems.sealsChanged();
       systems.syncCopiedTowers();
+      systems.updateBurning?.();
       systems.updateActions(this.battleTime);
       systems.updateTowerSkills(seconds, this.battleTime);
       systems.updateTowerPush(this.battleTime);

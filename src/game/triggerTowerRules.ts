@@ -25,7 +25,7 @@ export interface TriggerTowerRuntime {
   getDefinition: (id: CardId) => CardDefinition;
   removeTower: (tower: Tower) => void;
   damageEnemy: (enemy: Enemy, damage: number, damageType: DamageType, sourceTower?: Tower) => boolean;
-  damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss) => boolean;
+  damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss, sourceTower?: Tower) => boolean;
 }
 
 export { isShockTower } from "./towerRules";
@@ -70,7 +70,7 @@ export function triggerShockTower(runtime: TriggerTowerRuntime, tower: Tower) {
       forEachBossPart(runtime.boss, (part) => {
         if (
           bossPartDistanceSqToPoint(part, x, y) <= rangeX * rangeX &&
-          runtime.damageBoss(damage, damageType, part) && part.hp > 0
+          runtime.damageBoss(damage, damageType, part, tower) && part.hp > 0
         ) {
           applyStatusEffect(part, "reversed", debuffDuration, runtime.battleTime);
         }
@@ -97,7 +97,7 @@ export function executeShockPulse(runtime: TriggerTowerRuntime, action: TowerSho
   });
   forEachBossAreaHit(runtime.boss,
     part => bossPartIntersectsRect(part, area.left, area.left + area.width, area.top, area.top + area.height),
-    part => runtime.damageBoss(damage, damageType, part));
+    part => runtime.damageBoss(damage, damageType, part, tower));
 }
 
 export function triggerTrapTower(runtime: TriggerTowerRuntime, tower: Tower, target: Enemy | CubeBoss | "boss") {
@@ -112,12 +112,12 @@ export function triggerTrapTower(runtime: TriggerTowerRuntime, tower: Tower, tar
   runtime.removeTower(tower);
   runtime.presentation.trap(x, y, damageType);
   if (target === "boss") {
-    runtime.damageBoss(damage, damageType);
+    runtime.damageBoss(damage, damageType, undefined, tower);
     return;
   }
 
   if (isBossTrapTarget(target)) {
-    runtime.damageBoss(damage, damageType, target);
+    runtime.damageBoss(damage, damageType, target, tower);
     return;
   }
 

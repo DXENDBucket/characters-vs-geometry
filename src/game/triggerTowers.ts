@@ -16,7 +16,7 @@ export interface TriggerTowerRuntime {
   getDefinition: (id: CardId) => CardDefinition;
   removeTower: (tower: Tower) => void;
   damageEnemy: (enemy: Enemy, damage: number, damageType: DamageType, sourceTower?: Tower) => boolean;
-  damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss) => boolean;
+  damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss, sourceTower?: Tower) => boolean;
 }
 
 

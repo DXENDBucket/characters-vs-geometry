@@ -17,5 +17,6 @@ export const statusEffectDefinitions: Record<StatusEffectName, StatusEffectDefin
   highFlying: { speed: 1 },
   sunder: { speed: 1, armor: 0.5 },
   frozen: { speed: 0 },
+  burning: { speed: 1, reapplication: "stack" },
   reversed: { speed: 1 }
 };

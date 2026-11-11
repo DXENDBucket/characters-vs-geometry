@@ -119,7 +119,32 @@ test("topology uses logical tower cells and derived caches refresh after movemen
 test("encyclopedia discovery accepts either case for each letter and does not gate matching", () => {
   assert.equal(isWordDiscovered("AXE", id => ["A", "x", "E"].includes(id)), true);
   assert.equal(isWordDiscovered("AXE", id => ["A", "X"].includes(id)), false);
-  assert.deepEqual(wordEncyclopediaEntries().map(entry => entry.word), ["AXE", "Charset"]);
+  assert.deepEqual(wordEncyclopediaEntries().map(entry => entry.word), ["AXE", "Charset", "FIRE"]);
+});
+
+test("crossing FIRE lines grant one burn, and moving a source outside removes the effect", () => {
+  const towers = [..."FIRE"].map((id, column) => tower(id, 3, column));
+  towers.push(tower("F", 1, 2), tower("I", 2, 2), tower("E", 4, 2), tower("A", 6, 2));
+  syncTowerWords(towers);
+  assert.equal(towerWordMatches(towers).length, 2);
+  assert.deepEqual(towers[2].wordBurning, { ratio: .1, duration: 3000 });
+  assert.deepEqual(towers.at(-1).wordBurning, { ratio: .1, duration: 3000 });
+  towers.at(-1).column = 8; syncTowerWords(towers);
+  assert.equal(towers.at(-1).wordBurning, undefined);
+});
+
+test("FIRE and its independent burn timers survive checkpoints with deterministic continuation", () => {
+  const runtime = createRuntime(); runtime.initialize();
+  for (const [column, id] of [..."FIRE"].entries()) runtime.deployment.spawnGeneratedTower(id, 3, column, 1);
+  runtime.board.refresh();
+  runtime.spawnEnemy({ kind: "trapezoid", lane: 3, x: 1000, waveNumber: 1, waveWeight: 70, time: 0, finalDamageReduction: 0 });
+  const { damageEnemy } = load("src/game/unitLifecycle.ts");
+  damageEnemy(runtime.lifecycle, runtime.world.enemies[0], 1000, "true", runtime.world.towers[1]);
+  step(runtime, 30);
+  const restored = cloneCheckpoint(runtime, undefined, true);
+  assert.deepEqual(restored.world.enemies[0].statusEffects, runtime.world.enemies[0].statusEffects);
+  for (let i = 0; i < 240; i++) { step(runtime); step(restored); }
+  assert.equal(battleChecksum(captureBattleSnapshot(runtime.snapshot("A"))), battleChecksum(captureBattleSnapshot(restored.snapshot("A"))));
 });
 
 test("actual deployment and checkpoint restoration preserve word bonuses and deterministic battle", () => {

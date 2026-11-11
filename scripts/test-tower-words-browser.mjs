@@ -112,6 +112,41 @@ try {
   await page.waitForTimeout(220);
   assert.equal((await flash()).board, 0);
   assert.ok((await flash()).cards > 0);
+  const burning = await page.evaluate(() => {
+    const s = window.__testGame.scene.getScene("GameScene");
+    for (const [column, id] of [..."FIRE"].entries()) s.runtime.deployment.spawnGeneratedTower(id, 2, column, 1);
+    s.runtime.board.refresh();
+    s.runtime.spawnEnemy({ kind: "trapezoid", lane: 2, x: 900, waveNumber: 1, waveWeight: 70, time: s.battleTime, finalDamageReduction: 0 });
+    const enemy = s.enemies.at(-1), source = s.towers.find(t => t.type === "I" && t.lane === 2);
+    s.runtime.combat.damageEnemy(enemy, 1000, "true", source); s.syncBattleOverlays();
+    const graphic = s.battlefield.worldLayer.list.find(obj => obj.name === "burning-particles");
+    s.syncBattleOverlays();
+    const oneLayer = graphic.commandBuffer.length;
+    s.runtime.combat.damageEnemy(enemy, 100, "true", source); s.syncBattleOverlays();
+    return { oneLayer, twoLayers: graphic.commandBuffer.length,
+      burns: enemy.statusEffects.filter(effect => effect.name === "burning").length };
+  });
+  assert.ok(burning.oneLayer > 0);
+  assert.equal(burning.oneLayer, burning.twoLayers);
+  assert.equal(burning.burns, 2);
+  await page.screenshot({ path: "logs/words-fire-burning.png" });
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: "logs/words-fire-burning-small.png" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForTimeout(150);
+  const spread = await page.evaluate(() => {
+    const s = window.__testGame.scene.getScene("GameScene"), target = s.enemies.find(e => e.kind === "trapezoid");
+    s.runtime.combat.damageEnemy(target, 1e8, "true"); s.syncBattleOverlays();
+    return { circles: s.battlefield.worldLayer.list.filter(obj => obj.name === "burning-spread").length,
+      friendlyBurns: s.towers.filter(t => t.statusEffects.some(effect => effect.name === "burning")).length };
+  });
+  assert.equal(spread.circles, 1);
+  assert.ok(spread.friendlyBurns > 0);
+  await page.waitForTimeout(100);
+  await page.screenshot({ path: "logs/words-fire-spread.png" });
+  await page.waitForTimeout(550);
+  assert.equal(await page.evaluate(() => window.__testGame.scene.getScene("GameScene").battlefield.worldLayer.list.filter(obj => obj.name === "burning-spread").length), 0);
   assert.deepEqual(errors, []);
   console.log("Word encyclopedia, shared animated frame, activation wave, removal and remote & connection passed at desktop/mobile sizes.");
 } finally { await browser.close(); }

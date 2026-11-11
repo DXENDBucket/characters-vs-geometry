@@ -41,7 +41,7 @@ export interface TowerSkillSimulationRuntime {
   individualCardClocks?: boolean;
   getDefinition(id: CardId): CardDefinition;
   damageEnemy(enemy: Enemy, damage: number, type: DamageType, source?: Tower): void;
-  damageBoss(damage: number, type: DamageType, part?: CubeBoss): void;
+  damageBoss(damage: number, type: DamageType, part?: CubeBoss, source?: Tower): void;
 }
 export interface SpellMortarFlight {
   source: Tower;
@@ -461,7 +461,7 @@ export class TowerSkillSimulation {
     forEachBossAreaHit(runtime.boss, part => bossPartIntersectsRect(part,
       x - SPELL_MORTAR_AOE_RANGE_X, x + SPELL_MORTAR_AOE_RANGE_X,
       y - SPELL_MORTAR_AOE_RANGE_Y, y + SPELL_MORTAR_AOE_RANGE_Y),
-      part => runtime.damageBoss(damage, damageType, part));
+      part => runtime.damageBoss(damage, damageType, part, sourceTower));
   }
 
   private resetClockTower(tower: Tower, state: SkillState) {

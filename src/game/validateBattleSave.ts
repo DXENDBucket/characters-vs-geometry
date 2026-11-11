@@ -33,6 +33,9 @@ export function validateBattleSave(graph: SaveGraph, wave: number, expectedBossK
   const record = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === "object" && !Array.isArray(value));
   const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
   const timestamp = (value: unknown) => typeof value === "number" && !Number.isNaN(value);
+  const statusEffect = (effect: unknown) => record(effect) && typeof effect.name === "string" && timestamp(effect.expiresAt) &&
+    (effect.name !== "burning" || finite(effect.strength) && effect.strength > 0 && finite(effect.nextTickAt) &&
+      effect.nextTickAt >= 0 && finite(effect.expiresAt) && effect.expiresAt >= 0 && effect.source === undefined);
   const integrity = (value: Record<string, unknown>) =>
     (value.partialHitDamage === undefined || finite(value.partialHitDamage) && value.partialHitDamage > 0 &&
       finite(value.damage) && value.partialHitDamage <= value.damage) &&
@@ -183,7 +186,7 @@ export function validateBattleSave(graph: SaveGraph, wave: number, expectedBossK
       const skill = boss.skills[key];
       require(record(skill) && [skill.sp, skill.spBuffer, skill.activeUntil, skill.maxSp, skill.cost].every(finite));
     }
-    require(array(boss.statusEffects, effect => record(effect) && typeof effect.name === "string" && timestamp(effect.expiresAt)));
+    require(array(boss.statusEffects, statusEffect));
     if (family === "octahedron" || family === "icosahedron") {
       const copyLimit = family === "icosahedron" ? 4 : 3;
       if (boss.pendingCopies !== undefined) require(Array.isArray(boss.pendingCopies) && boss.pendingCopies.length <= copyLimit &&
@@ -255,7 +258,7 @@ export function validateBattleSave(graph: SaveGraph, wave: number, expectedBossK
       const value = object as Record<string, unknown>;
       require(finite(value.hp) && finite(value.maxHp) && value.maxHp > 0 && typeof value.inPlay === "boolean");
       require(record(value.baseStats) && record(value.finalStats) && record(value.skills));
-      require(array(value.statusEffects, effect => record(effect) && typeof effect.name === "string" && timestamp(effect.expiresAt)));
+      require(array(value.statusEffects, statusEffect));
       require(Number.isInteger(value.lane) && (value.lane as number) >= 0 && (value.lane as number) < 7);
       if (kind === "enemy") {
         for (const panel of [value.baseStats, value.finalStats] as Record<string, unknown>[]) {
@@ -299,6 +302,8 @@ export function validateBattleSave(graph: SaveGraph, wave: number, expectedBossK
       }
       if (kind === "tower") {
         require(value.wordAttackBonus === undefined || finite(value.wordAttackBonus) && value.wordAttackBonus >= 0);
+        require(value.wordBurning === undefined || record(value.wordBurning) && finite(value.wordBurning.ratio) &&
+          value.wordBurning.ratio > 0 && finite(value.wordBurning.duration) && value.wordBurning.duration > 0);
         require(value.nullified === undefined || value.nullified === true && nullified.has(object as Tower));
         require(value.nullifiedUntil === undefined || value.nullified === true && finite(value.nullifiedUntil) &&
           value.nullifiedUntil > state.nullifiedTowers!.startedAt && value.nullifiedUntil <= state.nullifiedTowers!.expiresAt);

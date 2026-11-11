@@ -25,6 +25,7 @@ const { updateTowerProjectiles } = load("src/game/projectileRuntime.ts");
 const { createTowerProjectileState, createMortarProjectileState } = load("src/game/projectileState.ts");
 const { NO_PROJECTILE_PRESENTATION } = load("src/game/projectilePresentation.ts");
 const { BOARD_X, BOARD_Y, CELL_WIDTH, CELL_HEIGHT } = load("src/config.ts");
+const { syncTowerWords } = load("src/game/towerWords.ts");
 const x = col => BOARD_X + (col + .5) * CELL_WIDTH;
 const y = lane => BOARD_Y + (lane + .5) * CELL_HEIGHT;
 const tower = (type = "B", column = 3, lane = 3) =>
@@ -62,6 +63,153 @@ function fixture(state = {}) {
     enemyProjectiles: runtime.enemyProjectiles, mortarProjectiles: runtime.mortarProjectiles, battleTime: runtime.battleTime
   }) };
 }
+
+test("FIRE derives independent source-free burns from actual damage and ticks exactly three times", () => {
+  const letters = [..."FIRE"].map((id, column) => tower(id, column, 3));
+  const source = tower("A", 6, 3), outside = tower("A", 6, 2), target = enemy("trapezoid");
+  const f = fixture({ towers: [...letters, source, outside], enemies: [target], battleTime: 0 });
+  syncTowerWords(f.runtime.towers);
+  assert.deepEqual(source.wordBurning, { ratio: .1, duration: 3000 });
+  assert.equal(outside.wordBurning, undefined);
+  const hp = target.hp;
+  life.damageEnemy(f.runtime, target, 1000, "physical", source);
+  // 100 armor: 900 actual physical damage; 80 MR: each 90-strength burn deals 18.
+  assert.ok(Math.abs(target.hp - (hp - 900 - 18)) < 1e-8);
+  assert.equal(target.statusEffects.length, 1, "Immediate burn must not retrigger FIRE");
+  assert.deepEqual(target.statusEffects[0], { name: "burning", expiresAt: 3000, strength: 90, nextTickAt: 1000 });
+  life.damageEnemy(f.runtime, target, 200, "true", source);
+  life.damageEnemy(f.runtime, target, 100, "true", outside);
+  life.damageEnemy(f.runtime, target, 100, "true");
+  assert.equal(target.statusEffects.length, 2);
+  const afterHits = target.hp;
+  for (const time of [999, 1000, 1999, 2000, 2999, 3000, 4000]) {
+    f.runtime.battleTime = time; life.updateBurningEffects(f.runtime);
+    const ticks = time < 1000 ? 0 : time < 2000 ? 1 : 2;
+    assert.ok(Math.abs(target.hp - (afterHits - ticks * (90 + 20) * .2)) < 1e-8);
+  }
+  assert.equal(target.statusEffects.length, 0);
+});
+
+test("burns retain separate durations and work on towers, without creating attacker attribution", () => {
+  const target = tower("B"), f = fixture({ towers: [target], battleTime: 0 });
+  const hp = target.hp;
+  target.wordBurning = { ratio: .1, duration: 3000 };
+  life.applyBurning(f.runtime, target, 100, 1000);
+  life.applyBurning(f.runtime, target, 200, 3000);
+  assert.equal(target.hp, hp - 300);
+  f.runtime.battleTime = 1000; life.updateBurningEffects(f.runtime);
+  assert.equal(target.hp, hp - 500);
+  assert.equal(target.statusEffects.length, 1);
+  f.runtime.battleTime = 2000; life.updateBurningEffects(f.runtime);
+  assert.equal(target.hp, hp - 700);
+  f.runtime.battleTime = 3000; life.updateBurningEffects(f.runtime);
+  assert.equal(target.hp, hp - 700);
+  assert.equal(target.statusEffects.length, 0);
+});
+
+test("burning respects invincibility, continues during high flight, and counts lethal damage once", () => {
+  const target = enemy(), source = tower("A"), f = fixture({ enemies: [target], towers: [source], battleTime: 0 });
+  source.wordBurning = { ratio: .1, duration: 3000 };
+  applyStatusEffect(target, "invincible", 500, 0);
+  const hp = target.hp;
+  assert.equal(life.damageEnemy(f.runtime, target, 100, "true", source), false);
+  assert.equal(target.hp, hp);
+  assert.equal(target.statusEffects.some(effect => effect.name === "burning"), false);
+  f.runtime.battleTime = 500;
+  life.applyBurning(f.runtime, target, 100, 3000);
+  applyStatusEffect(target, "highFlying", 5000, 500);
+  f.runtime.battleTime = 1500; life.updateBurningEffects(f.runtime);
+  assert.equal(target.hp, hp - 200);
+  target.hp = 1;
+  f.runtime.battleTime = 2500; life.updateBurningEffects(f.runtime);
+  assert.equal(target.inPlay, false);
+  assert.deepEqual(f.events, ["enemy"]);
+  life.updateBurningEffects(f.runtime);
+  assert.deepEqual(f.events, ["enemy"]);
+});
+
+test("Boss copy burns are independent while damaging their common health pool", () => {
+  const boss = createBossState("octahedron", 0), copy = createBossState("octahedron", 0);
+  boss.octahedronCopies = [copy];
+  const source = tower("A"), f = fixture({ towers: [source], boss, battleTime: 0 });
+  source.wordBurning = { ratio: .1, duration: 3000 };
+  const hp = boss.hp;
+  life.damageBoss(f.runtime, 1000, "true", copy, source);
+  assert.ok(boss.hp < hp - 800);
+  assert.equal(boss.hp, copy.hp);
+  assert.equal(copy.statusEffects.length, 1);
+  assert.equal(boss.statusEffects.length, 0);
+  const before = boss.hp;
+  copy.invincibleUntil = 1500;
+  f.runtime.battleTime = 1000; life.updateBurningEffects(f.runtime);
+  assert.equal(boss.hp, before);
+  f.runtime.battleTime = 2000; life.updateBurningEffects(f.runtime);
+  assert.ok(boss.hp < before);
+  assert.equal(boss.hp, copy.hp);
+});
+
+test("death spreads each burn equally across both teams inside a circular radius, preserving remaining duration", () => {
+  const source = enemy("triangle", 4), friendly = tower("B", 3), nearby = enemy("circle", 5), diagonal = enemy("circle", 5, 4);
+  const nul = tower("B", 4, 2); nul.nullified = true;
+  const f = fixture({ towers: [friendly, nul], enemies: [source, nearby, diagonal], battleTime: 0 });
+  life.applyBurning(f.runtime, source, 120, 3000);
+  life.applyBurning(f.runtime, source, 60, 5000);
+  const hp = [friendly.hp, nearby.hp];
+  const pulses = []; f.runtime.presentation = { ...silent, burningSpread: (...args) => pulses.push(args) };
+  f.runtime.battleTime = 750;
+  life.damageEnemy(f.runtime, source, 1e8, "true");
+  assert.equal(source.inPlay, false);
+  for (const [i, unit] of [friendly, nearby].entries()) {
+    assert.deepEqual(unit.statusEffects, [
+      { name: "burning", expiresAt: 3000, strength: 60, nextTickAt: 1750 },
+      { name: "burning", expiresAt: 5000, strength: 30, nextTickAt: 1750 }
+    ]);
+    assert.equal(unit.hp, hp[i] - 90);
+  }
+  assert.equal(diagonal.statusEffects.length, 0);
+  assert.equal(nul.statusEffects.length, 0);
+  assert.deepEqual(pulses, [[source.x, source.y, CELL_WIDTH * 1.2]]);
+});
+
+test("tower deaths spread burning but administrative removal does not", () => {
+  const source = tower("B", 4), target = enemy("triangle", 5);
+  const f = fixture({ towers: [source], enemies: [target], battleTime: 0 });
+  life.applyBurning(f.runtime, source, 100, 3000);
+  life.damageTower(f.runtime, source, 1e8, "true");
+  assert.equal(target.statusEffects[0].strength, 100);
+  assert.equal(target.hp, target.maxHp - 100);
+  const erased = tower("B", 4); f.runtime.towers.push(erased);
+  life.applyBurning(f.runtime, erased, 100, 3000);
+  life.removeTower(f.runtime, erased);
+  assert.equal(target.statusEffects.length, 1);
+});
+
+test("mass burning deaths settle without recursive spreads or duplicate defeated counts", () => {
+  const source = enemy("trapezoid", 4), targets = Array.from({ length: 200 }, () => enemy("circle", 4));
+  const f = fixture({ enemies: [source, ...targets], battleTime: 0 });
+  life.applyBurning(f.runtime, source, 5000, 3000);
+  for (const target of targets) target.hp = 1;
+  life.damageEnemy(f.runtime, source, 1e8, "true");
+  assert.equal(f.runtime.enemies.length, 0);
+  assert.equal(f.events.filter(event => event === "enemy").length, 201);
+});
+
+test("Boss death transfers burns once and expired burns never spread", () => {
+  const boss = createBossState("cube", 0), target = tower("B", 3);
+  boss.x = target.x + CELL_WIDTH; boss.y = target.y;
+  const f = fixture({ boss, towers: [target], battleTime: 0 });
+  life.applyBurning(f.runtime, boss, 100, 3000);
+  boss.hp = 1;
+  f.runtime.battleTime = 500; life.damageBoss(f.runtime, 10, "true");
+  assert.equal(f.runtime.boss, null);
+  assert.equal(target.statusEffects.length, 1);
+  assert.equal(target.statusEffects[0].expiresAt, 3000);
+  assert.equal(target.hp, target.maxHp - 100);
+  const other = enemy("triangle", 4); f.runtime.enemies.push(other);
+  life.applyBurning(f.runtime, other, 100, 500);
+  f.runtime.battleTime = 1000; life.damageEnemy(f.runtime, other, 1e8, "true");
+  assert.equal(target.statusEffects.length, 1, "A burn expiring at the death timestamp does not spread");
+});
 
 test("damage uses shell defenses without overflow, and true damage bypasses absorption", () => {
   const inner = tower(), guard = tower("()"), f = fixture({ towers: [inner, guard] });

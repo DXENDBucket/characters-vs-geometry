@@ -21,7 +21,7 @@ export interface CombatRuntime {
   enemyProjectiles: EnemyProjectile[];
   mortarProjectiles: MortarProjectile[];
   damageEnemy: (enemy: Enemy, damage: number, damageType: DamageType, sourceTower?: Tower) => boolean;
-  damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss) => boolean;
+  damageBoss: (damage: number, damageType: DamageType, targetPart?: CubeBoss, sourceTower?: Tower) => boolean;
   damageTower: (tower: Tower, damage: number, damageType: DamageType) => void;
   storeBlockedEnemies: (tower: Tower, definition: CardDefinition) => void;
   gainChars: (amount: number, x: number, y: number, source?: TowerState) => void;

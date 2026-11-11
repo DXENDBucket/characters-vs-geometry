@@ -113,17 +113,22 @@ export function syncTowerWords(towers: Tower[], order?: string[]) {
   }
   for (const tower of towers) {
     let bonus = 0;
+    let burning: Tower["wordBurning"];
     if (eligible(tower)) {
       const cell = towerCell(tower), applied = new Set<string>();
       for (const match of matches) {
         if (!match.active || applied.has(match.definition.word)) continue;
         if (!towerWordAffectsCell(match, cell)) continue;
         bonus += match.definition.attackBonus ?? 0;
+        const effect = match.definition.burningOnHit;
+        if (effect && (!burning || effect.ratio > burning.ratio)) burning = effect;
         applied.add(match.definition.word);
       }
     }
     if (bonus) tower.wordAttackBonus = bonus;
     else delete tower.wordAttackBonus;
+    if (burning) tower.wordBurning = burning;
+    else delete tower.wordBurning;
   }
 }
 

@@ -31,6 +31,7 @@ export type EncyclopediaMechanicId =
   | "freeze"
   | "reversal"
   | "sunder"
+  | "burning"
   | "zeal"
   | "unyielding"
   | "trueDamage"
@@ -1163,6 +1164,16 @@ export function mechanicEncyclopediaEntries(): EncyclopediaEntry[] {
         "Sunder reduces an enemy's final armor, making later physical damage punch through more easily. Sundered enemies show a white ▣ marker overhead."
     },
     {
+      id: "burning",
+      icon: "FIRE",
+      titleZh: "燃烧",
+      titleEn: "Burning",
+      linesZh: ["负面效果：每秒造成等同于强度的法术伤害", "首次伤害：施加瞬间", "叠加：每层强度、持续时间独立"],
+      linesEn: ["Debuff: magic damage equal to strength every second", "First tick: immediately on application", "Stacking: independent strength and duration per application"],
+      descriptionZh: "敌怪、Boss 和塔均可持有多层燃烧。每层独立计时，3 秒燃烧在施加时、第 1 秒、第 2 秒各造成一次伤害，第 3 秒结束，不额外跳伤害。燃烧没有伤害来源，不触发来源塔的伤害附加效果；仍按法抗、减伤与无敌规则结算。已附着的燃烧不因高空飞行而停止。单位死亡时，每层剩余燃烧的强度均分给半径 1.2 格内的其他存活单位，不分敌我，保留各层剩余时长，并立即造成首次伤害。传火有边界明亮的圆形扩散特效；平时无论层数和强度，只显示少量燃烧粒子。",
+      descriptionEn: "Enemies, bosses and towers can hold independent burns. A 3s burn ticks immediately, at 1s and at 2s. It has no damage source, cannot trigger source-tower effects, and respects magic resistance, reduction and invincibility. Existing burns continue during High Flight. On death, each remaining burn divides its strength equally among all other living units within 1.2 cells, regardless of team, keeping its remaining duration and ticking immediately. Spread displays a bright circular boundary; persistent particles stay sparse regardless of stack count."
+    },
+    {
       id: "unyielding",
       icon: "-HP",
       titleZh: "不屈",
@@ -1263,6 +1274,7 @@ export function mechanicLinksForEntry(entry: EncyclopediaEntry): EncyclopediaMec
   addIfMatched("freeze", ["冻结", "freeze", "frozen"]);
   addIfMatched("reversal", ["反转", "reversal"]);
   addIfMatched("sunder", ["碎甲", "sunder"]);
+  addIfMatched("burning", ["燃烧", "burning"]);
   addIfMatched("zeal", ["热忱", "zeal"]);
   addIfMatched("unyielding", ["不屈", "unyielding"]);
   addIfMatched("trueDamage", ["真实伤害", "true damage", DAMAGE_SYMBOLS.true]);

@@ -14,6 +14,7 @@ import { syncEnemyPositionVisual } from "./enemyStatus";
 import { syncChevronVisual } from "./chevronLeader";
 import { syncDelSweepWarning } from "./delSweepWarning";
 import { makeBossHitFlash, makeBossInvincibleFlash, makeEnemyInvincibleFlash, makeShockPulse } from "./combatEffects";
+import { makeBurningSpread } from "./burning";
 
 export interface LiveUnitLifecycleRuntime {
   enemyHpMultiplier?: () => number;
@@ -71,7 +72,8 @@ export function createUnitLifecyclePresentation(scene: Phaser.Scene): UnitLifecy
       scene.tweens.add({ targets: body, alpha: 0, y: tower.y + 8, duration: 130, onComplete: () => body.destroy() });
     },
     removeProjectile: projectile => (projectile as Projectile | EnemyProjectile | MortarProjectile).body.destroy(),
-    slowAuraPulse: tower => makeShockPulse(scene, tower.x, tower.y, CELL_WIDTH * 2.5, CELL_HEIGHT * 2.5)
+    slowAuraPulse: tower => makeShockPulse(scene, tower.x, tower.y, CELL_WIDTH * 2.5, CELL_HEIGHT * 2.5),
+    burningSpread: (x, y, radius) => makeBurningSpread(scene, x, y, radius)
   };
 }
 

@@ -146,6 +146,7 @@ export type StatusEffectName =
   | "highFlying"
   | "sunder"
   | "frozen"
+  | "burning"
   | "reversed";
 export type BossCompanionActionPhase = "laser" | "mortar" | "wings";
 export type AlphaGameObject = Phaser.GameObjects.GameObject & { setAlpha(alpha: number): unknown };
@@ -244,6 +245,8 @@ export interface StatusEffect {
   // Attack bonus encoding: 1.3 means +30%, not a separate damage multiplier.
   attackMultiplier?: number;
   physicalDamageTaken?: number;
+  strength?: number;
+  nextTickAt?: number;
 }
 
 export interface SkillState {
