@@ -33,6 +33,7 @@ function syncPool(pool: TowerHealthPool, changed?: TowerHealthObserver) {
 }
 
 export function changeTowerHealth(tower: Tower, amount: number, changed?: TowerHealthObserver) {
+  if (amount > 0) amount *= Math.max(0, 1 + (tower.wordHealingReceivedBonus ?? 0));
   const pool = tower.healthPool;
   if (pool) {
     const before = pool.hp;

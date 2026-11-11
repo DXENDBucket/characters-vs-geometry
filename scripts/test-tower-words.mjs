@@ -146,7 +146,7 @@ test("mapped word outlines separate A from adjacent XE without enclosing empty c
 test("encyclopedia discovery accepts either case for each letter and does not gate matching", () => {
   assert.equal(isWordDiscovered("AXE", id => ["A", "x", "E"].includes(id)), true);
   assert.equal(isWordDiscovered("AXE", id => ["A", "X"].includes(id)), false);
-  assert.deepEqual(wordEncyclopediaEntries().map(entry => entry.word), ["AXE", "Charset", "FIRE"]);
+  assert.deepEqual(wordEncyclopediaEntries().map(entry => entry.word), ["AXE", "CARE", "Charset", "FIRE", "ICE", "RISK"]);
 });
 
 test("crossing FIRE lines grant one burn, and moving a source outside removes the effect", () => {
@@ -154,8 +154,8 @@ test("crossing FIRE lines grant one burn, and moving a source outside removes th
   towers.push(tower("F", 1, 2), tower("I", 2, 2), tower("E", 4, 2), tower("A", 6, 2));
   syncTowerWords(towers);
   assert.equal(towerWordMatches(towers).length, 2);
-  assert.deepEqual(towers[2].wordBurning, { ratio: .07, duration: 5000 });
-  assert.deepEqual(towers.at(-1).wordBurning, { ratio: .07, duration: 5000 });
+  assert.deepEqual(towers[2].wordBurning, { ratio: .1, duration: 5000 });
+  assert.deepEqual(towers.at(-1).wordBurning, { ratio: .1, duration: 5000 });
   towers.at(-1).column = 8; syncTowerWords(towers);
   assert.equal(towers.at(-1).wordBurning, undefined);
 });
@@ -171,6 +171,64 @@ test("FIRE and its independent burn timers survive checkpoints with deterministi
   const restored = cloneCheckpoint(runtime, undefined, true);
   assert.deepEqual(restored.world.enemies[0].statusEffects, runtime.world.enemies[0].statusEffects);
   for (let i = 0; i < 240; i++) { step(runtime); step(restored); }
+  assert.equal(battleChecksum(captureBattleSnapshot(runtime.snapshot("A"))), battleChecksum(captureBattleSnapshot(restored.snapshot("A"))));
+});
+
+test("RISK halves armor and MR, adds ATK with AXE and Power, and repeated words do not stack", () => {
+  const towers = [..."RISKAXERISK"].map((id, column) => tower(id, 3, column));
+  const defender = tower("O", 3, 12), outside = tower("O", 4, 12);
+  towers.push(defender, outside); syncTowerWords(towers);
+  for (const unit of towers) calculateTowerFinalStats(unit);
+  assert.equal(towers[0].wordAttackBonus, .65);
+  assert.equal(defender.finalStats.armor, defender.baseStats.armor * .5);
+  assert.equal(defender.finalStats.magicResistance, defender.baseStats.magicResistance * .5);
+  assert.equal(outside.finalStats.armor, outside.baseStats.armor);
+  applyStatusEffect(towers[1], "power", 1000, 0);
+  calculateTowerFinalStats(towers[1]);
+  assert.ok(Math.abs(towers[1].finalStats.attackPower / towers[1].baseStats.attackPower - 1.95) < 1e-8);
+  towers[0].inPlay = false; towers[7].inPlay = false; syncTowerWords(towers);
+  calculateTowerFinalStats(defender);
+  assert.equal(defender.finalStats.armor, defender.baseStats.armor);
+  assert.equal(defender.finalStats.magicResistance, defender.baseStats.magicResistance);
+  assert.equal(defender.wordAttackBonus, .15);
+});
+
+test("CARE boosts the healed recipient once, including shared HP, without amplifying damage or upgrade HP", () => {
+  const { changeTowerHealth, syncTowerHealthNetworks } = load("src/game/towerHealthRules.ts");
+  const { syncTowerFinalStats } = load("src/game/unitStatRules.ts");
+  const towers = [..."CARE"].map((id, column) => tower(id, 3, column));
+  const target = tower("B", 3, 9); towers.push(target);
+  syncTowerWords(towers);
+  const max = target.maxHp;
+  assert.equal(changeTowerHealth(target, -600), -600);
+  assert.equal(changeTowerHealth(target, 100), 150);
+  target.level = 2; syncTowerFinalStats(target, { healMaxHpIncrease: true });
+  assert.equal(target.hp, max - 450 + max * .8);
+  assert.equal(changeTowerHealth(target, 100000), 450);
+  const u = tower("u", 3, 6), covered = tower("B", 3, 7), outside = tower("B", 2, 6);
+  towers.push(u, covered, outside); syncTowerWords(towers); syncTowerHealthNetworks(towers);
+  assert.equal(covered.healthPool, outside.healthPool);
+  changeTowerHealth(covered, -1000);
+  assert.equal(changeTowerHealth(covered, 100), 150);
+  assert.equal(changeTowerHealth(outside, 100), 100);
+  towers[0].inPlay = false; syncTowerWords(towers);
+  assert.equal(changeTowerHealth(covered, 100), 100);
+});
+
+test("new word modifiers and ICE status survive wire checkpoints", () => {
+  const runtime = createRuntime(); runtime.initialize();
+  for (const [lane, word] of [[0, "CARE"], [2, "RISK"], [4, "ICE"]]) {
+    for (const [column, id] of [...word].entries()) runtime.deployment.spawnGeneratedTower(id, lane, column, 1);
+  }
+  runtime.board.refresh();
+  runtime.spawnEnemy({ kind: "trapezoid", lane: 4, x: 1000, waveNumber: 1, waveWeight: 70, time: 0, finalDamageReduction: 0 });
+  const { damageEnemy } = load("src/game/unitLifecycle.ts");
+  damageEnemy(runtime.lifecycle, runtime.world.enemies[0], 100, "true", runtime.world.towers.find(t => t.lane === 4));
+  const restored = cloneCheckpoint(runtime, undefined, true);
+  assert.equal(restored.world.enemies[0].statusEffects[0].name, "stasis");
+  assert.equal(restored.world.towers.find(t => t.lane === 0).wordHealingReceivedBonus, .5);
+  assert.equal(restored.world.towers.find(t => t.lane === 2).wordArmorBonus, -.5);
+  for (let i = 0; i < 120; i++) { step(runtime); step(restored); }
   assert.equal(battleChecksum(captureBattleSnapshot(runtime.snapshot("A"))), battleChecksum(captureBattleSnapshot(restored.snapshot("A"))));
 });
 

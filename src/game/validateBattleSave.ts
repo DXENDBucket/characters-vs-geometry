@@ -302,6 +302,10 @@ export function validateBattleSave(graph: SaveGraph, wave: number, expectedBossK
       }
       if (kind === "tower") {
         require(value.wordAttackBonus === undefined || finite(value.wordAttackBonus) && value.wordAttackBonus >= 0);
+        for (const key of ["wordArmorBonus", "wordMagicResistanceBonus", "wordHealingReceivedBonus"]) {
+          require(value[key] === undefined || finite(value[key]) && value[key] >= -1);
+        }
+        require(value.wordStasisOnHit === undefined || finite(value.wordStasisOnHit) && value.wordStasisOnHit > 0);
         require(value.wordBurning === undefined || record(value.wordBurning) && finite(value.wordBurning.ratio) &&
           value.wordBurning.ratio > 0 && finite(value.wordBurning.duration) && value.wordBurning.duration > 0);
         require(value.nullified === undefined || value.nullified === true && nullified.has(object as Tower));

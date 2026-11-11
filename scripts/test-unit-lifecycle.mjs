@@ -69,14 +69,14 @@ test("FIRE derives independent source-free burns from actual damage and ticks ex
   const source = tower("A", 6, 3), outside = tower("A", 6, 2), target = enemy("trapezoid");
   const f = fixture({ towers: [...letters, source, outside], enemies: [target], battleTime: 0 });
   syncTowerWords(f.runtime.towers);
-  assert.deepEqual(source.wordBurning, { ratio: .07, duration: 5000 });
+  assert.deepEqual(source.wordBurning, { ratio: .1, duration: 5000 });
   assert.equal(outside.wordBurning, undefined);
   const hp = target.hp;
   life.damageEnemy(f.runtime, target, 1000, "physical", source);
-  // 100 armor: 900 actual physical damage; 80 MR: each 63-strength burn deals 12.6.
-  assert.ok(Math.abs(target.hp - (hp - 900 - 12.6)) < 1e-8);
+  // 100 armor: 900 actual physical damage; 80 MR: each 90-strength burn deals 18.
+  assert.ok(Math.abs(target.hp - (hp - 900 - 18)) < 1e-8);
   assert.equal(target.statusEffects.length, 1, "Immediate burn must not retrigger FIRE");
-  assert.deepEqual(target.statusEffects[0], { name: "burning", expiresAt: 5000, strength: 900 * .07, nextTickAt: 1000 });
+  assert.deepEqual(target.statusEffects[0], { name: "burning", expiresAt: 5000, strength: 90, nextTickAt: 1000 });
   life.damageEnemy(f.runtime, target, 200, "true", source);
   life.damageEnemy(f.runtime, target, 100, "true", outside);
   life.damageEnemy(f.runtime, target, 100, "true");
@@ -85,7 +85,7 @@ test("FIRE derives independent source-free burns from actual damage and ticks ex
   for (const time of [999, 1000, 1999, 2000, 2999, 3000, 3999, 4000, 4999, 5000, 6000]) {
     f.runtime.battleTime = time; life.updateBurningEffects(f.runtime);
     const ticks = Math.min(4, Math.floor(time / 1000));
-    assert.ok(Math.abs(target.hp - (afterHits - ticks * (63 + 14) * .2)) < 1e-8);
+    assert.ok(Math.abs(target.hp - (afterHits - ticks * (90 + 20) * .2)) < 1e-8);
   }
   assert.equal(target.statusEffects.length, 0);
 });
@@ -105,6 +105,31 @@ test("burns retain separate durations and work on towers, without creating attac
   f.runtime.battleTime = 3000; life.updateBurningEffects(f.runtime);
   assert.equal(target.hp, hp - 700);
   assert.equal(target.statusEffects.length, 0);
+});
+
+test("ICE applies 250ms stasis only on sourced successful hits, refreshes without stacking, and ignores bosses", () => {
+  const letters = [..."ICE"].map((id, column) => tower(id, column, 3));
+  const source = tower("A", 6, 3), outside = tower("A", 6, 2), target = enemy("trapezoid");
+  const boss = createBossState("cube", 0);
+  const f = fixture({ towers: [...letters, source, outside], enemies: [target], boss, battleTime: 0 });
+  syncTowerWords(f.runtime.towers);
+  assert.equal(source.wordStasisOnHit, 250);
+  life.damageEnemy(f.runtime, target, 100, "true", outside);
+  life.damageEnemy(f.runtime, target, 100, "true");
+  assert.equal(target.statusEffects.length, 0);
+  applyStatusEffect(target, "invincible", 50, 0);
+  assert.equal(life.damageEnemy(f.runtime, target, 100, "true", source), false);
+  assert.equal(target.statusEffects.some(effect => effect.name === "stasis"), false);
+  f.runtime.battleTime = 50; life.damageEnemy(f.runtime, target, 100, "true", source);
+  assert.equal(target.statusEffects[0].expiresAt, 300);
+  f.runtime.battleTime = 200; life.damageEnemy(f.runtime, target, 100, "true", source);
+  assert.equal(target.statusEffects.length, 1);
+  assert.equal(target.statusEffects[0].expiresAt, 450);
+  const { statusSpeedMultiplier } = load("src/game/statusEffects.ts");
+  assert.equal(statusSpeedMultiplier(target, 449), .7);
+  assert.equal(statusSpeedMultiplier(target, 450), 1);
+  life.damageBoss(f.runtime, 100, "true", boss, source);
+  assert.equal(boss.statusEffects.length, 0);
 });
 
 test("burning respects invincibility, continues during high flight, and counts lethal damage once", () => {

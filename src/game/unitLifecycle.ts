@@ -115,7 +115,7 @@ export function damageTower(runtime: UnitLifecycleRuntime, tower: Tower, damage:
   if (defeated) {
     for (const member of defeated) removeTower(runtime, member);
   }
-  applyWordBurning(runtime, tower, actualDamage, sourceTower);
+  applyWordOnHit(runtime, tower, actualDamage, sourceTower);
 }
 
 export function damageBoss(
@@ -155,7 +155,7 @@ export function damageBoss(
     syncBossCopyHp(boss);
     runtime.presentation.bossHit(damagedPart, damageType);
     runtime.presentation.bossInvincible(damagedPart);
-    applyWordBurning(runtime, damagedPart, actualDamage, sourceTower);
+    applyWordOnHit(runtime, damagedPart, actualDamage, sourceTower);
     return true;
   }
 
@@ -170,7 +170,7 @@ export function damageBoss(
     syncBossCopyHp(boss);
     runtime.presentation.bossHit(damagedPart, damageType);
     runtime.presentation.bossInvincible(damagedPart);
-    applyWordBurning(runtime, damagedPart, actualDamage, sourceTower);
+    applyWordOnHit(runtime, damagedPart, actualDamage, sourceTower);
     return true;
   }
 
@@ -202,7 +202,7 @@ export function damageBoss(
     }
     for (const part of defeatedParts) spreadBurningOnDeath(runtime, part);
   }
-  applyWordBurning(runtime, damagedPart, actualDamage, sourceTower);
+  applyWordOnHit(runtime, damagedPart, actualDamage, sourceTower);
   return true;
 }
 
@@ -297,7 +297,7 @@ export function damageEnemy(
       removeEnemy(runtime, member, true);
     }
   }
-  applyWordBurning(runtime, enemy, actualDamage, sourceTower);
+  applyWordOnHit(runtime, enemy, actualDamage, sourceTower);
   return true;
 }
 
@@ -323,8 +323,12 @@ export function applyBurning(runtime: UnitLifecycleRuntime, unit: BurningUnit, s
   damageBurningUnit(runtime, unit, strength);
 }
 
-function applyWordBurning(runtime: UnitLifecycleRuntime, unit: BurningUnit, damage: number, source?: Tower) {
-  if (source?.wordBurning && !source.nullified && damage > 0) {
+function applyWordOnHit(runtime: UnitLifecycleRuntime, unit: BurningUnit, damage: number, source?: Tower) {
+  if (!source || source.nullified || damage <= 0 || !burningUnitAlive(runtime, unit)) return;
+  if (source.wordStasisOnHit && "kind" in unit && !("rank" in unit)) {
+    applyStatusEffect(unit, "stasis", source.wordStasisOnHit, runtime.battleTime);
+  }
+  if (source.wordBurning) {
     applyBurning(runtime, unit, damage * source.wordBurning.ratio, source.wordBurning.duration);
   }
 }

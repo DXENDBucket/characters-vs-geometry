@@ -113,6 +113,7 @@ export function syncTowerWords(towers: Tower[], order?: string[]) {
   }
   for (const tower of towers) {
     let bonus = 0;
+    let armor = 0, resistance = 0, healing = 0, stasis = 0;
     let burning: Tower["wordBurning"];
     if (eligible(tower)) {
       const cell = towerCell(tower), applied = new Set<string>();
@@ -120,6 +121,10 @@ export function syncTowerWords(towers: Tower[], order?: string[]) {
         if (!match.active || applied.has(match.definition.word)) continue;
         if (!towerWordAffectsCell(match, cell)) continue;
         bonus += match.definition.attackBonus ?? 0;
+        armor += match.definition.armorBonus ?? 0;
+        resistance += match.definition.magicResistanceBonus ?? 0;
+        healing += match.definition.healingReceivedBonus ?? 0;
+        stasis = Math.max(stasis, match.definition.stasisOnHit ?? 0);
         const effect = match.definition.burningOnHit;
         if (effect && (!burning || effect.ratio > burning.ratio)) burning = effect;
         applied.add(match.definition.word);
@@ -127,6 +132,10 @@ export function syncTowerWords(towers: Tower[], order?: string[]) {
     }
     if (bonus) tower.wordAttackBonus = bonus;
     else delete tower.wordAttackBonus;
+    if (armor) tower.wordArmorBonus = armor; else delete tower.wordArmorBonus;
+    if (resistance) tower.wordMagicResistanceBonus = resistance; else delete tower.wordMagicResistanceBonus;
+    if (healing) tower.wordHealingReceivedBonus = healing; else delete tower.wordHealingReceivedBonus;
+    if (stasis) tower.wordStasisOnHit = stasis; else delete tower.wordStasisOnHit;
     if (burning) tower.wordBurning = burning;
     else delete tower.wordBurning;
   }

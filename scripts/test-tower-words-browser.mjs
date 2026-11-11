@@ -35,6 +35,16 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(150);
   await page.screenshot({ path: "logs/words-charset-encyclopedia.png" });
+  for (const word of ["CARE", "ICE", "RISK"]) {
+    const description = await page.evaluate(word => {
+      const panel = window.__testGame.scene.getScene("EncyclopediaScene").panel;
+      const entry = panel.currentEntries().find(entry => entry.word === word);
+      panel.selectEntry(entry);
+      return entry.description;
+    }, word);
+    assert.ok(description.includes(word === "ICE" ? "0.25" : "50%"));
+    await page.screenshot({ path: `logs/words-${word.toLowerCase()}-encyclopedia.png` });
+  }
   await page.evaluate(() => window.__testGame.scene.getScene("EncyclopediaScene").scene.start("GameScene", {
     levelId: "1-9", selectedCards: ["A", "X", "E", "B", "#"], difficulty: 3, persistProgress: false
   }));
