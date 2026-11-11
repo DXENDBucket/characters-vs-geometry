@@ -7,7 +7,7 @@ import { parseEnemyKind } from "./enemyIdentity";
 import { getEnemyDefinition } from "../registry/enemies";
 import { canRestoreBattleVersion, validBattleClock } from "./battleSimulation";
 import { BUNDLE_SHOTS, PIPELINE_RATE } from "./pipelineRules";
-import { isTowerShellType } from "./towerOccupancy";
+import { isTowerShellType, towerPlacementLayer } from "./towerOccupancy";
 import { CHEVRON_LEADER } from "../data/chevronLeader";
 import { delLaneSweepConfig, DEL_ECHO_HITBOX_CELLS } from "../data/delBoss";
 import { LANES, COLUMNS, CELL_WIDTH, CELL_HEIGHT } from "../config";
@@ -238,7 +238,7 @@ export function validateBattleSave(graph: SaveGraph, wave: number, expectedBossK
   const towerCells = new Set<string>();
   for (const tower of [...state.towers, ...nullified]) {
     if ((!tower.inPlay && !nullified.has(tower)) || tower.transient) continue;
-    const key = `${tower.lane}:${tower.column}:${isTowerShellType(tower.type) ? "shell" : "main"}`;
+    const key = `${tower.lane}:${tower.column}:${towerPlacementLayer(tower.type)}`;
     require(!towerCells.has(key)); towerCells.add(key);
   }
   for (const shot of [...state.projectiles, ...state.enemyProjectiles, ...state.mortarProjectiles]) {
@@ -330,6 +330,7 @@ export function validateBattleSave(graph: SaveGraph, wave: number, expectedBossK
           require(value[key] === undefined || finite(value[key]) && (value[key] as number) >= 0);
         }
         if (value.parenthesisGuard !== undefined) {
+          require(value.type !== "^");
           const guard = value.parenthesisGuard;
           require(member("tower")(guard) && record(guard) && isTowerShellType(guard.type) && !isTowerShellType(value.type) &&
             guard.lane === value.lane && guard.column === value.column);
@@ -347,6 +348,10 @@ export function validateBattleSave(graph: SaveGraph, wave: number, expectedBossK
         if (value.pipelineSkillContexts !== undefined) require(record(value.pipelineSkillContexts) &&
           Object.entries(value.pipelineSkillContexts).every(([type, context]) => learnable(type) && actionContext(context)));
         require(value.continuousAttack === undefined || typeof value.continuousAttack === "boolean");
+        require(value.amplifierActivated === undefined || typeof value.amplifierActivated === "boolean");
+        require(value.levelMultiplier === undefined || Number.isSafeInteger(value.levelMultiplier) && (value.levelMultiplier as number) >= 1);
+        if (value.cellMembers !== undefined) require(Array.isArray(value.cellMembers) && value.cellMembers.length <= 3 &&
+          new Set(value.cellMembers).size === value.cellMembers.length && value.cellMembers.every(member("tower")));
         if (value.nextInterceptionAt !== undefined) require(finite(value.nextInterceptionAt) && value.nextInterceptionAt >= 0);
         if (value.projectileBank !== undefined) {
           const bank = value.projectileBank;

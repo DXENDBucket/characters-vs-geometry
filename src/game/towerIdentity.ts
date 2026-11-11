@@ -1,6 +1,7 @@
 import type { CardId, NumberTowerState, Tower, TowerFinalStats } from "../types";
 import type { TowerState } from "./towerState";
 import { deploymentCardId } from "./cardIdentity";
+import { towerLevel } from "./towerLevels";
 
 export interface TowerBehaviorContext {
   type: CardId;
@@ -49,7 +50,7 @@ export function supportsTowerAutoUpgrade(tower: Pick<Tower, "type" | "copiedType
 }
 
 export function numberTowerValue(tower: Pick<Tower, "type" | "copiedType" | "level" | "numberValue">, state: NumberTowerState = tower) {
-  return Math.max(0, Math.floor(state.numberValue ?? tower.level - (towerFormType(tower) === "0" ? 1 : 0)));
+  return Math.max(0, Math.floor(state.numberValue ?? towerLevel(tower) - (towerFormType(tower) === "0" ? 1 : 0)));
 }
 
 export function numberTowerStoredCount(state: NumberTowerState) {

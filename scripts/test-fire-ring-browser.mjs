@@ -16,16 +16,35 @@ try {
     levelId: "1-9", selectedCards: ["~", "w", "A"], difficulty: 3, persistProgress: false
   }));
   await page.waitForFunction(() => window.__testGame.scene.getScene("GameScene").runtime?.deployment);
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const s = window.__testGame.scene.getScene("GameScene"), r = s.runtime;
     window.__ringTower = r.deployment.spawnGeneratedTower("~", 3, 5, 1);
     window.__wingTower = r.deployment.spawnGeneratedTower("w", 5, 9, 1);
     window.__ringTower.skills.fireRing = { sp: 35, spBuffer: 0, activeUntil: 0 };
     window.__wingTower.skills.airPatrol.sp = 20;
+    window.__amplifier = r.deployment.spawnGeneratedTower("^", 3, 5, 1);
+    r.deployment.spawnGeneratedTower("[]", 3, 5, 1);
+    const { syncTowerAttachmentVisual } = await import("/src/render/towerAttachments.ts");
+    window.__ringTower.continuousAttack = true;
+    syncTowerAttachmentVisual(s, window.__ringTower);
+    // Show both badges without allowing ! to auto-cast before the readiness screenshot.
+    window.__ringTower.continuousAttack = false;
   });
   await page.waitForFunction(() => window.__testGame.scene.getScene("GameScene").children.list.some(o => o.name === "skill-charges" && o.text === "7/7") ||
     window.__testGame.scene.getScene("GameScene").battlefield.worldLayer.list.some(o => o.name === "skill-charges" && o.text === "7/7"));
   await page.screenshot({ path: "logs/fire-ring-ready.png" });
+  const overlay = await page.evaluate(async () => {
+    const s = window.__testGame.scene.getScene("GameScene"), t = window.__ringTower;
+    const { boardPointerTarget } = await import("/src/game/boardPointerTarget.ts");
+    const label = [...s.children.list, ...s.battlefield.worldLayer.list].find(o => o.name === "skill-charges" && o.text === "7/7");
+    const marker = t.body.getByName("continuous-attack");
+    const a = label.getBounds(), b = marker.getBounds();
+    return { separated: a.bottom <= b.top || b.bottom <= a.top || a.right <= b.left || b.right <= a.left,
+      selected: boardPointerTarget(s.occupied, [], t.x, t.y - 25).tower.type,
+      central: boardPointerTarget(s.occupied, [], t.x, t.y).tower.type,
+      caretVisible: window.__amplifier.label.visible };
+  });
+  assert.deepEqual(overlay, { separated: true, selected: "^", central: "~", caretVisible: true });
   const started = await page.evaluate(() => {
     const r = window.__testGame.scene.getScene("GameScene").runtime;
     return [r.skills.activateManualSkills([window.__ringTower], "~", null),
@@ -46,7 +65,7 @@ try {
       charges: labels.map(l => l.text), glyphCenter: tower.label.y + ((top + bottom) / 2 / canvas.height - .5) * tower.label.height };
   });
   assert.equal(first.count, 7); assert.ok(first.commands.length > 100);
-  assert.ok(first.charges.includes("1/2")); assert.ok(Math.abs(first.glyphCenter) < 2, `Glyph center: ${first.glyphCenter}`);
+  assert.ok(first.charges.includes("1/2")); assert.ok(first.glyphCenter >= 3 && first.glyphCenter <= 8, `Glyph center: ${first.glyphCenter}`);
   await page.screenshot({ path: "logs/fire-ring-battle.png" });
   await page.waitForTimeout(150);
   const second = await page.evaluate(() => {

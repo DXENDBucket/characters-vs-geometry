@@ -9,7 +9,7 @@ import { towerRanges } from "./data/towerRanges";
 import { detailRange, type DetailRange } from "./encyclopediaRanges";
 import { skillChargeFields, sortDetailSections, type DetailField, type DetailSection } from "./encyclopediaSections";
 export type { DetailField, DetailSection } from "./encyclopediaSections";
-import { isMaxHpUpgradeable, scaledByEffectiveUpgrades, upgradedAttackMultiplier, volleyShotCount } from "./game/upgrades";
+import { isMaxHpUpgradeable, scaledByEffectiveUpgrades, upgradedAttackMultiplier, volleyShotCount, effectiveLevelForLevel } from "./game/upgrades";
 import { volleyHitsAt, volleyTimingCount } from "./game/volley";
 import { towerSkillData } from "./data/towerAbilities";
 import { towerSkillCharge } from "./game/towerSkillRules";
@@ -93,6 +93,11 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
       field("部署费用", "Deployment cost", l("与目标相同", "Same as target")),
       field("卡牌冷却", "Card cooldown", l("目标的 2 倍，独立冷却", "2x target cooldown, independent")),
       field("部署行为", "Deployment", l("立即生效，沿用目标规则", "Immediate, uses target rules"))], description });
+
+  if (id === "^") sections.push({ title: l("等级放大", "Level amplification"), tag: l("天赋", "Trait"), tone: "passive",
+    fields: [field("等级倍率", "Level multiplier", `${effectiveLevelForLevel(level) + 1}x`),
+      field("生效对象", "Targets", l("同格基础费用 ≤999 的塔", "Same-cell towers costing <=999")),
+      field("承伤／阻挡", "Damage / blocking", l("免伤／不阻挡", "Immune / no blocking"))], description });
 
   if (skill) {
     const name = l(skill.name.zh, skill.name.en), automatic = skill.activation === "automatic";

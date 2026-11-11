@@ -84,7 +84,7 @@ export function validBattleOperation(value: unknown): value is BattleOperation {
     case "trigger": return fields(value, ["type", "target", "behavior"]) && reference(value.target, ["tower"]) && cardId(value.behavior);
     case "push": case "topology": return fields(value, ["type", "target", "cell"]) && reference(value.target, ["tower"]) && cell(value.cell);
     case "move": return fields(value, ["type", "sources", "destination"]) && cell(value.destination) && Array.isArray(value.sources) &&
-      value.sources.length > 0 && value.sources.length <= LANES * COLUMNS * 2 && Array.from(value.sources).every(source =>
+      value.sources.length > 0 && value.sources.length <= LANES * COLUMNS * 3 && Array.from(value.sources).every(source =>
         fields(source, ["target", "lane", "column"]) && reference(source.target, ["tower"]) &&
         coordinate(source.lane, LANES) && coordinate(source.column, COLUMNS)) &&
       new Set(value.sources.map(source => source.target.id)).size === value.sources.length;

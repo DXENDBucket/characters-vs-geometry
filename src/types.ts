@@ -8,6 +8,7 @@ import type { BossRotationState, BossState } from "./game/bossState";
 import type { BattleCardState } from "./game/battleLoadout";
 
 export type CardId =
+  | "^"
   | "~"
   | "?"
   | `?${string}`

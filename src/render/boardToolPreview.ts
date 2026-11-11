@@ -7,12 +7,13 @@ import { isTowerShellType } from "../game/towerOccupancy";
 export interface BoardToolHint {
   x: number;
   y: number;
-  shape: "tower" | "parenthesis" | "squareBracket" | "edge" | "cell";
+  shape: "tower" | "parenthesis" | "squareBracket" | "amplifier" | "edge" | "cell";
   action: "select" | "deselect" | "autoOn" | "autoOff" | "erase" | "invalid";
 }
 
 export function drawTowerSelection(graphics: Phaser.GameObjects.Graphics, type?: CardId, color = palette.magic) {
   if (isTowerShellType(type)) drawTowerShellBorder(graphics, color, 2, 1, type);
+  else if (type === "^") graphics.lineStyle(2, color, .85).strokeRect(-6, -29, 38, 21);
   else graphics.lineStyle(2, color, .85).strokeRect(-30, -30, 60, 60);
 }
 
@@ -35,6 +36,7 @@ export class BoardToolPreview {
       const mark = this.scene.add.graphics().setPosition(hint.x, hint.y).setAlpha(.7);
       this.body.add(mark);
       if (hint.shape === "parenthesis") drawTowerShellBorder(mark, color, 3, 1);
+      else if (hint.shape === "amplifier") drawTowerSelection(mark, "^", color);
       else if (hint.shape === "squareBracket") drawTowerShellBorder(mark, color, 3, 1, "[]");
       else if (hint.shape === "edge") mark.lineStyle(2, color, .9).strokeRect(-18, -15, 36, 30);
       else if (hint.shape === "cell") mark.lineStyle(2, color, .6).strokeRect(-CELL_WIDTH / 2 + 5, -CELL_HEIGHT / 2 + 5, CELL_WIDTH - 10, CELL_HEIGHT - 10);

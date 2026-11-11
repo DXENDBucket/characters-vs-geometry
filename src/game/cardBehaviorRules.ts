@@ -205,6 +205,7 @@ export const cardBehaviorsById: Record<CardId, CardBehavior> = {
   "=": idleCardBehavior,
   "1": idleCardBehavior,
   "@": idleCardBehavior,
+  "^": idleCardBehavior,
   "#": idleCardBehavior,
   A: projectileCardBehavior,
   a: projectileCardBehavior,

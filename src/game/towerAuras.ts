@@ -1,3 +1,4 @@
+import { towerLevel } from "./towerLevels";
 import { COLUMNS, LANES } from "../config";
 import { towerFormType } from "./towerIdentity";
 import type { TowerState as Tower } from "./towerState";
@@ -19,7 +20,7 @@ export function syncUnyieldingAuras(towers: Tower[]) {
   unyieldingCells.fill(0);
   for (const tower of towers) {
     if (!tower.inPlay || tower.transient || towerFormType(tower) !== "g") continue;
-    const strength = Math.max(1, tower.level + tower.levelBonus + tower.mirrorLevelBonus) * UNYIELDING_PERCENT_PER_LEVEL / 100;
+    const strength = towerLevel(tower) * UNYIELDING_PERCENT_PER_LEVEL / 100;
     const origin = towerCell(tower);
     for (let dl = -1; dl <= 1; dl++) {
       for (let dc = -1; dc <= 1; dc++) {

@@ -58,7 +58,7 @@ export class TowerShifterSimulation<T extends Tower = Tower> {
   plan(command: MoveTowersCommand, towersById = new Map(this.runtime().towers.map(tower => [tower.id, tower]))) {
     const runtime = this.runtime();
     return planTowerMove(command, {
-      lanes: LANES, columns: COLUMNS, layers: 2,
+      lanes: LANES, columns: COLUMNS, layers: 3,
       getTower: id => towersById.get(id),
       occupantAt: (lane, column, movingId) => towerInPlacementLayer(runtime.occupied, lane, column, towersById.get(movingId!)!.type)?.id,
       isCellDeployable: (lane, column) => runtime.isCellDeployable?.(lane, column) ?? true

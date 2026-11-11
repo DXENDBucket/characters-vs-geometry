@@ -14,7 +14,7 @@ export function validTutorialInteraction(value: unknown): value is TutorialInter
   const input = value as Record<string, unknown>;
   return Object.keys(input).length === 2 && Object.hasOwn(input, "tool") && Object.hasOwn(input, "selected") &&
     ["none", "erase", "autoUpgrade", "shifter"].includes(input.tool as string) && Array.isArray(input.selected) &&
-    input.selected.length <= LANES * COLUMNS * 2 && (input.tool === "shifter" || input.selected.length === 0) &&
+    input.selected.length <= LANES * COLUMNS * 3 && (input.tool === "shifter" || input.selected.length === 0) &&
     Array.from(input.selected).every(id => typeof id === "string" && id.length <= 40 && parseBattleEntityId(id)?.kind === "tower") &&
     new Set(input.selected).size === input.selected.length;
 }

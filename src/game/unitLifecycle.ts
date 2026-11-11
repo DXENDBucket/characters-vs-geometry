@@ -38,7 +38,7 @@ import { bossParts, bossHealthOwner, forEachBossPart } from "./unitGeometry";
 import { changeTowerHealth, syncTowerHealthNetworks, towerHealthDepleted } from "./towerHealthRules";
 import { syncUnyieldingAuras } from "./towerAuras";
 import { towerFinalStats } from "./unitStatRules";
-import { syncTowerOccupancy, towerDamageReceiver } from "./towerOccupancy";
+import { syncTowerOccupancy, towerDamageReceiver, amplifierIsOrphaned } from "./towerOccupancy";
 import { addBurningState, advanceBurningState, remainingBurns, BURNING_SPREAD_RADIUS } from "./rules/burning";
 import { invalidateEnemyStatus } from "./statusEffects";
 import { forEachSnapshot } from "./iteration";
@@ -75,7 +75,7 @@ const settlingHealth = new WeakSet<Tower[]>();
 
 export function settleTowerHealth(runtime: UnitLifecycleRuntime) {
   if (settlingHealth.has(runtime.towers) || !runtime.towers.some(tower =>
-    towerBehaviorType(tower) === "g" || (tower.unyieldingRatio ?? 0) > 0 || tower.hp <= 0
+    towerBehaviorType(tower) === "g" || (tower.unyieldingRatio ?? 0) > 0 || tower.hp <= 0 || amplifierIsOrphaned(tower)
   )) return false;
   settlingHealth.add(runtime.towers);
   let removed = false;
@@ -85,6 +85,7 @@ export function settleTowerHealth(runtime: UnitLifecycleRuntime) {
       syncUnyieldingAuras(runtime.towers);
       const defeated = new Set<Tower>();
       for (const tower of runtime.towers) {
+        if (tower.inPlay && amplifierIsOrphaned(tower)) { tower.hp = 0; defeated.add(tower); }
         if (tower.inPlay && towerHealthDepleted(tower)) {
           for (const member of tower.healthPool?.members ?? [tower]) defeated.add(member);
         }
@@ -101,7 +102,7 @@ export function settleTowerHealth(runtime: UnitLifecycleRuntime) {
 }
 
 export function damageTower(runtime: UnitLifecycleRuntime, tower: Tower, damage: number, damageType: DamageType, sourceTower?: Tower) {
-  if (!tower.inPlay) {
+  if (!tower.inPlay || tower.type === "^") {
     return;
   }
 

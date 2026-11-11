@@ -14,6 +14,9 @@ export interface TowerState extends NumberTowerState {
   deployedAt?: number;
   nextNullificationAt?: number;
   parenthesisGuard?: TowerState;
+  cellMembers?: TowerState[];
+  amplifierActivated?: boolean;
+  levelMultiplier?: number;
   parenthesisInner?: TowerState;
   projectileBank?: { shots: StoredTowerShot[]; remaining: number; nextAt: number; outletIndex: number };
   projectileNode?: {

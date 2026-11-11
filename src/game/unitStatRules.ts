@@ -15,6 +15,7 @@ import { syncEnemyHealthCapacity } from "./enemyHealth";
 import { towerZealAttackSpeedMultiplier, type TowerAuraSources } from "./towerAuras";
 import { towerBaseStatsFromDefinition } from "./towerState";
 import { statusAttackBonusMultiplier } from "./rules/statusEffectRules";
+import { towerLevel } from "./towerLevels";
 export { enemyBaseStatsFromDefinition } from "./enemyState";
 export { towerBaseStatsFromDefinition } from "./towerState";
 export { bossBaseStatsFromValues } from "./bossState";
@@ -65,7 +66,7 @@ export function towerFinalStats(tower: Tower) {
 export function withTowerBehavior<T>(tower: Tower, definition: CardDefinition, level: number, run: () => T, towers?: Tower[]): T {
   const baseStats = towerBaseStatsFromDefinition(definition);
   const view: Tower = { ...tower, type: definition.id, copiedType: undefined, baseStats, finalStats: { ...baseStats },
-    level, levelBonus: 0, mirrorLevelBonus: 0 };
+    level, levelBonus: 0, mirrorLevelBonus: 0, levelMultiplier: 1 };
   inheritTowerTopology(tower, view);
   const stats = calculateTowerFinalStats(view, towers);
   return withTowerActionContext(tower, { type: definition.id, level, stats }, run);
@@ -81,7 +82,7 @@ export function towerBaseStats(tower: Tower) {
 }
 
 export function effectiveTowerStatLevel(tower: Tower) {
-  return Math.max(1, tower.level + tower.levelBonus + tower.mirrorLevelBonus);
+  return towerLevel(tower);
 }
 
 

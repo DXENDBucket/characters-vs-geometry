@@ -98,7 +98,7 @@ function sweptOscillatingBlocker<T extends Tower>(occupied: Map<string, T>, enem
   for (let lane = firstLane; lane <= lastLane; lane++) {
     for (let column = firstColumn; column <= lastColumn; column++) {
       const tower = blockingLayer(occupied.get(gridCellKey(lane, column)), flying);
-      if (!tower?.inPlay || tower.transient || towerIsFlying(tower) !== flying) continue;
+      if (!tower?.inPlay || tower.type === "^" || tower.transient || towerIsFlying(tower) !== flying) continue;
       const time = segmentBoxHitTime(enemy.x - tower.x, enemy.y - tower.y, dx, dy, TOWER_BLOCK_RADIUS, CELL_HEIGHT / 2);
       if (time < fraction) { hit = tower; fraction = time; }
     }
@@ -115,7 +115,7 @@ function blockingLayer<T extends Tower>(tower: T | undefined, flying: boolean) {
 
 function towerCanBlockEnemy(tower: Tower, enemy: Enemy, enemyFlying: boolean, checkPosition = true) {
   return (
-    tower.inPlay &&
+    tower.inPlay && tower.type !== "^" &&
     !tower.transient &&
     (enemy.oscillationCenterY !== undefined ? Math.abs(tower.y - enemy.y) <= CELL_HEIGHT / 2 : tower.lane === enemy.lane) &&
     (!checkPosition || Math.abs(enemy.x - tower.x) <= TOWER_BLOCK_RADIUS + parenthesisHalfSpan(enemy)) &&

@@ -106,7 +106,7 @@ export function scaleTowerHealthCapacity(tower: Tower, multiplier: number) {
 // new component is calculated, so a split cannot influence a later merge.
 export function syncTowerHealthNetworks(towers: Tower[], changed?: TowerHealthObserver) {
   if (!towers.some(tower => tower.healthPool || (tower.inPlay && tower.type === "u"))) return;
-  const active = towers.filter(tower => tower.inPlay && !tower.transient);
+  const active = towers.filter(tower => tower.inPlay && !tower.transient && tower.type !== "^");
   const cells = new Map<string, Tower[]>();
   for (const tower of active) {
     const cell = towerCell(tower), key = `${cell.lane}:${cell.column}`;

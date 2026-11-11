@@ -5,6 +5,7 @@ import { deploymentCardId } from "./cardIdentity";
 import { facingWithEffects } from "./rules/reversal";
 import { towerActionContext, towerBehaviorType, supportsTowerAutoUpgrade } from "./towerIdentity";
 import { scaledByEffectiveUpgrades } from "./upgrades";
+import { towerLevel } from "./towerLevels";
 
 const SHOCK_TOWER_IDS = new Set<CardId>(["F", "f", "i", "l", "r"]);
 export function settleTowerMoveVisual(tower: TowerState, time: number) {
@@ -20,7 +21,7 @@ export function towerFacingDirection(tower: TowerState) {
 }
 
 export function effectiveTowerLevel(tower: TowerState) {
-  return towerActionContext(tower)?.level ?? Math.max(1, tower.level + tower.levelBonus + tower.mirrorLevelBonus);
+  return towerActionContext(tower)?.level ?? towerLevel(tower);
 }
 
 export function getProductionAmount(tower: TowerState, definition: CardDefinition) {

@@ -1,3 +1,4 @@
+import { towerLevel } from "./towerLevels";
 import type { CardDefinition, StoredTowerShot } from "../types";
 import type { TowerState as Tower } from "./towerState";
 import type { NativeTowerActionDataEvent } from "./towerActions";
@@ -10,7 +11,7 @@ import { towerAttackAmount } from "./unitStatRules";
 export function storeTowerAction(source: Tower, definition: CardDefinition, event: NativeTowerActionDataEvent, time: number): StoredTowerShot {
   const context = towerActionContext(source);
   const stats = { ...(context?.stats ?? source.finalStats) };
-  const level = context?.level ?? Math.max(1, source.level + source.levelBonus + source.mirrorLevelBonus);
+  const level = context?.level ?? towerLevel(source);
   const type = context?.type ?? towerFormType(source);
   const attack = towerAttackAmount(source, definition);
   let damage = 0;

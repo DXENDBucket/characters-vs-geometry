@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { towerLevel } from "./towerLevels";
 import { isTowerShellType } from "./towerOccupancy";
 import { topologyKey } from "./towerTopology";
 import { drawLogicalTowerRange } from "../render/towerLogicalRange";
@@ -45,7 +46,7 @@ export function createTower(
   const trueDamageBorder = createTrueDamageBorder(scene);
   const flyingHalo = createTowerFlyingHalo(scene);
   const label = scene.add
-    .text(0, definition.id === "~" ? -1.5 : -3, definition.id, {
+    .text(0, definition.id === "~" ? 4 : -3, definition.id, {
       color: "#f5f5f5",
       fontFamily: "monospace",
       fontSize: "34px",
@@ -82,6 +83,13 @@ export function createTower(
     label.setVisible(false);
     levelText.setPosition(-30, -32).setFontSize(9);
     for (const bar of [hpBack, hpFill, negativeHpBack, negativeHpFill]) bar.setY(-32);
+  }
+  if (definition.id === "^") {
+    border.clear();
+    label.setPosition(8, -15).setFontSize(25).setStroke("#000000", 2);
+    levelText.setPosition(24, -17).setFontSize(9).setStroke("#000000", 2);
+    autoUpgradeBorder.clear().lineStyle(2, palette.green, 1).strokeRect(-6, -29, 38, 21);
+    for (const bar of [hpBack, hpFill, negativeHpBack, negativeHpFill]) bar.setVisible(false);
   }
 
   body.add([
@@ -169,8 +177,12 @@ export function syncTowerHpBar(tower: Tower) {
 }
 
 export function syncTowerLevelText(tower: Tower) {
+  if (tower.type === "^") {
+    tower.levelText.setText(String(tower.level)).setFontSize(9);
+    return;
+  }
   if (isTowerShellType(tower.type)) {
-    const bonus = tower.levelBonus + tower.mirrorLevelBonus;
+    const bonus = towerLevel(tower) - tower.level;
     const text = bonus > 0 ? `${tower.level}+${bonus}` : String(tower.level);
     tower.levelText.setText(text).setFontSize(Math.min(9, 18 / text.length)).setColor(bonus > 0 ? "#9fdcff" : "#b0b0b0");
     return;
@@ -240,7 +252,7 @@ export function syncTowerLevelText(tower: Tower) {
       return;
     }
   }
-  const bonus = tower.levelBonus + tower.mirrorLevelBonus;
+  const bonus = towerLevel(tower) - tower.level;
   if (bonus > 0) {
     tower.levelText.setText(`${tower.level}+${bonus}`);
     tower.levelText.setFontSize(10);

@@ -5,7 +5,7 @@ import {
   ENEMY_SPEED
 } from "./config";
 import { attackIntervalMs } from "./game/attackSpeed";
-import { isTowerShellType } from "./game/towerOccupancy";
+import { isTowerOverlayType } from "./game/towerOccupancy";
 import { DAMAGE_SYMBOLS, EFFECT_SYMBOLS, getLanguage, t } from "./i18n";
 import { allCardDefinitions, getCardDefinition } from "./registry/cardDefinitions";
 import { enemyFamily, getEnemyDefinition } from "./registry/enemies";
@@ -766,7 +766,7 @@ export function towerEncyclopediaEntries(): EncyclopediaEntry[] {
 export function towerEncyclopediaEntry(id: CardId): EncyclopediaEntry {
   const card = getCardDefinition(id);
   return {
-    title: `${card.id}  ${categoryName(card.category)}${isTowerShellType(card.id) ? (isZh() ? "/特殊" : "/Special") : ""}`,
+    title: `${card.id}  ${categoryName(card.category)}${isTowerOverlayType(card.id) ? (isZh() ? "/特殊" : "/Special") : ""}`,
     card,
     lines: towerLines(card),
     description: towerDescription(card.id)
@@ -803,6 +803,7 @@ function towerDescription(id: CardId) {
   const shellDescription = zh ? "同格防护层，可与一座塔共用一格，部署顺序不限。每格最多一层防护，圆括号与方括号不能叠套或互相升级。内部塔受到的所有伤害优先由防护层承受，按其自身护甲与法抗结算；击破防护层的那次伤害不向内部溢出。范围攻击每格只判定一次，多判的后续判定可在防护层破坏后命中内部塔。防护层与内部塔独立治疗、升级、擦除和移位。点击两侧可单独标记自动升级或擦除，点击中心操作内部塔。不能被 @ 复制。"
     : "Protective layer sharing a cell with one tower, in either deployment order. Each cell allows only one shell: parentheses and square brackets cannot stack or upgrade each other. Receives the occupant's damage using its own armor and MR, without spillover on the breaking hit. Area attacks resolve once per cell; later judgments can hit the exposed occupant. Shell and occupant have independent healing, upgrades, erasure and shifting. Side clicks select the shell for auto-upgrades or erasure; the center selects the occupant. Cannot be copied by @.";
   const descriptions: Record<CardId, string> = {
+    "^": zh ? "与普通塔和括号共用一格，不阻挡敌怪且不受伤害。使同格基础费用不超过999的塔等级乘以自身有效等级+1，之后照常计算等级收益递减。自身也遵循通用等级软上限。可以先独立部署；同格有过其他塔后，其他塔全部消失时自身死亡，NUL不视为消失。" : "Shares a cell with a regular tower and a shell. Does not block enemies or take damage. Multiplies the level of same-cell towers costing <=999 by its own softcapped level +1, before their normal level scaling. Can be deployed alone; after sharing its cell, dies when all other occupants disappear. NUL does not count as removal.",
     "~": zh ? "火环：每5技力储存一次，最多7次。点击释放全部已存次数，火球等角度环绕自身旋转，3秒扩张、3秒保持、3秒收回。命中施加攻击力25%强度的独立燃烧，持续5秒；每颗火球对同一目标的命中间隔为0.75秒。升级提升80%基础倍率。"
       : "Fire Ring: stores one charge per 5 SP, up to seven. Click to release all stored charges as equally spaced orbiting fireballs: 3s expansion, 3s hold, 3s retraction. Hits apply independent 5s burns at 25% ATK, with a 0.75s per-ball, per-target interval. Upgrades add 80% of the base multiplier.",
     "/": zh ? "物理护盾出口，只进不出。保护自身为中心、缺四角的 5×5 范围内的友方塔，包括自己，受 & 拓扑影响。在目标护甲结算后，每抵消 1 点物理伤害消耗 3 点库存伤害；储备不足时抵消部分伤害。多个出口按部署顺序补足减免，不重复消耗。仅成功抵消时，在受保护塔上显示短暂白色光环护盾。法术伤害和真实伤害不受影响。多判按剩余总伤害计入储备，不执行库存原本的攻击或附带效果，不接收无伤害行动。缓存为 128 × 有效等级，升级只增加容量，保留库存。"
@@ -886,6 +887,7 @@ function towerDescription(id: CardId) {
 }
 
 export function towerUpgradeText(id: CardId) {
+  if (id === "^") return isZh() ? "等级倍率为自身有效等级+1，初始2倍；自身等级与受益塔放大后的等级均遵循通用softcap。面板不随升级增长。" : "Multiplier equals own softcapped level +1, starting at 2x. Both its level growth and recipients' amplified levels follow normal softcaps. Base stats do not grow.";
   if (id === "~") return isZh() ? "每个有效升级增加80%基础燃烧倍率：25%、45%、65%……，攻击力面板不变。升级清空储存技力，已释放火环继续使用释放时的强度。"
     : "Each effective upgrade adds 80% of the base burn multiplier: 25%, 45%, 65%, etc. Panel ATK is unchanged. Upgrades clear stored SP; an existing ring retains its activation strength.";
   if (id === "?") return isZh() ? "沿用模仿对象的升级规则；可用模仿卡或原卡升级同种塔，自动升级同理。卡槽各自计算冷却。" : "Follows the target's upgrade rules. Both the original and imitation cards can upgrade towers of that type, including auto-upgrades; each card keeps its own cooldown.";

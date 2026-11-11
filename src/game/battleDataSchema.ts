@@ -8,7 +8,7 @@ import type { BattleEntityKind } from "./battleEntityIds";
 import type { EdgeTower } from "../types";
 
 const towerFields = new Set(Object.keys({
-  entityId: true, ownerId: true, fireRing: true,
+  entityId: true, ownerId: true, fireRing: true, cellMembers: true, amplifierActivated: true, levelMultiplier: true,
   nullified: true, nullifiedUntil: true, deployedAt: true, nextNullificationAt: true,
   parenthesisGuard: true, parenthesisInner: true, projectileBank: true, projectileNode: true,
   nextInterceptionAt: true, healingCredit: true, healingUpdatedAt: true, routedSkills: true,

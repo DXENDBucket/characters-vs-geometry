@@ -5,6 +5,10 @@ import type { CardDefinition, CardId } from "../types";
 
 export const cardDefinitions: CardDefinition[] = [
   {
+    id: "^", category: "function", cost: 5_000, cooldown: 90_000,
+    maxHp: 1_200, armor: 150, magicResistance: 0, attackPower: 0, stats: "LEVEL x2"
+  },
+  {
     id: "~", category: "attack", cost: 325, cooldown: 8_000,
     maxHp: 1_200, armor: 150, magicResistance: 0, attackPower: 300,
     attackMultiplier: 0.25, damageType: "magic", stats: "BURN 25% / 5s"
@@ -46,7 +50,7 @@ export const cardDefinitions: CardDefinition[] = [
     maxHp: 1_200, armor: 150, magicResistance: 0, attackPower: 0, stats: "HEAL 1/5"
   },
   {
-    id: "&", category: "function", cost: 4_200, cooldown: 120_000,
+    id: "&", category: "function", cost: 3_600, cooldown: 90_000,
     maxHp: 1_200, armor: 150, magicResistance: 0, attackPower: 0, stats: "SWAP TOPOLOGY"
   },
   {

@@ -3,6 +3,7 @@ import { towerMinimumHealth } from "../game/towerHealthRules";
 const ratio = (hp: number, maxHp: number) => maxHp > 0 ? Math.min(1, hp / maxHp) : 0;
 
 export function syncHealthBar(tower: Tower) {
+  if (tower.type === "^") return;
   const pool = tower.healthPool;
   const hp = pool?.hp ?? tower.hp;
   const maxHp = pool?.maxHp ?? tower.finalStats.maxHp;

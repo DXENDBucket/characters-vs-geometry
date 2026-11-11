@@ -29,7 +29,7 @@ export function createStoredSkillVisuals(scene: Phaser.Scene) {
             stroke: "#000000", strokeThickness: 3 }).setOrigin(.5).setDepth(111).setName("skill-charges") };
         views.set(tower, view);
       }
-      view.label.setVisible(!!data?.maxCharges).setPosition(tower.x + 25, tower.y - 27);
+      view.label.setVisible(!!data?.maxCharges).setPosition(tower.x + 27, tower.y + 18);
       if (data?.maxCharges) view.label.setText(`${Math.floor((tower.skills[data.stateKey]?.sp ?? 0) / data.cost)}/${data.maxCharges}`);
       const g = view.graphic.clear(), ring = tower.fireRing;
       if (!ring) return;

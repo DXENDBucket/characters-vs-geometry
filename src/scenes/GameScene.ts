@@ -92,7 +92,7 @@ import type { BattleIntent } from "../game/battleAuthority";
 import { canUpgradeTowerWithCard, supportsTowerAutoUpgrade, towerBehaviorType } from "../game/towerIdentity";
 import { TowerMirrorController } from "../game/towerMirrors";
 import { TowerNullificationController } from "../game/towerNullification";
-import { isParenthesisTower, isTowerShellType, towerInPlacementLayer } from "../game/towerOccupancy";
+import { isParenthesisTower, isTowerShellType, isTowerOverlayType, towerInPlacementLayer } from "../game/towerOccupancy";
 import { TowerPushController } from "../game/towerPush";
 import { TowerShifterController, type TowerShifterRuntime } from "../game/towerShifter";
 import { syncTowerWordVisuals } from "../render/towerWords";
@@ -926,7 +926,7 @@ export class GameScene extends Phaser.Scene {
     }
     const cardState = this.cardStatesById.get(definition.id);
     const effectiveChars = this.effectiveChars();
-    if (isTowerShellType(deploymentCardId(definition.id)) || (cellTower && isParenthesisTower(cellTower) && !this.targetedEffects.canHandle(definition.id))) {
+    if (isTowerOverlayType(deploymentCardId(definition.id)) || (cellTower && isTowerOverlayType(cellTower.type) && !this.targetedEffects.canHandle(definition.id))) {
       this.deploySelectedCard(definition, lane, column, pointer);
       return;
     }
@@ -1188,7 +1188,7 @@ export class GameScene extends Phaser.Scene {
     if (!target) return hints;
     const { tower, edge, lane, column, pointedParenthesis } = target;
     const towerHint = (tower: Tower, action: BoardToolHint["action"]) => hints.push({
-      x: tower.x, y: tower.y, shape: tower.type === "[]" ? "squareBracket" : isParenthesisTower(tower) ? "parenthesis" : "tower", action
+      x: tower.x, y: tower.y, shape: tower.type === "^" ? "amplifier" : tower.type === "[]" ? "squareBracket" : isParenthesisTower(tower) ? "parenthesis" : "tower", action
     });
     const edgeHint = (edge: EdgeTower, action: BoardToolHint["action"]) => hints.push({ ...edgePosition(edge), shape: "edge", action });
     const invalid = () => hints.push({ x: BOARD_X + (column + .5) * CELL_WIDTH, y: BOARD_Y + (lane + .5) * CELL_HEIGHT, shape: "cell", action: "invalid" });
@@ -1306,6 +1306,8 @@ export class GameScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     if (isTowerShellType(deploymentCardId(definition.id))) { drawTowerShellBorder(border, palette.white, 3, 0, deploymentCardId(definition.id)); label.setVisible(false); }
+    if (definition.id === "^") { border.clear(); label.setPosition(8, -15).setFontSize(25); }
+    if (definition.id === "~") label.setY(4);
     const ghost = this.add.container(x, y, [border, label]).setDepth(18).setAlpha(0.32);
     this.placementGhosts.push(ghost);
   }

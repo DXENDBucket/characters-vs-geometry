@@ -9,6 +9,8 @@ import { syncTowerDerivedStats, NO_TOWER_UPGRADE_PRESENTATION, type TowerUpgrade
 import { syncTowerHealthNetworks } from "./towerHealthRules";
 import { MIRROR_COST_LIMIT } from "./towerMirrorRules";
 import { syncTowerWords } from "./towerWords";
+import { towerLevel } from "./towerLevels";
+import { effectiveLevelForLevel } from "./upgrades";
 
 interface LevelAuraTowerSignature {
   id: string;
@@ -76,7 +78,7 @@ export class TowerBoardSimulation<T extends Tower = Tower> {
     for (let index = 0; index < this.towers.length; index += 1) {
       const tower = this.towers[index];
       snapshotTowers[index] = tower;
-      snapshotValues[index] = tower.levelBonus + tower.mirrorLevelBonus;
+      snapshotValues[index] = towerLevel(tower);
       tower.levelBonus = 0;
     }
 
@@ -103,10 +105,17 @@ export class TowerBoardSimulation<T extends Tower = Tower> {
     }
     this.runtime().syncMirrorLevelBonuses();
 
+    for (const tower of this.towers) {
+      const amplifier = tower.cellMembers?.find(member => member.type === "^" && member.inPlay && !member.nullified &&
+        member.lane === tower.lane && member.column === tower.column);
+      tower.levelMultiplier = amplifier && this.getDefinition(tower.type).cost <= 999
+        ? effectiveLevelForLevel(amplifier.level) + 1 : 1;
+    }
+
     const auraSources = towerAuraSources(this.towers);
     for (let index = 0; index < this.towers.length; index += 1) {
       const tower = this.towers[index];
-      if (snapshotTowers[index] !== tower || snapshotValues[index] !== tower.levelBonus + tower.mirrorLevelBonus) {
+      if (snapshotTowers[index] !== tower || snapshotValues[index] !== towerLevel(tower)) {
         this.presentation.level(tower);
       }
 
