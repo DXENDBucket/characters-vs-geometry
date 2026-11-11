@@ -8,6 +8,21 @@ const { soundDefinitions, synthesizeSound } = load("src/audio/sounds.ts");
 const { normalizeAudioSettings, validAudioSettings, DEFAULT_AUDIO_SETTINGS } = load("src/audio/settings.ts");
 const KEY = "characters-vs-geometry-preferences";
 
+test("desktop builds without music never create an audio element for battle tracks", () => {
+  const musicLoad = createTypeScriptLoader({}, {
+    window: { charsetDesktop: { musicAvailable: false } },
+    Audio: class { constructor() { throw Error("Excluded music was requested"); } }
+  });
+  const { BattleMusic } = musicLoad("src/audio/music.ts");
+  const music = new BattleMusic();
+  for (const track of ["battle", "boss", undefined]) {
+    music.setTrack(track);
+    music.connect({}, {});
+    music.sync();
+  }
+  music.destroy();
+});
+
 test("ion impact audio follows battle pause state and cleans up its listener on restart", () => {
   const calls = [];
   const audioLoad = createTypeScriptLoader({ "src/audio/player.ts": { soundPlayer: {

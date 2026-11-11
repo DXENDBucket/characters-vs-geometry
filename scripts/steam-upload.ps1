@@ -17,6 +17,9 @@ foreach ($file in @('Charset.exe', 'resources\app.asar', 'steam_api64.dll', 'res
     }
 }
 
+& node (Join-Path $PSScriptRoot 'check-steam-content.mjs')
+if ($LASTEXITCODE -ne 0) { throw 'Steam content check failed; upload cancelled.' }
+
 Write-Host 'Upload App 5595200 / Windows Depot 5595201. No branch will be set live.'
 Write-Host 'Enter your Steam login name, not your display name. Enter passwords and Steam Guard only at the SteamCMD prompt.'
 $account = Read-Host 'Steam login name (blank cancels)'

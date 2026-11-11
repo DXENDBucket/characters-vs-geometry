@@ -8,6 +8,7 @@ ipcRenderer.on("charset:prepare-close", async (_event, requestId) => {
 });
 
 contextBridge.exposeInMainWorld("charsetDesktop", {
+  musicAvailable: !process.argv.includes("--charset-no-music"),
   identity: Object.freeze(JSON.parse(process.argv.find(arg => arg.startsWith("--charset-identity="))?.slice("--charset-identity=".length) ?? '{"mode":"local"}')),
   loadProfile: () => ipcRenderer.invoke("charset:load-profile"),
   writeProfile: entries => ipcRenderer.invoke("charset:write-profile", entries),

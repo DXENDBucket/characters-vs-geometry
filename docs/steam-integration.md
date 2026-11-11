@@ -3,6 +3,13 @@
 App ID: `5595200`.
 Windows Depot ID: `5595201`.
 
+Background music is temporarily excluded from all packaged desktop releases pending
+distribution clearance. Packaged playback is disabled without requesting missing
+tracks; synthesized sound effects and browser/local development music are unchanged.
+The upload script rejects old packages still containing `dist/audio/*.mp3`.
+Already uploaded builds (including 26590746) still contain the previous soundtrack;
+replace the build on every distributed branch before inviting external testers.
+
 ## Upload a Windows test build
 
 Run from the repository in your own PowerShell terminal:

@@ -1,5 +1,6 @@
 interface Window {
   charsetDesktop?: {
+    readonly musicAvailable?: boolean;
     readonly identity: { mode: "local" | "steam"; appId?: number; steamId?: string; name?: string };
     loadProfile(): Promise<{ entries: Record<string, string> | null; recovered: boolean }>;
     writeProfile(entries: Record<string, string>): Promise<void>;

@@ -14,6 +14,7 @@ export class BattleMusic {
   private paused = false;
 
   setTrack(track?: MusicTrack) {
+    if (typeof window !== "undefined" && window.charsetDesktop?.musicAvailable === false) track = undefined;
     if (track === this.track) return;
     this.track = track;
     this.stopPlayback();
