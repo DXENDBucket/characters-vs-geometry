@@ -123,12 +123,13 @@ try {
     s.syncBattleOverlays();
     const oneLayer = graphic.commandBuffer.length;
     s.runtime.combat.damageEnemy(enemy, 100, "true", source); s.syncBattleOverlays();
-    return { oneLayer, twoLayers: graphic.commandBuffer.length,
+    return { oneLayer, twoLayers: graphic.commandBuffer.length, inFront: graphic.depth > enemy.body.depth,
       burns: enemy.statusEffects.filter(effect => effect.name === "burning").length };
   });
   assert.ok(burning.oneLayer > 0);
   assert.equal(burning.oneLayer, burning.twoLayers);
   assert.equal(burning.burns, 2);
+  assert.equal(burning.inFront, true);
   await page.screenshot({ path: "logs/words-fire-burning.png" });
   await page.setViewportSize({ width: 800, height: 600 });
   await page.waitForTimeout(150);

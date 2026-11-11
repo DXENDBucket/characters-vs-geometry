@@ -3,6 +3,7 @@ import type { CubeBoss, Enemy, Tower } from "../types";
 import { forEachBossPart } from "../game/unitGeometry";
 
 const graphics = new WeakMap<Phaser.Scene, Phaser.GameObjects.Graphics>();
+const PARTICLES_PER_UNIT = 8;
 
 export function makeBurningSpread(scene: Phaser.Scene, x: number, y: number, radius: number) {
   const graphic = scene.add.graphics().setDepth(19).setName("burning-spread").setPosition(x, y);
@@ -22,18 +23,18 @@ export function syncBurningVisuals(scene: Phaser.Scene, towers: Tower[], enemies
     if (!("rank" in unit) && (!unit.inPlay || ("nullified" in unit && unit.nullified))) return;
     if (!unit.statusEffects.some(effect => effect.name === "burning" && effect.expiresAt > time)) return;
     if (!graphic) {
-      graphic = scene.add.graphics().setDepth(20).setName("burning-particles");
+      graphic = scene.add.graphics().setDepth(110).setName("burning-particles");
       graphics.set(scene, graphic);
       scene.events.once("shutdown", () => graphics.delete(scene));
     }
     // Fixed particle budget per unit; visual motion never consumes battle RNG.
     const x = unit.body.x, y = unit.body.y;
-    for (let index = 0; index < 5; index++) {
-      const phase = (time / 850 + index / 5) % 1;
-      const px = x + (index - 2) * 8 + Math.sin(phase * 6 + index) * 3;
-      const py = y + 18 - phase * 48;
-      const size = 2 + (1 - phase) * 2;
-      graphic.fillStyle(index % 2 ? 0xffc468 : 0xff793b, Math.sin(phase * Math.PI) * .85)
+    for (let index = 0; index < PARTICLES_PER_UNIT; index++) {
+      const phase = (time / 850 + index / PARTICLES_PER_UNIT) % 1;
+      const px = x + (index - (PARTICLES_PER_UNIT - 1) / 2) * 5 + Math.sin(phase * 6 + index) * 3;
+      const py = y + 20 - phase * 52;
+      const size = 3 + (1 - phase) * 2;
+      graphic.fillStyle(index % 2 ? 0xffd180 : 0xff873e, Math.sin(phase * Math.PI) * .95)
         .fillRect(px - size / 2, py - size / 2, size, size);
     }
   };
