@@ -42,15 +42,29 @@ export function expireStatusEffects(unit: EffectHolder, time: number) {
 
 // The caller owns expiry and visual invalidation; reuse its output to avoid per-hit allocations.
 export function calculateStatusMultipliers<T extends StatusMultipliers>(unit: EffectHolder, out: T): T {
-  let speed = 1, attack = 1, armor = 1, power = 1;
+  let speed = 1, armor = 1;
   for (const effect of unit.statusEffects) {
     speed *= effectSpeedMultiplier(effect);
-    if (effect.name === "power") power = Math.max(power, effectAttackMultiplier(effect));
-    else attack *= effectAttackMultiplier(effect);
     armor *= statusEffectDefinitions[effect.name].armor ?? 1;
   }
-  out.speed = speed; out.attack = attack * power; out.armor = armor;
+  out.speed = speed; out.attack = statusAttackBonusMultiplier(unit); out.armor = armor;
   return out;
+}
+
+// Select effective same-name bonuses first, then add percentage points across effects.
+// Duration filtering belongs to the simulation, not panel reads or rendering.
+export function statusAttackBonusMultiplier(unit: EffectHolder) {
+  let multiplier = 1;
+  for (let i = 0; i < unit.statusEffects.length; i++) {
+    const effect = unit.statusEffects[i];
+    const value = effectAttackMultiplier(effect);
+    if (value === 1) continue;
+    if (statusEffectDefinitions[effect.name].attackStacking === "strongest" &&
+      unit.statusEffects.some((other, j) => other.name === effect.name &&
+        (effectAttackMultiplier(other) > value || (j < i && effectAttackMultiplier(other) === value)))) continue;
+    multiplier += value - 1;
+  }
+  return Math.max(0, multiplier);
 }
 
 export function addFrozenPhysicalDamageState(unit: EffectHolder & { maxHp: number }, damage: number) {
@@ -74,9 +88,11 @@ export function refreshStatusEffect(unit: EffectHolder, name: StatusEffectName, 
   modifiers?: number | StatusEffectModifiers, showHalo = false) {
   const { speedMultiplier, attackMultiplier } = typeof modifiers === "number" ? { speedMultiplier: modifiers } : modifiers ?? {};
   const power = attackMultiplier ?? statusEffectDefinitions[name].attack ?? 1;
-  // Different Power strengths keep their own deadlines; a short stronger buff must not become permanent.
-  const existing = unit.statusEffects.find(effect => effect.name === name && !effect.source &&
-    (name !== "power" || effectAttackMultiplier(effect) === power));
+  const definition = statusEffectDefinitions[name];
+  // Strongest-only buffs retain weaker durations so they can resume when the stronger one expires.
+  const existing = definition.reapplication === "stack" ? undefined : unit.statusEffects.find(effect =>
+    effect.name === name && !effect.source &&
+    (definition.attackStacking !== "strongest" || effectAttackMultiplier(effect) === power));
   if (existing) {
     // Snapshots omit undefined modifiers. Reserve their original positions before
     // a refresh fills them, so restored effects retain the same replay hash.

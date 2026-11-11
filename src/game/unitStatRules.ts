@@ -14,6 +14,7 @@ import { syncTowerHealthCapacity, type TowerHealthObserver } from "./towerHealth
 import { syncEnemyHealthCapacity } from "./enemyHealth";
 import { towerZealAttackSpeedMultiplier, type TowerAuraSources } from "./towerAuras";
 import { towerBaseStatsFromDefinition } from "./towerState";
+import { statusAttackBonusMultiplier } from "./rules/statusEffectRules";
 export { enemyBaseStatsFromDefinition } from "./enemyState";
 export { towerBaseStatsFromDefinition } from "./towerState";
 export { bossBaseStatsFromValues } from "./bossState";
@@ -50,7 +51,7 @@ export function calculateTowerFinalStats(tower: Tower, towers?: Tower[], towerAu
   finalStats.armor = baseStats.armor;
   finalStats.magicResistance = baseStats.magicResistance;
   finalStats.attackSpeed = attackSpeed;
-  finalStats.attackPower = baseStats.attackPower;
+  finalStats.attackPower = baseStats.attackPower * statusAttackBonusMultiplier(tower);
   finalStats.damageType = baseStats.damageType;
   return finalStats;
 }

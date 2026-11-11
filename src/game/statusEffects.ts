@@ -6,7 +6,7 @@ import type { BossState } from "./bossState";
 import { syncPassengerPositionState } from "./enemyContainerRules";
 import { applyReversalEffect } from "./rules/reversal";
 import { addFrozenPhysicalDamageState, calculateStatusMultipliers, expireStatusEffects,
-  hasStatusEffectName, refreshStatusEffect, removeStatusEffectState,
+  hasStatusEffectName, refreshStatusEffect, removeStatusEffectState, statusAttackBonusMultiplier,
   type StatusEffectModifiers, type StatusMultipliers } from "./rules/statusEffectRules";
 export { effectSpeedMultiplier, hasStatusEffectName, type StatusMultipliers } from "./rules/statusEffectRules";
 
@@ -31,12 +31,19 @@ export function applyStatusEffect(
   speedMultiplier?: number | StatusEffectModifiers, showHalo?: boolean
 ): void;
 export function applyStatusEffect(unit: TowerState | BossState, name: "reversed", duration: number, time: number): void;
+export function applyStatusEffect(unit: TowerState, name: "power", duration: number, time: number,
+  modifiers?: StatusEffectModifiers): void;
 export function applyStatusEffect(unit: BossState, name: "haste", duration: number, time: number, speedMultiplier?: number): void;
 export function applyStatusEffect(
   unit: EnemyState | TowerState | BossState, name: StatusEffectName, duration: number, time: number,
   speedMultiplier?: number | StatusEffectModifiers, showHalo = false
 ) {
   if (!("kind" in unit) || "rank" in unit) {
+    if (!("kind" in unit) && name === "power") {
+      expireStatusEffects(unit, time);
+      refreshStatusEffect(unit, name, time + duration, speedMultiplier);
+      unit.finalStats.attackPower = unit.baseStats.attackPower * statusAttackBonusMultiplier(unit);
+    }
     if (name === "haste" && "rank" in unit) refreshStatusEffect(unit, name, time + duration, speedMultiplier);
     if (name === "reversed") applyReversalEffect(unit, duration, time);
     return;
@@ -49,6 +56,12 @@ export function applyStatusEffect(
   }
   refreshStatusEffect(enemy, name, time + duration, speedMultiplier, showHalo);
   invalidateEnemyStatus(enemy);
+}
+
+export function updateTowerStatusEffects(tower: TowerState, time: number) {
+  if (!tower.statusEffects.length) return;
+  expireStatusEffects(tower, time);
+  tower.finalStats.attackPower = tower.baseStats.attackPower * statusAttackBonusMultiplier(tower);
 }
 
 export function statusSpeedMultiplier(enemy: EnemyState, time: number) {

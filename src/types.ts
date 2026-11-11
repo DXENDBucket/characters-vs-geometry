@@ -241,6 +241,7 @@ export interface StatusEffect {
   expiresAt: number;
   speedMultiplier?: number;
   showHalo?: boolean;
+  // Attack bonus encoding: 1.3 means +30%, not a separate damage multiplier.
   attackMultiplier?: number;
   physicalDamageTaken?: number;
 }

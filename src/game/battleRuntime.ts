@@ -40,7 +40,7 @@ import { deploymentCardId } from "./cardIdentity";
 import { towerBehaviorType } from "./towerIdentity";
 import { getHitProductionAmount } from "./towerRules";
 import { syncTowerTopology, towerCell, physicalTowerCell } from "./towerTopology";
-import { expireReversalEffect } from "./rules/reversal";
+import { updateTowerStatusEffects } from "./statusEffects";
 import { damageTower, damageEnemy, damageBoss, removeTower, settleTowerHealth,
   detonateSlowAuraTower, type UnitLifecycleRuntime } from "./unitLifecycle";
 import { advanceTowerAttacks, executeTowerVolley } from "./towerCombat";
@@ -400,7 +400,7 @@ export class BattleRuntime {
       gainChars: (amount, x, y, source) => this.gainChars(amount, x, y, source), hasTimedProducers: HAS_TIMED_PRODUCERS,
       getDefinition: getCardDefinition, routeProduction: tower => this.routeTowerAction(tower, { kind: "production" }) ?? false,
       updateArmingTowers: time => {
-        for (const tower of world.towers) if (tower.statusEffects.length) expireReversalEffect(tower, time);
+        for (const tower of world.towers) updateTowerStatusEffects(tower, time);
         observers.arming?.(time);
       },
       updateStorage: () => this.storage.update(), updateBoss: seconds => updateBossRuntime(this.boss, seconds),

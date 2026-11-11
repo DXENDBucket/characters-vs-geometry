@@ -37,7 +37,7 @@ test("pure status calculations reuse their output without implicitly advancing e
   assert.deepEqual(out, { ...multipliers(), visualSyncedAt: 1234 });
 });
 
-test("Power selects the strongest surviving value while other multipliers retain stacking order", () => {
+test("Power selects the strongest surviving value and adds to other attack bonuses", () => {
   const target = unit();
   rules.refreshStatusEffect(target, "power", Infinity);
   rules.refreshStatusEffect(target, "power", 100, { attackMultiplier: 1.8 });
@@ -45,11 +45,40 @@ test("Power selects the strongest surviving value while other multipliers retain
   rules.refreshStatusEffect(target, "haste", 300, { speedMultiplier: 2, attackMultiplier: 1.2 });
   rules.setMovementHasteEffect(target, 1.5);
   const out = multipliers();
-  rules.calculateStatusMultipliers(target, out); assert.equal(out.attack, 1.2 * 1.8); assert.equal(out.speed, 3);
+  rules.calculateStatusMultipliers(target, out); assert.equal(out.attack, 2); assert.equal(out.speed, 3);
   rules.expireStatusEffects(target, 100);
-  rules.calculateStatusMultipliers(target, out); assert.equal(out.attack, 1.2 * 1.5);
+  rules.calculateStatusMultipliers(target, out); assert.equal(out.attack, 1.7);
   rules.expireStatusEffects(target, 200);
-  rules.calculateStatusMultipliers(target, out); assert.equal(out.attack, 1.2 * 1.3);
+  rules.calculateStatusMultipliers(target, out); assert.equal(out.attack, 1.5);
+});
+
+test("stackable attack effects keep independent durations and add rather than compound", () => {
+  const definitions = load("src/data/statusEffects.ts").statusEffectDefinitions;
+  const previous = definitions.haste;
+  try {
+    definitions.haste = { ...previous, reapplication: "stack", attackStacking: "add" };
+    const target = unit();
+    rules.refreshStatusEffect(target, "haste", 100, { attackMultiplier: 1.3 });
+    rules.refreshStatusEffect(target, "haste", 200, { attackMultiplier: 1.5 });
+    assert.equal(target.statusEffects.length, 2);
+    assert.equal(rules.statusAttackBonusMultiplier(target), 1.8);
+    rules.expireStatusEffects(target, 100);
+    assert.equal(rules.statusAttackBonusMultiplier(target), 1.5);
+    rules.expireStatusEffects(target, 200);
+    assert.equal(rules.statusAttackBonusMultiplier(target), 1);
+  } finally { definitions.haste = previous; }
+});
+
+test("repeated Power refreshes but never stacks, including duplicate restored entries", () => {
+  const target = unit();
+  rules.refreshStatusEffect(target, "power", 100);
+  rules.refreshStatusEffect(target, "power", 200);
+  assert.equal(target.statusEffects.length, 1);
+  assert.equal(target.statusEffects[0].expiresAt, 200);
+  target.statusEffects.push({ ...target.statusEffects[0] });
+  assert.equal(rules.statusAttackBonusMultiplier(target), 1.3);
+  rules.refreshStatusEffect(target, "flying", 200, { attackMultiplier: 1.5 });
+  assert.equal(rules.statusAttackBonusMultiplier(target), 1.8);
 });
 
 test("freeze breaks on cumulative physical damage at half maximum HP and refresh resets accumulation", () => {

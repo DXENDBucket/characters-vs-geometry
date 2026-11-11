@@ -29,6 +29,34 @@ function forbidRendering(unit) {
 }
 const tower = (type, lane = 3, column = 6) => createTowerState(cardDefinitions.find(card => card.id === type), lane, column, 0, 1);
 
+test("tower attack bonuses share additive rules without changing level-scaled action multipliers", () => {
+  const rules = load("src/game/rules/statusEffectRules.ts");
+  const panels = load("src/game/unitStatRules.ts");
+  const t = tower("v"), definition = cardDefinitions.find(card => card.id === "v");
+  t.level = 2;
+  panels.calculateTowerFinalStats(t);
+  const baseline = panels.towerAttackAmount(t, definition);
+  status.applyStatusEffect(t, "power", 100, 0);
+  status.applyStatusEffect(t, "power", 100, 0);
+  rules.refreshStatusEffect(t, "flying", 200, { attackMultiplier: 1.5 });
+  panels.calculateTowerFinalStats(t);
+  assert.equal(t.finalStats.attackPower, t.baseStats.attackPower * 1.8);
+  assert.ok(Math.abs(panels.towerAttackAmount(t, definition) - baseline * 1.8) < 1e-8);
+  status.updateTowerStatusEffects(t, 100);
+  assert.equal(t.finalStats.attackPower, t.baseStats.attackPower * 1.5);
+  status.updateTowerStatusEffects(t, 200);
+  assert.equal(t.finalStats.attackPower, t.baseStats.attackPower);
+  assert.equal(panels.towerAttackAmount(t, definition), baseline);
+});
+
+test("enemy attack bonuses add before the enemy's action multiplier", () => {
+  const unit = enemy("triangle");
+  status.applyStatusEffect(unit, "power", 100, 0);
+  status.applyStatusEffect(unit, "haste", 200, 0, { attackMultiplier: 1.5 });
+  assert.equal(stats.enemyAttackDamage(unit, 0), unit.baseStats.attackPower * 1.8 * unit.baseStats.attackMultiplier);
+  assert.equal(stats.enemyAttackDamage(unit, 200), unit.baseStats.damage);
+});
+
 test("effect lifecycle, freeze break and final combat stats do not access visual objects", () => {
   const unit = forbidRendering(enemy()), t = forbidRendering(tower("T"));
   status.applyStatusEffect(unit, "power", 2000, 0, { attackMultiplier: 1.8 });
