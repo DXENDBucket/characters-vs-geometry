@@ -21,6 +21,7 @@ interface LevelAuraTowerSignature {
 }
 
 export interface TowerBoardRuntime<T extends Tower = Tower> {
+  wordActivationOrder?: string[];
   towers: T[];
   occupied: Map<string, T>;
   battleTime: number;
@@ -38,6 +39,7 @@ export const NO_TOWER_BOARD_PRESENTATION: TowerBoardPresentation = Object.freeze
 });
 
 export class TowerBoardSimulation<T extends Tower = Tower> {
+  private readonly wordActivationOrder: string[] = [];
   private levelBonusSnapshotTowers: T[] = [];
   private levelBonusSnapshotValues: number[] = [];
   private levelAuraCachedTowers: T[] = [];
@@ -65,7 +67,7 @@ export class TowerBoardSimulation<T extends Tower = Tower> {
     syncTowerOccupancy(this.towers, this.occupied);
     syncTowerTopology(this.towers);
     this.syncCopies();
-    syncTowerWords(this.towers);
+    syncTowerWords(this.towers, this.runtime().wordActivationOrder ?? this.wordActivationOrder);
     const snapshotTowers = this.levelBonusSnapshotTowers;
     const snapshotValues = this.levelBonusSnapshotValues;
     snapshotTowers.length = this.towers.length;

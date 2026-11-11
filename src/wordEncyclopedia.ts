@@ -15,9 +15,13 @@ export function wordEncyclopediaEntries(): EncyclopediaEntry[] {
     lines: [zh ? "连续排列 · 横向 / 纵向 / 对角线" : "Consecutive letters · row / column / diagonal",
       definition.caseSensitive ? (zh ? "区分大小写" : "Case-sensitive") : (zh ? "不区分大小写" : "Case-insensitive"),
       definition.maxActive === undefined ? (zh ? "可同时激活多组；同一座塔不重复获得同词效果。" : "Multiple formations can be active; each tower receives the same word only once.")
-        : (zh ? `全场最多激活 ${definition.maxActive} 组。` : `Up to ${definition.maxActive} active formations.`)],
-    description: zh
-      ? `所在整条直线上的所有塔攻击力 +${definition.attackBonus * 100}%。效果延伸至网格边缘，包含组成单词的塔；与其他攻击力百分比加成加算。\n\n金色旋转虚线框表示激活，暗红色表示排列正确但未激活。图鉴是否显示不影响单词生效。`
-      : `All towers on the entire line gain +${definition.attackBonus * 100}% ATK, including the letters themselves. The line extends to the board edges. This adds to other ATK bonuses.\n\nGold rotating dashed frames indicate an active word; dark red indicates a valid but inactive formation. Discovery only controls encyclopedia visibility.`
+        : (zh ? `全场最多激活 ${definition.maxActive} 组。其余按组成顺序等待，生效组合消失后由最早仍完整的等待组合接替。` : `Up to ${definition.maxActive} active formations. Others wait in formation order; the earliest intact waiting word takes over when an active word disappears.`)],
+    description: (definition.cardCooldownBonus !== undefined
+      ? zh ? `全局卡牌冷却速度 +${definition.cardCooldownBonus * 100}%，包含小 c 和高费用卡牌。与其他同类冷却速度加成加算，再乘以小 c 的倍率。例如配合一个一级小 c，符合小 c 条件的卡牌为 1.3 × 2 = 2.6 倍速；其余卡牌为 1.3 倍速。不影响技能技力或工具冷却。`
+        : `All cards gain +${definition.cardCooldownBonus * 100}% cooldown speed, including c and expensive cards. Add this to other cooldown-speed bonuses before multiplying by c. With one level-1 c active, eligible cards recover at 1.3 × 2 = 2.6 times speed; other cards remain at 1.3. Does not affect SP or tool cooldowns.`
+      : zh ? `所在整条直线上的所有塔攻击力 +${(definition.attackBonus ?? 0) * 100}%。效果延伸至网格边缘，包含组成单词的塔；与其他攻击力百分比加成加算。`
+        : `All towers on the entire line gain +${(definition.attackBonus ?? 0) * 100}% ATK, including the letters themselves. The line extends to the board edges. This adds to other ATK bonuses.`) +
+      (zh ? "\n\n金色流动虚线框表示激活，暗红色表示排列正确但未激活。图鉴是否显示不影响单词生效。"
+        : "\n\nGold flowing dashed frames indicate an active word; dark red indicates a valid but inactive formation. Discovery only controls encyclopedia visibility.")
   }));
 }

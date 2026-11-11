@@ -109,6 +109,10 @@ export function validateBattleSave(graph: SaveGraph, wave: number, expectedBossK
   validateBattleOwners(units.get("tower") as Set<Tower> ?? [], state.edgeTowers ?? [], state.simulation?.participants, state.simulation?.policy);
   validateBattleWallets(state.chars, state.wallets, state.simulation?.policy, state.simulation?.participants);
   validateBattlePlayerResources(state.playerResources, state.simulation?.policy, state.simulation?.participants);
+  require(state.baseCardTime === undefined || finite(state.baseCardTime) && state.baseCardTime >= 0);
+  require(state.wordActivationOrder === undefined || Array.isArray(state.wordActivationOrder) &&
+    state.wordActivationOrder.length <= 1024 && state.wordActivationOrder.every(key => typeof key === "string" && key.length <= 2048) &&
+    new Set(state.wordActivationOrder).size === state.wordActivationOrder.length);
   for (const key of ["levelElapsed", "battleTime", "cardTime", "nextNaturalProduceAt", "chars", "baseIntegrity",
     "wave", "enemiesDefeated", "towerOrder", "gameSpeed", "autoUpgradeReserveChars", "extraction"] as const) {
     require(finite(state[key]) && state[key] >= 0);

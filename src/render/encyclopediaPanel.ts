@@ -704,7 +704,7 @@ export class EncyclopediaPanel {
       for (const section of bossDetailSections(entry.icon, this.previewLevel)) y = this.drawSection(section, y);
     } else if (entry.word) {
       y = this.drawSection({ title: isZhLabel("组成规则", "Formation"), tag: "", tone: "passive", fields: [], description: entry.lines.join("\n") }, y);
-      y = this.drawSection({ title: isZhLabel("组合效果", "Word effect"), tag: isZhLabel("攻击力加成", "ATK bonus"), tone: "passive", fields: [], description: entry.description }, y);
+      y = this.drawSection({ title: isZhLabel("组合效果", "Word effect"), tag: "", tone: "passive", fields: [], description: entry.description }, y);
     } else {
       const notes = this.detailNotes(entry);
       if (notes.length) y = this.drawSection({ title: isZhLabel("等级与机制", "Ranks & mechanics"), tag: "", tone: "passive", fields: [], description: notes.join("\n\n") }, y);
@@ -940,6 +940,7 @@ export class EncyclopediaPanel {
         fontStyle: "700"
       })
       .setOrigin(0.5);
+    if (entry.word && iconText.width > 64 * scale) iconText.setScale(64 * scale / iconText.width);
     parent.add(iconText);
   }
 

@@ -8,11 +8,11 @@ export interface BattleCardState {
   readyAt: number;
 }
 
-export interface BattleCardClocks { battleTime: number; cardTime: number }
+export interface BattleCardClocks { battleTime: number; cardTime: number; baseCardTime?: number }
 export interface CardDeadline { id: CardId; readyAt: number }
 
 export function battleCardTime(definition: CardDefinition, clocks: BattleCardClocks) {
-  return deploymentCardId(definition.id) !== "c" && towerPriceTier(definition.cost) === "regular" ? clocks.cardTime : clocks.battleTime;
+  return deploymentCardId(definition.id) !== "c" && towerPriceTier(definition.cost) === "regular" ? clocks.cardTime : clocks.baseCardTime ?? clocks.battleTime;
 }
 
 // Slot order is authoritative: it also determines automatic-upgrade spending order.

@@ -5,6 +5,7 @@ const { chromium } = await import(option("playwright") ? pathToFileURL(option("p
 const browser = await chromium.launch({ headless: true, executablePath: option("browser") });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  page.setDefaultTimeout(15000);
   const errors = []; page.on("pageerror", error => errors.push(error.message));
   await page.addInitScript(() => localStorage.setItem("characters-vs-geometry-language", "zh-CN"));
   await page.route("**/src/main.ts*", async route => {
@@ -14,7 +15,8 @@ try {
   await page.goto(option("url") ?? "http://127.0.0.1:5173");
   await page.waitForFunction(() => window.__testGame?.scene.isActive("MainMenuScene"));
   await page.evaluate(async () => {
-    (await import("/src/progress.ts")).completeLevel("1-1");
+    const url = performance.getEntriesByType("resource").map(entry => entry.name).find(url => /\/src\/progress\.ts(?:\?|$)/.test(url));
+    (await import(url ?? "/src/progress.ts")).completeLevel("1-1");
     window.__testGame.scene.getScene("MainMenuScene").scene.start("EncyclopediaScene");
   });
   await page.waitForFunction(() => window.__testGame.scene.getScene("EncyclopediaScene").panel);
@@ -23,7 +25,16 @@ try {
   await page.screenshot({ path: "logs/words-encyclopedia.png" });
   await page.setViewportSize({ width: 800, height: 600 });
   await page.screenshot({ path: "logs/words-encyclopedia-small.png" });
+  await page.evaluate(async () => {
+    const url = performance.getEntriesByType("resource").map(entry => entry.name).find(url => /\/src\/progress\.ts(?:\?|$)/.test(url));
+    (await import(url ?? "/src/progress.ts")).unlockAllCards();
+    const panel = window.__testGame.scene.getScene("EncyclopediaScene").panel;
+    panel.open("words"); panel.selectEntry(panel.currentEntries().find(entry => entry.word === "Charset"));
+  });
+  await page.screenshot({ path: "logs/words-charset-encyclopedia-small.png" });
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: "logs/words-charset-encyclopedia.png" });
   await page.evaluate(() => window.__testGame.scene.getScene("EncyclopediaScene").scene.start("GameScene", {
     levelId: "1-9", selectedCards: ["A", "X", "E", "B", "#"], difficulty: 3, persistProgress: false
   }));
@@ -68,6 +79,19 @@ try {
   assert.deepEqual(linked, { bonus: .15, lineBonus: .15, frames: 1 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: "logs/words-topology.png" });
+  const charset = await page.evaluate(() => {
+    const s = window.__testGame.scene.getScene("GameScene");
+    for (const lane of [6, 5]) {
+      for (const [col, id] of [..."CHARSET"].entries()) s.runtime.deployment.spawnGeneratedTower(id, lane, col, 1);
+      s.runtime.board.refresh();
+    }
+    s.syncBattleOverlays();
+    return { queue: s.runtime.world.wordActivationOrder.length,
+      frames: s.battlefield.worldLayer.list.filter(obj => obj.name === "word-frame").length };
+  });
+  assert.deepEqual(charset, { queue: 2, frames: 3 });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: "logs/words-charset-standby.png" });
   assert.deepEqual(errors, []);
   console.log("Word encyclopedia, shared animated frame, activation wave, removal and remote & connection passed at desktop/mobile sizes.");
 } finally { await browser.close(); }

@@ -215,6 +215,18 @@ test("clock acceleration follows each c owner without accelerating another playe
   assert.equal(f.player("a").cardTime, BATTLE_STEP_MS * 4); assert.equal(f.player("b").cardTime, BATTLE_STEP_MS * 3);
 });
 
+test("Charset accelerates all players while c remains owner-specific", () => {
+  const f = fixture(), c = f.place("a", "c", 1, 2);
+  for (const [column, id] of [..."CHARSET"].entries()) f.runtime.deployment.spawnGeneratedTower(id, 6, column, 1);
+  f.runtime.board.refresh();
+  getTowerSkillState(c, "clock").activeUntil = 10000;
+  f.advance(1);
+  assert.ok(Math.abs(f.player("a").cardTime - BATTLE_STEP_MS * 2.6) < 1e-8);
+  assert.ok(Math.abs(f.player("b").cardTime - BATTLE_STEP_MS * 1.3) < 1e-8);
+  for (const id of ["a", "b"]) assert.ok(Math.abs(new BattlePlayerView(f.runtime, id).cardTimeFor("c") - BATTLE_STEP_MS * 1.3) < 1e-8);
+  assert.equal(f.runtime.world.battleTime, BATTLE_STEP_MS);
+});
+
 test("debug resets only its caller's card clocks and non-builders cannot mutate resource controls", () => {
   const f = fixture(); f.place("a", "A", 1, 1); f.place("b", "B", 4, 1);
   const beforeB = f.player("b").loadout.byId.get("B").readyAt;

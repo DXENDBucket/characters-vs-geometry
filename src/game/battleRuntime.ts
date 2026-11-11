@@ -41,6 +41,7 @@ import { towerBehaviorType } from "./towerIdentity";
 import { getHitProductionAmount } from "./towerRules";
 import { syncTowerTopology, towerCell, physicalTowerCell } from "./towerTopology";
 import { updateTowerStatusEffects } from "./statusEffects";
+import { bindWordActivationOrder, wordCardCooldownMultiplier } from "./towerWords";
 import { damageTower, damageEnemy, damageBoss, removeTower, settleTowerHealth,
   detonateSlowAuraTower, type UnitLifecycleRuntime } from "./unitLifecycle";
 import { advanceTowerAttacks, executeTowerVolley } from "./towerCombat";
@@ -159,7 +160,8 @@ export class BattleRuntime {
       shifter: createTowerShifterCooldown(), auto: session.controls, get cardTime() { return world.cardTime; } },
     session.policy, session.participants, session.initialPlayerLoadouts);
     const resources = () => this.currentResources;
-    this.cardClocks = { get battleTime() { return world.battleTime; }, get cardTime() { return resources().cardTime; } };
+    this.cardClocks = { get battleTime() { return world.battleTime; }, get cardTime() { return resources().cardTime; },
+      get baseCardTime() { return world.baseCardTime; } };
     this.factories = {
       tower: createTowerState, enemy: options => createEnemyState(options, () => world.random.next()),
       boss: createBossState, projectile: createTowerProjectileState, homingProjectile: createHomingTowerProjectileState,
@@ -365,6 +367,7 @@ export class BattleRuntime {
       spend: amount => world.spendChars(amount, this.actingActor), changed: () => { this.circuit.sync(); observers.cards?.(); }
     }));
     const boardPorts = ports({
+      get wordActivationOrder() { return world.wordActivationOrder; },
       getDefinition: getCardDefinition, syncMirrorLevelBonuses: () => this.mirrors.syncMirrorLevelBonuses(),
       settleHealth: () => settleTowerHealth(this.lifecycle), syncCircuits: () => this.circuit.sync()
     });
@@ -396,6 +399,7 @@ export class BattleRuntime {
       updateTowerPush: time => observers.push?.(time), updateTopology: () => observers.topology?.(),
       syncMirrors: () => this.mirrors.syncMirrors(), updateLevelAurasIfNeeded: () => this.board.updateIfNeeded(),
       cardCooldownMultiplier: () => this.skills.cardCooldownMultiplier(),
+      baseCardCooldownMultiplier: () => wordCardCooldownMultiplier(world.towers),
       updatePlayerCardClocks: delta => this.players.advanceClocks(delta, playerClockMultiplier),
       gainChars: (amount, x, y, source) => this.gainChars(amount, x, y, source), hasTimedProducers: HAS_TIMED_PRODUCERS,
       getDefinition: getCardDefinition, routeProduction: tower => this.routeTowerAction(tower, { kind: "production" }) ?? false,
@@ -558,6 +562,7 @@ export class BattleRuntime {
     this.storage.restore(state.storage); this.shifter.restore(state.shifter); world.loadout.reselection.restore(state.reselection);
     this.extraction.restore(state.extraction); this.session.actions.restore(state.actions);
     this.mirrors.restoreGroups(state.simulation?.mirrorNextGroupId); syncTowerTopology(world.towers); this.circuit.sync();
+    bindWordActivationOrder(world.towers, world.wordActivationOrder);
     world.loadout.restoreDeadlines(state.cardDeadlines);
     this.skills.restoreFlights(state.spellMortarFlights);
     world.restoreTutorial(state.tutorial);

@@ -3,13 +3,61 @@ import { test } from "node:test";
 import { load, createRuntime, place, step, cloneCheckpoint, battleChecksum, captureBattleSnapshot } from "./helpers/battle-runtime.mjs";
 const { createTowerState } = load("src/game/towerState.ts");
 const { getCardDefinition } = load("src/registry/cardDefinitions.ts");
-const { findTowerWords, syncTowerWords, towerWordMatches, towerWordCells } = load("src/game/towerWords.ts");
+const { findTowerWords, syncTowerWords, towerWordMatches, towerWordCells, wordCardCooldownMultiplier } = load("src/game/towerWords.ts");
+const { battleCardTime } = load("src/game/battleLoadout.ts");
+const { getTowerSkillState } = load("src/game/skillState.ts");
 const { syncTowerTopology, connectTowerTopology } = load("src/game/towerTopology.ts");
 const { calculateTowerFinalStats } = load("src/game/unitStatRules.ts");
 const { applyStatusEffect, updateTowerStatusEffects } = load("src/game/statusEffects.ts");
 const { isWordDiscovered, wordEncyclopediaEntries } = load("src/wordEncyclopedia.ts");
 let order = 0;
 const tower = (type, lane, column) => createTowerState(getCardDefinition(type), lane, column, 0, ++order);
+
+test("Charset standby formations activate FIFO and rebuilt formations rejoin the end", () => {
+  const towers = [], queue = [];
+  const add = lane => { const group = [..."CHARSET"].map((id, col) => tower(id, lane, col)); towers.push(...group); syncTowerWords(towers, queue); return group; };
+  const activeLane = () => towerWordMatches(towers).find(match => match.active)?.origin.lane;
+  const first = add(6), second = add(3); add(0);
+  assert.equal(activeLane(), 6);
+  assert.equal(queue.length, 3);
+  assert.equal(wordCardCooldownMultiplier(towers), 1.3);
+  second[0].nullified = true; syncTowerWords(towers, queue);
+  second[0].nullified = false; syncTowerWords(towers, queue);
+  first[0].inPlay = false; syncTowerWords(towers, queue);
+  assert.equal(activeLane(), 0);
+  towers.find(t => t.lane === 0).inPlay = false; syncTowerWords(towers, queue);
+  assert.equal(activeLane(), 3);
+  second[0].inPlay = false; syncTowerWords(towers, queue);
+  assert.equal(wordCardCooldownMultiplier(towers), 1);
+  assert.deepEqual(queue, []);
+});
+
+test("Charset accelerates all card clocks before c and preserves its FIFO queue through wire checkpoints", () => {
+  const runtime = createRuntime(); runtime.initialize();
+  for (const lane of [6, 3, 0]) {
+    for (const [col, id] of [..."CHARSET"].entries()) runtime.deployment.spawnGeneratedTower(id, lane, col, 1);
+    runtime.board.refresh();
+  }
+  const c = runtime.deployment.spawnGeneratedTower("c", 2, 10, 1);
+  getTowerSkillState(c, "clock").activeUntil = 10000;
+  runtime.board.refresh(); step(runtime);
+  const world = runtime.world;
+  assert.ok(Math.abs(world.baseCardTime / world.battleTime - 1.3) < 1e-8);
+  assert.ok(Math.abs(world.cardTime / world.battleTime - 2.6) < 1e-8);
+  for (const id of ["c", "m"]) assert.equal(battleCardTime(getCardDefinition(id), world), world.baseCardTime);
+  assert.equal(battleCardTime(getCardDefinition("A"), world), world.cardTime);
+  assert.equal(towerWordMatches(world.towers).find(match => match.active).origin.lane, 6);
+  const restored = cloneCheckpoint(runtime, undefined, true);
+  assert.deepEqual(restored.world.wordActivationOrder, world.wordActivationOrder);
+  for (const battle of [runtime, restored]) {
+    assert.equal(towerWordMatches(battle.world.towers).find(match => match.active).origin.lane, 6);
+    battle.world.towers.find(t => t.type === "C" && t.lane === 6).nullified = true;
+    battle.board.refresh();
+    assert.equal(towerWordMatches(battle.world.towers).find(match => match.active).origin.lane, 3);
+    step(battle, 60);
+  }
+  assert.equal(battleChecksum(captureBattleSnapshot(runtime.snapshot("A"))), battleChecksum(captureBattleSnapshot(restored.snapshot("A"))));
+});
 
 test("words recognize all eight straight directions with mixed case and affect the entire line", () => {
   for (const [dl, dc] of [[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]) {
@@ -71,7 +119,7 @@ test("topology uses logical tower cells and derived caches refresh after movemen
 test("encyclopedia discovery accepts either case for each letter and does not gate matching", () => {
   assert.equal(isWordDiscovered("AXE", id => ["A", "x", "E"].includes(id)), true);
   assert.equal(isWordDiscovered("AXE", id => ["A", "X"].includes(id)), false);
-  assert.deepEqual(wordEncyclopediaEntries().map(entry => entry.word), ["AXE"]);
+  assert.deepEqual(wordEncyclopediaEntries().map(entry => entry.word), ["AXE", "Charset"]);
 });
 
 test("actual deployment and checkpoint restoration preserve word bonuses and deterministic battle", () => {

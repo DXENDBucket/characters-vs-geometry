@@ -16,6 +16,7 @@ export class BattlePlayerView {
   get loadout() { return this.resources.loadout; }
   get battleTime() { return this.runtime.world.battleTime; }
   get cardTime() { return this.resources.cardTime; }
+  get baseCardTime() { return this.runtime.world.baseCardTime; }
   get rawChars() { return this.runtime.world.economy.balance(this.actorId); }
   get chars() { return this.runtime.world.effectiveChars(this.actorId); }
   cardTimeFor(id: CardId) { return battleCardTime(getCardDefinition(id), this); }

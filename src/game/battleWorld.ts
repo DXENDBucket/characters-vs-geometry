@@ -46,6 +46,8 @@ export interface BattleWorldProgress {
   levelElapsed: number;
   battleTime: number;
   cardTime: number;
+  baseCardTime?: number;
+  wordActivationOrder?: string[];
   nextNaturalProduceAt: number;
   chars: number;
   baseIntegrity: number;
@@ -80,6 +82,7 @@ export interface BattleWorldSystems<E extends BattleEntities = BattleEntities> e
   syncMirrors(): void;
   updateLevelAurasIfNeeded(): void;
   cardCooldownMultiplier(): number;
+  baseCardCooldownMultiplier?(): number;
   updatePlayerCardClocks?(delta: number): void;
   gainChars(amount: number, x: number, y: number, source?: E["tower"]): void;
   hasTimedProducers: boolean;
@@ -123,6 +126,8 @@ export class BattleWorld<E extends BattleEntities = BattleEntities> implements B
   levelElapsed = 0;
   battleTime = 0;
   cardTime = 0;
+  baseCardTime = 0;
+  wordActivationOrder: string[] = [];
   nextNaturalProduceAt = NATURAL_PRODUCE_INTERVAL;
   get chars() { return this.economy.totalChars; }
   set chars(value: number) { this.economy.sharedBalance = value; }
@@ -189,8 +194,10 @@ export class BattleWorld<E extends BattleEntities = BattleEntities> implements B
       systems.updateTopology();
       systems.syncMirrors();
       systems.updateLevelAurasIfNeeded();
-      this.cardTime += delta * systems.cardCooldownMultiplier();
-      systems.updatePlayerCardClocks?.(delta);
+      const cardDelta = delta * (systems.baseCardCooldownMultiplier?.() ?? 1);
+      this.baseCardTime += cardDelta;
+      this.cardTime += cardDelta * systems.cardCooldownMultiplier();
+      systems.updatePlayerCardClocks?.(cardDelta);
       this.updateNaturalProduction(systems);
       if (systems.hasTimedProducers) this.updateProducers(systems);
       systems.updateArmingTowers(this.battleTime);
@@ -369,7 +376,8 @@ export class BattleWorld<E extends BattleEntities = BattleEntities> implements B
   progressSnapshot(): BattleWorldProgress {
     return { bossPhaseIndex: this.bossPhaseIndex, bossPhaseStartedAt: this.bossPhaseStartedAt,
       bossHomePosition: this.bossHomePosition, levelElapsed: this.levelElapsed, battleTime: this.battleTime,
-      cardTime: this.cardTime, nextNaturalProduceAt: this.nextNaturalProduceAt, chars: this.chars,
+      cardTime: this.cardTime, baseCardTime: this.baseCardTime, wordActivationOrder: [...this.wordActivationOrder],
+      nextNaturalProduceAt: this.nextNaturalProduceAt, chars: this.chars,
       baseIntegrity: this.baseIntegrity, wave: this.wave, waveTracker: this.waveTracker,
       enemiesDefeated: this.enemiesDefeated, towerOrder: this.towerOrder };
   }
@@ -382,6 +390,8 @@ export class BattleWorld<E extends BattleEntities = BattleEntities> implements B
     this.levelElapsed = state.levelElapsed;
     this.battleTime = state.battleTime;
     this.cardTime = state.cardTime;
+    this.baseCardTime = state.baseCardTime ?? state.battleTime;
+    this.wordActivationOrder = [...(state.wordActivationOrder ?? [])];
     this.nextNaturalProduceAt = state.nextNaturalProduceAt;
     if (!this.economy.individual) this.chars = state.chars;
     this.baseIntegrity = state.baseIntegrity;

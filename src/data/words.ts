@@ -2,9 +2,12 @@ export interface WordDefinition {
   word: string;
   caseSensitive?: boolean;
   maxActive?: number;
-  attackBonus: number;
+  attackBonus?: number;
+  cardCooldownBonus?: number;
+  scope?: "line" | "global";
 }
 
 export const wordDefinitions: readonly WordDefinition[] = [
-  { word: "AXE", attackBonus: 0.15 }
+  { word: "AXE", attackBonus: 0.15 },
+  { word: "Charset", maxActive: 1, scope: "global", cardCooldownBonus: 0.3 }
 ];

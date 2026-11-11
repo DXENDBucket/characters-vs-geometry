@@ -12,6 +12,7 @@ export interface TowerWordMatch {
 }
 
 export function towerWordAffectsCell(match: TowerWordMatch, cell: TowerCell) {
+  if (match.definition.scope === "global") return true;
   return (cell.lane - match.origin.lane) * match.direction.column ===
     (cell.column - match.origin.column) * match.direction.lane;
 }
@@ -65,6 +66,28 @@ export function findTowerWords(towers: readonly Tower[], definitions = wordDefin
 
 interface WordCache { signature: string; towers: Tower[]; matches: TowerWordMatch[] }
 const caches = new WeakMap<readonly Tower[], WordCache>();
+const activationOrders = new WeakMap<readonly Tower[], readonly string[]>();
+const activationKey = (match: TowerWordMatch) => `${match.definition.word}:${match.towers.map(tower => tower.entityId ?? tower.id).join(",")}`;
+
+function selectActiveWords(matches: TowerWordMatch[], order: readonly string[]) {
+  const counts = new Map<string, number>();
+  const limited = matches.filter(match => match.definition.maxActive !== undefined);
+  limited.sort((a, b) => {
+    const first = order.indexOf(activationKey(a)), second = order.indexOf(activationKey(b));
+    return (first < 0 ? order.length : first) - (second < 0 ? order.length : second);
+  });
+  for (const match of limited) {
+    const count = counts.get(match.definition.word) ?? 0;
+    match.active = count < match.definition.maxActive!;
+    counts.set(match.definition.word, count + 1);
+  }
+}
+
+// Restore binds saved priority without advancing or rewriting authoritative queue state.
+export function bindWordActivationOrder(towers: readonly Tower[], order: readonly string[]) {
+  activationOrders.set(towers, order);
+  selectActiveWords(towerWordMatches(towers), order);
+}
 
 // Shared derived cache: no graphics or word matches enter battle snapshots.
 export function towerWordMatches(towers: readonly Tower[]) {
@@ -72,12 +95,22 @@ export function towerWordMatches(towers: readonly Tower[]) {
   const cached = caches.get(towers);
   if (cached?.signature === signature && cached.towers.every((tower, i) => tower === towers[i])) return cached.matches;
   const matches = findTowerWords(towers);
+  const order = activationOrders.get(towers);
+  if (order) selectActiveWords(matches, order);
   caches.set(towers, { signature, towers: [...towers], matches });
   return matches;
 }
 
-export function syncTowerWords(towers: Tower[]) {
+export function syncTowerWords(towers: Tower[], order?: string[]) {
   const matches = towerWordMatches(towers);
+  if (order) {
+    const keys = matches.filter(match => match.definition.maxActive !== undefined).map(activationKey);
+    const current = new Set(keys), retained = order.filter(key => current.has(key));
+    const seen = new Set(retained);
+    for (const key of keys) if (!seen.has(key)) { retained.push(key); seen.add(key); }
+    order.splice(0, order.length, ...retained);
+    bindWordActivationOrder(towers, order);
+  }
   for (const tower of towers) {
     let bonus = 0;
     if (eligible(tower)) {
@@ -85,11 +118,22 @@ export function syncTowerWords(towers: Tower[]) {
       for (const match of matches) {
         if (!match.active || applied.has(match.definition.word)) continue;
         if (!towerWordAffectsCell(match, cell)) continue;
-        bonus += match.definition.attackBonus;
+        bonus += match.definition.attackBonus ?? 0;
         applied.add(match.definition.word);
       }
     }
     if (bonus) tower.wordAttackBonus = bonus;
     else delete tower.wordAttackBonus;
   }
+}
+
+export function wordCardCooldownMultiplier(towers: readonly Tower[]) {
+  let bonus = 0;
+  const applied = new Set<string>();
+  for (const match of towerWordMatches(towers)) {
+    if (!match.active || applied.has(match.definition.word)) continue;
+    bonus += match.definition.cardCooldownBonus ?? 0;
+    applied.add(match.definition.word);
+  }
+  return Math.max(0, 1 + bonus);
 }

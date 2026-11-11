@@ -33,6 +33,8 @@ export interface BattleSaveData {
   levelElapsed: number;
   battleTime: number;
   cardTime: number;
+  baseCardTime?: number;
+  wordActivationOrder?: string[];
   nextNaturalProduceAt: number;
   chars: number;
   baseIntegrity: number;
