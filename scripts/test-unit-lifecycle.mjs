@@ -64,28 +64,28 @@ function fixture(state = {}) {
   }) };
 }
 
-test("FIRE derives independent source-free burns from actual damage and ticks exactly three times", () => {
+test("FIRE derives independent source-free burns from actual damage and ticks exactly five times", () => {
   const letters = [..."FIRE"].map((id, column) => tower(id, column, 3));
   const source = tower("A", 6, 3), outside = tower("A", 6, 2), target = enemy("trapezoid");
   const f = fixture({ towers: [...letters, source, outside], enemies: [target], battleTime: 0 });
   syncTowerWords(f.runtime.towers);
-  assert.deepEqual(source.wordBurning, { ratio: .1, duration: 3000 });
+  assert.deepEqual(source.wordBurning, { ratio: .07, duration: 5000 });
   assert.equal(outside.wordBurning, undefined);
   const hp = target.hp;
   life.damageEnemy(f.runtime, target, 1000, "physical", source);
-  // 100 armor: 900 actual physical damage; 80 MR: each 90-strength burn deals 18.
-  assert.ok(Math.abs(target.hp - (hp - 900 - 18)) < 1e-8);
+  // 100 armor: 900 actual physical damage; 80 MR: each 63-strength burn deals 12.6.
+  assert.ok(Math.abs(target.hp - (hp - 900 - 12.6)) < 1e-8);
   assert.equal(target.statusEffects.length, 1, "Immediate burn must not retrigger FIRE");
-  assert.deepEqual(target.statusEffects[0], { name: "burning", expiresAt: 3000, strength: 90, nextTickAt: 1000 });
+  assert.deepEqual(target.statusEffects[0], { name: "burning", expiresAt: 5000, strength: 900 * .07, nextTickAt: 1000 });
   life.damageEnemy(f.runtime, target, 200, "true", source);
   life.damageEnemy(f.runtime, target, 100, "true", outside);
   life.damageEnemy(f.runtime, target, 100, "true");
   assert.equal(target.statusEffects.length, 2);
   const afterHits = target.hp;
-  for (const time of [999, 1000, 1999, 2000, 2999, 3000, 4000]) {
+  for (const time of [999, 1000, 1999, 2000, 2999, 3000, 3999, 4000, 4999, 5000, 6000]) {
     f.runtime.battleTime = time; life.updateBurningEffects(f.runtime);
-    const ticks = time < 1000 ? 0 : time < 2000 ? 1 : 2;
-    assert.ok(Math.abs(target.hp - (afterHits - ticks * (90 + 20) * .2)) < 1e-8);
+    const ticks = Math.min(4, Math.floor(time / 1000));
+    assert.ok(Math.abs(target.hp - (afterHits - ticks * (63 + 14) * .2)) < 1e-8);
   }
   assert.equal(target.statusEffects.length, 0);
 });

@@ -154,8 +154,8 @@ test("crossing FIRE lines grant one burn, and moving a source outside removes th
   towers.push(tower("F", 1, 2), tower("I", 2, 2), tower("E", 4, 2), tower("A", 6, 2));
   syncTowerWords(towers);
   assert.equal(towerWordMatches(towers).length, 2);
-  assert.deepEqual(towers[2].wordBurning, { ratio: .1, duration: 3000 });
-  assert.deepEqual(towers.at(-1).wordBurning, { ratio: .1, duration: 3000 });
+  assert.deepEqual(towers[2].wordBurning, { ratio: .07, duration: 5000 });
+  assert.deepEqual(towers.at(-1).wordBurning, { ratio: .07, duration: 5000 });
   towers.at(-1).column = 8; syncTowerWords(towers);
   assert.equal(towers.at(-1).wordBurning, undefined);
 });
