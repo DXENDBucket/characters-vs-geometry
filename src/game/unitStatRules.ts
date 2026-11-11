@@ -51,7 +51,7 @@ export function calculateTowerFinalStats(tower: Tower, towers?: Tower[], towerAu
   finalStats.armor = baseStats.armor;
   finalStats.magicResistance = baseStats.magicResistance;
   finalStats.attackSpeed = attackSpeed;
-  finalStats.attackPower = baseStats.attackPower * statusAttackBonusMultiplier(tower);
+  finalStats.attackPower = baseStats.attackPower * statusAttackBonusMultiplier(tower, tower.wordAttackBonus);
   finalStats.damageType = baseStats.damageType;
   return finalStats;
 }

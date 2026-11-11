@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { createDelIcon } from "./delBoss";
+import { wordEncyclopediaEntries } from "../wordEncyclopedia";
 import { playUiClick } from "../audio/player";
 import { drawTowerShellBorder } from "./parenthesisTower";
 import { isTowerShellType } from "../game/towerOccupancy";
@@ -241,6 +242,7 @@ export class EncyclopediaPanel {
     const enemyTab = this.createTabButton("enemies", 330, 52);
     const towerTab = this.createTabButton("towers", 474, 52);
     const mechanicTab = this.createTabButton("mechanics", 618, 52);
+    const wordTab = this.createTabButton("words", 762, 52);
     const upperCaseButton = this.createCardCaseButton("uppercase", 40, 126, "A");
     const lowerCaseButton = this.createCardCaseButton("lowercase", 96, 126, "a");
     const asciiButton = this.createCardCaseButton("ascii", 152, 126, "@");
@@ -332,6 +334,8 @@ export class EncyclopediaPanel {
       towerTab.label,
       mechanicTab.frame,
       mechanicTab.label,
+      wordTab.frame,
+      wordTab.label,
       upperCaseButton.frame,
       upperCaseButton.label,
       lowerCaseButton.frame,
@@ -530,7 +534,7 @@ export class EncyclopediaPanel {
   }
 
   private updateStatModeButtons() {
-    const visible = this.tab !== "mechanics";
+    const visible = this.tab === "towers" || this.tab === "enemies";
     for (const button of this.statModeButtons) {
       const selected = button.mode === this.statMode;
       button.frame.setVisible(visible);
@@ -690,7 +694,7 @@ export class EncyclopediaPanel {
       this.detailText(94, y + title.height + 10, isZhLabel("基础面板 · 未计状态、光环及难度修正", "Base stats · before effects, auras and difficulty modifiers"), 14, uiTextColors.secondary, 490);
     }
     y += headerHeight;
-    if (!entry.mechanicId) y += this.drawDetailTable(entry, y) + 24;
+    if (!entry.mechanicId && !entry.word) y += this.drawDetailTable(entry, y) + 24;
     if (entry.card) {
       for (const section of towerDetailSections(entry.card, this.previewLevel, entry.description)) y = this.drawSection(section, y);
       y = this.drawSection({ title: t("label.upgrade"), tag: isZhLabel("成长规则", "Progression"), tone: "passive", fields: [], description: towerUpgradeText(entry.card.id) }, y);
@@ -698,6 +702,9 @@ export class EncyclopediaPanel {
       for (const section of enemyDetailSections(entry.enemyKind, entry.description)) y = this.drawSection(section, y);
     } else if (entry.icon) {
       for (const section of bossDetailSections(entry.icon, this.previewLevel)) y = this.drawSection(section, y);
+    } else if (entry.word) {
+      y = this.drawSection({ title: isZhLabel("组成规则", "Formation"), tag: "", tone: "passive", fields: [], description: entry.lines.join("\n") }, y);
+      y = this.drawSection({ title: isZhLabel("组合效果", "Word effect"), tag: isZhLabel("攻击力加成", "ATK bonus"), tone: "passive", fields: [], description: entry.description }, y);
     } else {
       const notes = this.detailNotes(entry);
       if (notes.length) y = this.drawSection({ title: isZhLabel("等级与机制", "Ranks & mechanics"), tag: "", tone: "passive", fields: [], description: notes.join("\n\n") }, y);
@@ -795,7 +802,7 @@ export class EncyclopediaPanel {
 
   private changePreviewLevel(delta: number) {
     const entry = this.currentEntries().find(entry => this.entryId(entry) === this.selectedEntryId);
-    if (!entry || entry.mechanicId) return;
+    if (!entry || entry.mechanicId || entry.word) return;
     const max = entry.icon ? bossPreviewLimit(entry.icon) : entry.enemyKind && enemyFamily(entry.enemyKind) === "solarBomb" ? 1 : 999;
     const level = Phaser.Math.Clamp(this.previewLevel + delta, 1, max);
     if (level === this.previewLevel) return;
@@ -926,7 +933,7 @@ export class EncyclopediaPanel {
     }
 
     const iconText = this.scene.add
-      .text(x, y - 2, entry.mechanicIcon ?? "?", {
+      .text(x, y - 2, entry.word ?? entry.mechanicIcon ?? "?", {
         color: uiTextColors.primary,
         fontFamily: "monospace",
         fontSize: `${Math.round(25 * scale)}px`,
@@ -1056,6 +1063,7 @@ export class EncyclopediaPanel {
   }
 
   private currentEntries() {
+    if (this.tab === "words") return visibleEncyclopediaEntries(wordEncyclopediaEntries());
     if (this.tab === "enemies") {
       return visibleEncyclopediaEntries(enemyEncyclopediaEntries())
         .filter(entry => enemyEncyclopediaGroup(entry) === this.enemyGroupId);
@@ -1100,6 +1108,7 @@ export class EncyclopediaPanel {
   }
 
   private tabLabelKey(tab: EncyclopediaTab) {
+    if (tab === "words") return "encyclopedia.words";
     if (tab === "enemies") {
       return "encyclopedia.enemies";
     }

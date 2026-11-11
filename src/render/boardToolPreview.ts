@@ -13,7 +13,7 @@ export interface BoardToolHint {
 
 export function drawTowerSelection(graphics: Phaser.GameObjects.Graphics, type?: CardId, color = palette.magic) {
   if (isTowerShellType(type)) drawTowerShellBorder(graphics, color, 2, 1, type);
-  else graphics.lineStyle(2, color, .85).strokeRect(-24, -24, 48, 48);
+  else graphics.lineStyle(2, color, .85).strokeRect(-30, -30, 60, 60);
 }
 
 /** A cached visual-only overlay; does not alter tower state or consume pointer input. */

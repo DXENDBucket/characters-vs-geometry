@@ -294,6 +294,7 @@ export function validateBattleSave(graph: SaveGraph, wave: number, expectedBossK
         require(["laser", "mortar", "wings"].includes(value.bossCompanionActionPhase as string));
       }
       if (kind === "tower") {
+        require(value.wordAttackBonus === undefined || finite(value.wordAttackBonus) && value.wordAttackBonus >= 0);
         require(value.nullified === undefined || value.nullified === true && nullified.has(object as Tower));
         require(value.nullifiedUntil === undefined || value.nullified === true && finite(value.nullifiedUntil) &&
           value.nullifiedUntil > state.nullifiedTowers!.startedAt && value.nullifiedUntil <= state.nullifiedTowers!.expiresAt);

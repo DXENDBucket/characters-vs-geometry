@@ -13,7 +13,7 @@ import { statusEffectDefinitions } from "./data/statusEffects";
 import { sortEnemyEncyclopediaEntries } from "./enemyEncyclopediaCatalog";
 import type { CardDefinition, CardId, DamageType, EnemyKind, UnitCategory } from "./types";
 
-export type EncyclopediaTab = "enemies" | "towers" | "mechanics";
+export type EncyclopediaTab = "enemies" | "towers" | "mechanics" | "words";
 export type EncyclopediaMechanicId =
   | "haste"
   | "power"
@@ -39,6 +39,7 @@ export type EncyclopediaMechanicId =
   | "invincible";
 
 export interface EncyclopediaEntry {
+  word?: string;
   id?: string;
   title: string;
   lines: string[];

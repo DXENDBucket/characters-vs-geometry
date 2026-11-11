@@ -8,6 +8,7 @@ import { towerAuraSources } from "./towerAuras";
 import { syncTowerDerivedStats, NO_TOWER_UPGRADE_PRESENTATION, type TowerUpgradePresentation } from "./towerUpgradeRules";
 import { syncTowerHealthNetworks } from "./towerHealthRules";
 import { MIRROR_COST_LIMIT } from "./towerMirrorRules";
+import { syncTowerWords } from "./towerWords";
 
 interface LevelAuraTowerSignature {
   id: string;
@@ -64,6 +65,7 @@ export class TowerBoardSimulation<T extends Tower = Tower> {
     syncTowerOccupancy(this.towers, this.occupied);
     syncTowerTopology(this.towers);
     this.syncCopies();
+    syncTowerWords(this.towers);
     const snapshotTowers = this.levelBonusSnapshotTowers;
     const snapshotValues = this.levelBonusSnapshotValues;
     snapshotTowers.length = this.towers.length;

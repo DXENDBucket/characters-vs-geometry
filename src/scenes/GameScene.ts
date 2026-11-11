@@ -95,6 +95,7 @@ import { TowerNullificationController } from "../game/towerNullification";
 import { isParenthesisTower, isTowerShellType, towerInPlacementLayer } from "../game/towerOccupancy";
 import { TowerPushController } from "../game/towerPush";
 import { TowerShifterController, type TowerShifterRuntime } from "../game/towerShifter";
+import { syncTowerWordVisuals } from "../render/towerWords";
 import { TowerSkillController, type TowerSkillRuntime } from "../game/towerSkills";
 import { TowerStorageController } from "../game/towerStorage";
 import { physicalTowerCell, towerCell } from "../game/towerTopology";
@@ -753,6 +754,7 @@ export class GameScene extends Phaser.Scene {
 
   private syncBattleOverlays() {
     this.syncTutorialView();
+    syncTowerWordVisuals(this, this.towers, this.battleTime);
     // Catch-up ticks mutate battle state; redraw these overlays only once per displayed frame.
     for (const enemy of enemiesWithPassengers(this.enemies)) syncEnemyStatusVisuals(enemy, this.battleTime);
     syncHexArmorAuras(this.enemies, this.battleTime);

@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { pathToFileURL } from "node:url";
+const option = name => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
+const { chromium } = await import(option("playwright") ? pathToFileURL(option("playwright")).href : "playwright");
+const browser = await chromium.launch({ headless: true, executablePath: option("browser") });
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = []; page.on("pageerror", error => errors.push(error.message));
+  await page.addInitScript(() => localStorage.setItem("characters-vs-geometry-language", "zh-CN"));
+  await page.route("**/src/main.ts*", async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: await response.text() + "\nwindow.__testGame=game;" });
+  });
+  await page.goto(option("url") ?? "http://127.0.0.1:5173");
+  await page.waitForFunction(() => window.__testGame?.scene.isActive("MainMenuScene"));
+  await page.evaluate(async () => {
+    (await import("/src/progress.ts")).completeLevel("1-1");
+    window.__testGame.scene.getScene("MainMenuScene").scene.start("EncyclopediaScene");
+  });
+  await page.waitForFunction(() => window.__testGame.scene.getScene("EncyclopediaScene").panel);
+  await page.evaluate(() => window.__testGame.scene.getScene("EncyclopediaScene").panel.open("words"));
+  assert.deepEqual(await page.evaluate(() => window.__testGame.scene.getScene("EncyclopediaScene").panel.currentEntries().map(entry => entry.word)), ["AXE"]);
+  await page.screenshot({ path: "logs/words-encyclopedia.png" });
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.screenshot({ path: "logs/words-encyclopedia-small.png" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => window.__testGame.scene.getScene("EncyclopediaScene").scene.start("GameScene", {
+    levelId: "1-9", selectedCards: ["A", "X", "E", "B", "#"], difficulty: 3, persistProgress: false
+  }));
+  await page.waitForFunction(() => window.__testGame.scene.getScene("GameScene").runtime?.deployment);
+  const result = await page.evaluate(() => {
+    const s = window.__testGame.scene.getScene("GameScene"), deploy = s.runtime.deployment;
+    const a = deploy.spawnGeneratedTower("A", 3, 3, 1);
+    deploy.spawnGeneratedTower("X", 3, 4, 1);
+    deploy.spawnGeneratedTower("E", 3, 5, 1);
+    deploy.spawnGeneratedTower("B", 3, 8, 1);
+    s.syncBattleOverlays(); s.shifter.setActive(true); s.shifter.selectTower(a, false);
+    return { bonus: a.wordAttackBonus, attack: a.finalStats.attackPower, base: a.baseStats.attackPower,
+      frames: s.towers.filter(t => t.body.getByName("word-frame")?.visible).length,
+      waves: s.battlefield.worldLayer.list.filter(obj => obj.name === "word-activation-wave").length };
+  });
+  assert.equal(result.bonus, .15); assert.equal(result.attack, result.base * 1.15);
+  assert.equal(result.frames, 3); assert.equal(result.waves, 1);
+  await page.waitForTimeout(220);
+  await page.screenshot({ path: "logs/words-activation.png" });
+  const firstRotation = await page.evaluate(() => window.__testGame.scene.getScene("GameScene").towers[0].body.getByName("word-frame").rotation);
+  await page.waitForTimeout(800);
+  assert.ok(await page.evaluate(old => window.__testGame.scene.getScene("GameScene").towers[0].body.getByName("word-frame").rotation > old, firstRotation));
+  assert.equal(await page.evaluate(() => window.__testGame.scene.getScene("GameScene").battlefield.worldLayer.list.filter(obj => obj.name === "word-activation-wave").length), 0);
+  await page.screenshot({ path: "logs/words-battle.png" });
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.screenshot({ path: "logs/words-battle-small.png" });
+  await page.evaluate(() => {
+    const s = window.__testGame.scene.getScene("GameScene");
+    s.runtime.removeTower(s.towers.find(t => t.type === "X")); s.runtime.board.refresh(); s.syncBattleOverlays();
+  });
+  assert.equal(await page.evaluate(() => window.__testGame.scene.getScene("GameScene").towers.filter(t => t.body.getByName("word-frame")?.visible).length), 0);
+  assert.deepEqual(errors, []);
+  console.log("Word encyclopedia, live ATK, animated frames, one-shot activation wave and removal passed at desktop/mobile sizes.");
+} finally { await browser.close(); }

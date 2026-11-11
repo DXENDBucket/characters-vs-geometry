@@ -53,8 +53,8 @@ export function calculateStatusMultipliers<T extends StatusMultipliers>(unit: Ef
 
 // Select effective same-name bonuses first, then add percentage points across effects.
 // Duration filtering belongs to the simulation, not panel reads or rendering.
-export function statusAttackBonusMultiplier(unit: EffectHolder) {
-  let multiplier = 1;
+export function statusAttackBonusMultiplier(unit: EffectHolder, additionalBonus = 0) {
+  let multiplier = 1 + additionalBonus;
   for (let i = 0; i < unit.statusEffects.length; i++) {
     const effect = unit.statusEffects[i];
     const value = effectAttackMultiplier(effect);

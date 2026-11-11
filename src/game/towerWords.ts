@@ -1,0 +1,95 @@
+import { wordDefinitions, type WordDefinition } from "../data/words";
+import { LANES, COLUMNS } from "../config";
+import type { TowerState as Tower } from "./towerState";
+import { towerCell, validTowerCell, type TowerCell } from "./towerTopology";
+
+export interface TowerWordMatch {
+  definition: WordDefinition;
+  towers: Tower[];
+  origin: TowerCell;
+  direction: TowerCell;
+  active: boolean;
+}
+
+export function towerWordAffectsCell(match: TowerWordMatch, cell: TowerCell) {
+  return (cell.lane - match.origin.lane) * match.direction.column ===
+    (cell.column - match.origin.column) * match.direction.lane;
+}
+
+export function towerWordCells(match: TowerWordMatch) {
+  const cells: TowerCell[] = [];
+  for (let lane = 0; lane < LANES; lane++) for (let column = 0; column < COLUMNS; column++) {
+    if (towerWordAffectsCell(match, { lane, column })) cells.push({ lane, column });
+  }
+  return cells;
+}
+
+const directions = [
+  { lane: 0, column: 1 }, { lane: 1, column: 0 }, { lane: 1, column: 1 }, { lane: 1, column: -1 },
+  { lane: 0, column: -1 }, { lane: -1, column: 0 }, { lane: -1, column: -1 }, { lane: -1, column: 1 }
+];
+const eligible = (tower: Tower) => tower.inPlay && !tower.nullified && !tower.transient && validTowerCell(tower);
+const key = (cell: TowerCell) => `${cell.lane}:${cell.column}`;
+
+export function findTowerWords(towers: readonly Tower[], definitions = wordDefinitions): TowerWordMatch[] {
+  const letters = towers.filter(tower => eligible(tower) && /^[A-Za-z]$/.test(tower.type))
+    .sort((a, b) => towerCell(a).lane - towerCell(b).lane || towerCell(a).column - towerCell(b).column || a.placedOrder - b.placedOrder);
+  const cells = new Map(letters.map(tower => [key(towerCell(tower)), tower]));
+  const matches: TowerWordMatch[] = [];
+  for (const definition of definitions) {
+    const normalize = (value: string) => definition.caseSensitive ? value : value.toUpperCase();
+    const word = normalize(definition.word);
+    const seen = new Set<string>();
+    let activeCount = 0;
+    for (const start of letters) {
+      if (normalize(start.type) !== word[0]) continue;
+      const origin = towerCell(start);
+      for (const direction of directions) {
+        const members: Tower[] = [];
+        for (let i = 0; i < word.length; i++) {
+          const tower = cells.get(key({ lane: origin.lane + direction.lane * i, column: origin.column + direction.column * i }));
+          if (!tower || normalize(tower.type) !== word[i]) break;
+          members.push(tower);
+        }
+        if (members.length !== word.length) continue;
+        const identity = members.map(tower => tower.id).sort().join("|");
+        if (seen.has(identity)) continue;
+        seen.add(identity);
+        matches.push({ definition, towers: members, origin: { lane: origin.lane, column: origin.column }, direction,
+          active: activeCount++ < (definition.maxActive ?? Infinity) });
+      }
+    }
+  }
+  return matches;
+}
+
+interface WordCache { signature: string; towers: Tower[]; matches: TowerWordMatch[] }
+const caches = new WeakMap<readonly Tower[], WordCache>();
+
+// Shared derived cache: no graphics or word matches enter battle snapshots.
+export function towerWordMatches(towers: readonly Tower[]) {
+  const signature = towers.map(tower => `${tower.type}:${key(towerCell(tower))}:${eligible(tower)}`).join("|");
+  const cached = caches.get(towers);
+  if (cached?.signature === signature && cached.towers.every((tower, i) => tower === towers[i])) return cached.matches;
+  const matches = findTowerWords(towers);
+  caches.set(towers, { signature, towers: [...towers], matches });
+  return matches;
+}
+
+export function syncTowerWords(towers: Tower[]) {
+  const matches = towerWordMatches(towers);
+  for (const tower of towers) {
+    let bonus = 0;
+    if (eligible(tower)) {
+      const cell = towerCell(tower), applied = new Set<string>();
+      for (const match of matches) {
+        if (!match.active || applied.has(match.definition.word)) continue;
+        if (!towerWordAffectsCell(match, cell)) continue;
+        bonus += match.definition.attackBonus;
+        applied.add(match.definition.word);
+      }
+    }
+    if (bonus) tower.wordAttackBonus = bonus;
+    else delete tower.wordAttackBonus;
+  }
+}

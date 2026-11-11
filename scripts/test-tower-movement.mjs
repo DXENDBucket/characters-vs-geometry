@@ -228,6 +228,33 @@ test("generated towers use real deployment eligibility, effective levels and sou
   assert.equal(f.deployment.spawnGeneratedTower("=", 0, 0, 1), null);
 });
 
+test("push naturally creates, moves and breaks words without leaving stale attack bonuses", () => {
+  const f = fixture();
+  const source = f.place("#", 3, 1), a = f.place("A", 3, 2), x = f.place("X", 3, 4), e = f.place("E", 3, 5);
+  assert.equal(a.wordAttackBonus, undefined);
+  assert.equal(f.push.push(source, 3, 2, true), true);
+  assert.equal(a.column, 3); assert.equal(a.wordAttackBonus, .15); assert.equal(x.wordAttackBonus, .15);
+  f.tick(600);
+  const below = f.place("#", 4, 4);
+  assert.equal(f.push.push(below, 3, 4, true), true);
+  assert.equal(x.lane, 2);
+  assert.equal(a.wordAttackBonus, undefined); assert.equal(e.wordAttackBonus, undefined);
+  assert.equal(a.finalStats.attackPower, a.baseStats.attackPower);
+});
+
+test("pushing a whole word preserves it until an endpoint is erased out of bounds", () => {
+  const f = fixture(), source = f.place("#", 3, 8);
+  const a = f.place("A", 3, 9), x = f.place("X", 3, 10), e = f.place("E", 3, 11);
+  assert.equal(f.push.push(source, 3, 9, true), true);
+  assert.deepEqual([a.column, x.column, e.column], [10, 11, 12]);
+  assert.ok([a, x, e].every(tower => tower.wordAttackBonus === .15));
+  f.tick(600);
+  const next = f.place("#", 3, 9);
+  assert.equal(f.push.push(next, 3, 10, true), true);
+  assert.equal(e.inPlay, false);
+  assert.equal(a.wordAttackBonus, undefined); assert.equal(x.wordAttackBonus, undefined);
+});
+
 test("edge and automatic upgrade commands share the same renderer-free application path", () => {
   const f = fixture(), tower = f.place("B", 1, 1);
   f.send({ type: "autoUpgrade", targets: [ref(tower)], enabled: true }); assert.equal(tower.autoUpgrade, true);

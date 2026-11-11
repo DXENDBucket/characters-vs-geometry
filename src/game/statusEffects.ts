@@ -42,7 +42,7 @@ export function applyStatusEffect(
     if (!("kind" in unit) && name === "power") {
       expireStatusEffects(unit, time);
       refreshStatusEffect(unit, name, time + duration, speedMultiplier);
-      unit.finalStats.attackPower = unit.baseStats.attackPower * statusAttackBonusMultiplier(unit);
+      unit.finalStats.attackPower = unit.baseStats.attackPower * statusAttackBonusMultiplier(unit, unit.wordAttackBonus);
     }
     if (name === "haste" && "rank" in unit) refreshStatusEffect(unit, name, time + duration, speedMultiplier);
     if (name === "reversed") applyReversalEffect(unit, duration, time);
@@ -61,7 +61,7 @@ export function applyStatusEffect(
 export function updateTowerStatusEffects(tower: TowerState, time: number) {
   if (!tower.statusEffects.length) return;
   expireStatusEffects(tower, time);
-  tower.finalStats.attackPower = tower.baseStats.attackPower * statusAttackBonusMultiplier(tower);
+  tower.finalStats.attackPower = tower.baseStats.attackPower * statusAttackBonusMultiplier(tower, tower.wordAttackBonus);
 }
 
 export function statusSpeedMultiplier(enemy: EnemyState, time: number) {

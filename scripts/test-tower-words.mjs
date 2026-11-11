@@ -1,0 +1,102 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { load, createRuntime, place, step, cloneCheckpoint, battleChecksum, captureBattleSnapshot } from "./helpers/battle-runtime.mjs";
+const { createTowerState } = load("src/game/towerState.ts");
+const { getCardDefinition } = load("src/registry/cardDefinitions.ts");
+const { findTowerWords, syncTowerWords, towerWordMatches, towerWordCells } = load("src/game/towerWords.ts");
+const { syncTowerTopology, connectTowerTopology } = load("src/game/towerTopology.ts");
+const { calculateTowerFinalStats } = load("src/game/unitStatRules.ts");
+const { applyStatusEffect, updateTowerStatusEffects } = load("src/game/statusEffects.ts");
+const { isWordDiscovered, wordEncyclopediaEntries } = load("src/wordEncyclopedia.ts");
+let order = 0;
+const tower = (type, lane, column) => createTowerState(getCardDefinition(type), lane, column, 0, ++order);
+
+test("words recognize all eight straight directions with mixed case and affect the entire line", () => {
+  for (const [dl, dc] of [[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]) {
+    const towers = [tower("a", 3, 6), tower("X", 3+dl, 6+dc), tower("e", 3+2*dl, 6+2*dc), tower("V", 3-dl, 6-dc)];
+    assert.equal(findTowerWords(towers).length, 1);
+    syncTowerWords(towers);
+    assert.ok(towers.every(tower => tower.wordAttackBonus === .15));
+    const cells = towerWordCells(findTowerWords(towers)[0]);
+    assert.equal(cells.length, dl === 0 ? 13 : 7);
+  }
+});
+
+test("gaps, bends, NUL, transients and copied ASCII glyphs do not form words", () => {
+  const towers = [tower("A", 3, 2), tower("X", 3, 3), tower("E", 3, 4)];
+  for (const changes of [{ column: 5 }, { lane: 2 }, { nullified: true }, { transient: true }, { inPlay: false }, { type: "@", copiedType: "X" }]) {
+    const old = { ...towers[1] }; Object.assign(towers[1], changes);
+    assert.equal(findTowerWords(towers).length, 0);
+    for (const key of Object.keys(changes)) if (!(key in old)) delete towers[1][key];
+    Object.assign(towers[1], old);
+  }
+});
+
+test("crossing or repeated AXE formations grant one bonus per target, additive with Power", () => {
+  const towers = [tower("A", 3, 2), tower("X", 3, 3), tower("E", 3, 4),
+    tower("A", 2, 3), tower("E", 4, 3), tower("V", 3, 9), tower("V", 0, 0)];
+  assert.equal(findTowerWords(towers).length, 2);
+  syncTowerWords(towers);
+  assert.equal(towers[1].wordAttackBonus, .15);
+  assert.equal(towers[4].wordAttackBonus, .15);
+  assert.equal(towers[5].wordAttackBonus, .15);
+  assert.equal(towers[6].wordAttackBonus, undefined);
+  applyStatusEffect(towers[0], "power", 100, 0);
+  calculateTowerFinalStats(towers[0]);
+  assert.ok(Math.abs(towers[0].finalStats.attackPower - towers[0].baseStats.attackPower * 1.45) < 1e-8);
+  updateTowerStatusEffects(towers[0], 100);
+  assert.equal(towers[0].finalStats.attackPower, towers[0].baseStats.attackPower * 1.15);
+});
+
+test("limited words choose a deterministic formation and retain inactive matches", () => {
+  const towers = [tower("A", 4, 2), tower("X", 4, 3), tower("E", 4, 4), tower("A", 1, 2), tower("X", 1, 3), tower("E", 1, 4)];
+  const definitions = [{ word: "AXE", maxActive: 1, attackBonus: .15 }];
+  const matches = findTowerWords(towers, definitions);
+  assert.deepEqual(matches.map(match => [match.origin.lane, match.active]), [[1, true], [4, false]]);
+  assert.deepEqual(findTowerWords([...towers].reverse(), definitions).map(match => [match.origin.lane, match.active]), [[1, true], [4, false]]);
+});
+
+test("topology uses logical tower cells and derived caches refresh after movement/removal", () => {
+  const towers = [tower("A", 3, 2), tower("X", 3, 3), tower("E", 0, 0), tower("&", 3, 4)];
+  syncTowerTopology(towers);
+  assert.equal(towerWordMatches(towers).length, 0);
+  connectTowerTopology(towers[3], { lane: 0, column: 0 }, towers, 0);
+  assert.equal(towerWordMatches(towers).length, 1);
+  const cached = towerWordMatches(towers); assert.equal(towerWordMatches(towers), cached);
+  towers[0].column = 1;
+  assert.equal(towerWordMatches(towers).length, 0);
+  syncTowerWords(towers); assert.ok(towers.every(t => t.wordAttackBonus === undefined));
+});
+
+test("encyclopedia discovery accepts either case for each letter and does not gate matching", () => {
+  assert.equal(isWordDiscovered("AXE", id => ["A", "x", "E"].includes(id)), true);
+  assert.equal(isWordDiscovered("AXE", id => ["A", "X"].includes(id)), false);
+  assert.deepEqual(wordEncyclopediaEntries().map(entry => entry.word), ["AXE"]);
+});
+
+test("actual deployment and checkpoint restoration preserve word bonuses and deterministic battle", () => {
+  const runtime = createRuntime("1-9", ["A", "X", "E"]);
+  runtime.initialize(); runtime.world.chars = 10000;
+  const a = place(runtime, "A", 3, 2); place(runtime, "X", 3, 3); place(runtime, "E", 3, 4);
+  assert.equal(a.wordAttackBonus, .15);
+  const restored = cloneCheckpoint(runtime);
+  assert.equal(restored.world.towers[0].wordAttackBonus, .15);
+  for (let i = 0; i < 120; i++) { step(runtime); step(restored); }
+  assert.equal(battleChecksum(captureBattleSnapshot(runtime.snapshot("A"))), battleChecksum(captureBattleSnapshot(restored.snapshot("A"))));
+});
+
+test("recorded word construction replays with the same damage and state", () => {
+  const runtime = createRuntime("1-9", ["A", "X", "E"]); runtime.initialize();
+  for (const [column, card] of [[2, "A"], [3, "X"], [4, "E"]]) {
+    runtime.session.submit({ type: "operation", actorId: "local", operation: {
+      type: "deploy", card, cell: { lane: 3, column }, expected: null
+    } }, command => runtime.executeCommand(command));
+  }
+  assert.equal(runtime.world.towers.length, 3);
+  step(runtime, 1300);
+  const replay = runtime.session.exportReplay();
+  const { createIndependentBattle } = load("src/game/independentBattle.ts");
+  const playback = createIndependentBattle(replay, { playback: replay });
+  step(playback, replay.endTick);
+  assert.equal(battleChecksum(captureBattleSnapshot(runtime.snapshot("A"))), battleChecksum(captureBattleSnapshot(playback.snapshot("A"))));
+});
