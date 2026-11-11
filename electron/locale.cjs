@@ -1,5 +1,24 @@
 const LANGUAGE_KEY = "characters-vs-geometry-language";
 const messages = {
+  ja: {
+    ok: "OK",
+    recovered: "セーブデータが破損していたため、最新の有効なバックアップを読み込みました。",
+    saveFailed: "進行状況を保存できません。ゲームを閉じる前にディスクの空き容量を確保してください。",
+    exportSave: "Charsetのセーブを書き出す",
+    exportReplay: "Charsetのリプレイを書き出す",
+    importSave: "Charsetのセーブを読み込む",
+    importReplay: "Charsetのリプレイを読み込む",
+    saveFile: "Charsetのセーブ",
+    replayFile: "Charsetのリプレイ",
+    battleSaveFailed: "戦闘を保存できませんでした。",
+    stayOpen: "ウィンドウは開いたままです。ディスクの空き容量を確保して再試行してください。",
+    stillSaving: "保存はまだ完了していません。",
+    loseBattle: "今閉じると、現在の戦闘の進行状況が失われる可能性があります。",
+    keepOpen: "開いたままにする",
+    closeWithoutSaving: "保存せずに閉じる",
+    startupFailed: "Charsetを起動できませんでした",
+    startupAdvice: "Steamが起動しているか、現在のアカウントがゲームを所有しているか、セーブとディスクへアクセスできるかを確認してください。技術情報："
+  },
   "zh-TW": {
     ok: "確定",
     recovered: "存檔損壞，已載入最近一次有效備份。",
@@ -61,7 +80,7 @@ const messages = {
 
 function createDesktopLocale(systemLocale) {
   const parts = String(systemLocale).toLowerCase().replaceAll("_", "-").split("-");
-  const fallback = parts[0] !== "zh" ? "en" : parts.includes("hant") ? "zh-TW" : parts.includes("hans") ? "zh-CN"
+  const fallback = parts[0] === "ja" ? "ja" : parts[0] !== "zh" ? "en" : parts.includes("hant") ? "zh-TW" : parts.includes("hans") ? "zh-CN"
     : parts.some(part => ["tw", "hk", "mo"].includes(part)) ? "zh-TW" : "zh-CN";
   let language = fallback;
   return {

@@ -37,6 +37,61 @@ test("both dictionaries have matching keys and placeholders", () => {
   }
 });
 
+test("Japanese covers every UI key and inline template without changing parameters", () => {
+  const { japaneseMessages } = load("src/localization/japanese.ts");
+  const { japaneseInline } = load("src/localization/japaneseInline.ts");
+  const params = text => [...text.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
+  for (const [key, source] of Object.entries(dictionaries.en)) {
+    assert.equal(typeof japaneseMessages[key], "string", `Missing Japanese: ${key}`);
+    assert.deepEqual(params(japaneseMessages[key]), params(source), key);
+  }
+  for (const [source, translation] of Object.entries(japaneseInline)) {
+    assert(translation.length > 0, source);
+    assert.deepEqual(params(translation), params(source), source);
+  }
+  setLanguage("ja");
+  assert.equal(t("menu.singlePlayer"), "シングルプレイ");
+  assert.match(t("coop.room", { code: "测试房间", count: 2, max: 4 }), /测试房间/);
+  assert.equal(load("src/i18n.ts").localizedEnglish("Auto · {0}/s", [1.2]), "自動 · 1.2/秒");
+  assert.equal(load("src/i18n.ts").localizedEnglish("Auto · {0}/s", ["{1}"]), "自動 · {1}/秒");
+});
+
+test("inline localization calls have Japanese translations", () => {
+  const { japaneseInline } = load("src/localization/japaneseInline.ts");
+  for (const file of ["encyclopedia.ts", "wordEncyclopedia.ts", "encyclopediaDetails.ts", "enemyEncyclopediaDetails.ts",
+    "bossEncyclopediaDetails.ts", "encyclopediaSections.ts", "encyclopediaRanges.ts", "render/encyclopediaPanel.ts", "scenes/CardSelectScene.ts"]) {
+    const source = ts.createSourceFile(file, readFileSync(`src/${file}`, "utf8"), ts.ScriptTarget.Latest, true);
+    const visit = node => {
+      if (ts.isCallExpression(node) && node.expression.getText(source) === "j" && ts.isStringLiteral(node.arguments[0])) {
+        assert(Object.hasOwn(japaneseInline, node.arguments[0].text), `${file}: ${node.arguments[0].text}`);
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+  }
+});
+
+test("Japanese catalog switches back cleanly, preserves rules and keeps related mechanics", () => {
+  const entryLoad = createTypeScriptLoader({ phaser: { default: {} }, "src/render/unitShapes.ts": {} }, {
+    window: { localStorage: { getItem: key => entries.get(key) ?? null, setItem: (key, value) => entries.set(key, value) } }
+  });
+  setLanguage("ja");
+  const e = entryLoad("src/encyclopedia.ts");
+  const { enemyContactRange } = entryLoad("src/enemyEncyclopediaDetails.ts");
+  const { rangeLabel } = entryLoad("src/encyclopediaRanges.ts");
+  assert.equal(rangeLabel(enemyContactRange), "接触・ブロック対象");
+  assert(e.mechanicLinksForEntry(e.towerEncyclopediaEntry("d")).includes("sunder"));
+  assert(e.mechanicLinksForEntry(e.towerEncyclopediaEntry("y")).includes("burning"));
+  assert.match(e.towerEncyclopediaEntry("i").description, /凍結/);
+  const words = entryLoad("src/wordEncyclopedia.ts").wordEncyclopediaEntries();
+  assert.equal(words.find(e => e.word === "FIRE").title, "FIRE");
+  const card = e.towerEncyclopediaEntry("x").card;
+  setLanguage("en");
+  assert.equal(rangeLabel(enemyContactRange), "Contact / blocking target");
+  assert.match(e.towerEncyclopediaEntry("i").description, /Freeze/);
+  assert.equal(e.towerEncyclopediaEntry("x").card, card);
+});
+
 test("card summaries preserve English values, translate prose and keep imitation and numeric symbols intact", () => {
   const before = JSON.stringify(allCardDefinitions);
   for (const card of allCardDefinitions) {
@@ -54,7 +109,7 @@ test("card summaries preserve English values, translate prose and keep imitation
 test("cooperative UI parameters and wire errors translate without leaking raw errors", () => {
   const { coopErrorMessage } = load("src/multiplayer/coopErrorMessage.ts");
   const { coopAddress } = load("src/multiplayer/coopClient.ts");
-  for (const lang of ["en", "zh-CN"]) {
+  for (const lang of ["en", "zh-CN", "zh-TW", "ja"]) {
     setLanguage(lang);
     assert.doesNotMatch(t("coop.room", { code: "123", count: 2, max: 4 }), /\{\w+\}/);
     assert.equal(coopErrorMessage(new Error("Room is full or already started")), t("coop.error.full"));
@@ -84,6 +139,7 @@ test("native dialogs follow stored/current language and validate IPC language va
   locale.fromProfile({ "characters-vs-geometry-language": "en" });
   assert.equal(locale.text("exportSave"), "Export Charset Save");
   locale.setLanguage("zh-CN"); assert.equal(locale.text("importReplay"), "导入 Charset 回放");
+  locale.setLanguage("ja"); assert.equal(locale.text("importReplay"), "Charsetのリプレイを読み込む");
   assert.throws(() => locale.setLanguage("fr"), /Invalid language/);
   assert.throws(() => locale.setLanguage({}), /Invalid language/);
   locale.fromProfile({}); assert.equal(locale.text("ok"), "確定");
@@ -95,9 +151,9 @@ test("Chinese system locales choose a script while an explicit saved choice wins
   const { createDesktopLocale } = createRequire(import.meta.url)("../electron/locale.cjs");
   for (const [locale, expected] of [["zh", "zh-CN"], ["zh-CN", "zh-CN"], ["zh-SG", "zh-CN"],
     ["zh-TW", "zh-TW"], ["zh-HK", "zh-TW"], ["zh_MO", "zh-TW"], ["zh-Hant", "zh-TW"],
-    ["zh-Hans-TW", "zh-CN"], ["zh-Hant-CN", "zh-TW"], ["en-US", "en"], ["de", "en"]]) {
+    ["zh-Hans-TW", "zh-CN"], ["zh-Hant-CN", "zh-TW"], ["en-US", "en"], ["de", "en"], ["ja-JP", "ja"], ["ja", "ja"]]) {
     assert.equal(languageForLocale(locale), expected);
-    assert.equal(createDesktopLocale(locale).text("ok"), expected === "en" ? "OK" : expected === "zh-TW" ? "確定" : "确定");
+    assert.equal(createDesktopLocale(locale).text("ok"), ["en", "ja"].includes(expected) ? "OK" : expected === "zh-TW" ? "確定" : "确定");
   }
   assert.equal(isLanguage("zh-TW"), true); assert.equal(isLanguage("zh-HK"), false);
   const fresh = createTypeScriptLoader({}, { navigator: { language: "zh-TW" }, window: {
@@ -119,7 +175,7 @@ test("traditional UI conversion preserves placeholders, user text, symbols and w
   for (const key of Object.keys(dictionaries["zh-CN"])) assert.doesNotMatch(t(key), /undefined/);
 });
 
-test("traditional language round-trips save archives", () => {
+test("traditional and Japanese languages round-trip save archives", () => {
   const archive = load("src/saveArchive.ts");
   const storage = () => {
     const values = new Map();
@@ -127,9 +183,11 @@ test("traditional language round-trips save archives", () => {
       getItem: k => values.get(k) ?? null, setItem: (k, v) => values.set(k, v), removeItem: k => values.delete(k) };
   };
   const from = storage(), to = storage();
-  from.setItem("characters-vs-geometry-language", "zh-TW");
-  archive.importSaveArchive(archive.exportSaveArchive(from), to);
-  assert.equal(to.getItem("characters-vs-geometry-language"), "zh-TW");
+  for (const language of ["zh-TW", "ja"]) {
+    from.setItem("characters-vs-geometry-language", language);
+    archive.importSaveArchive(archive.exportSaveArchive(from), to);
+    assert.equal(to.getItem("characters-vs-geometry-language"), language);
+  }
 });
 
 test("traditional encyclopedias preserve entries, mechanics links and combat definitions", () => {

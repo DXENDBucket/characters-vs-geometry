@@ -1,3 +1,4 @@
+import { localizedEnglish as j } from "../i18n";
 import { gameStorage } from "../storage";
 import { cardSummary } from "../cardSummary";
 import Phaser from "phaser";
@@ -513,7 +514,7 @@ export class CardSelectScene extends Phaser.Scene {
     this.cardPoolList = this.add.container(viewportX, viewportY);
     this.createCardPoolCaseButtons(viewportX, viewportY - 26);
     this.imitationHint = this.add.text(viewportX + 176, viewportY - 26,
-      localizedText("? · 选择常规塔", "? · Choose a regular tower"),
+      localizedText("? · 选择常规塔", j("? · Choose a regular tower")),
       { fontFamily: "monospace", fontSize: "17px", color: uiTextColors.primary }).setOrigin(0, .5).setVisible(false);
     this.imitationCancel = this.add.text(viewportX + viewportWidth - 28, viewportY - 26, "×",
       { fontFamily: "monospace", fontSize: "26px", color: uiTextColors.primary })

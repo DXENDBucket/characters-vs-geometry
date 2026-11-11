@@ -1,6 +1,8 @@
 import { gameStorage } from "./storage";
 import { LANGUAGES, isLanguage, languageForLocale, type Language } from "./localization/languages";
 import { traditionalChinese } from "./localization/traditionalChinese";
+import { japaneseMessages } from "./localization/japanese";
+import { japaneseInline } from "./localization/japaneseInline";
 export type { Language } from "./localization/languages";
 
 export { DAMAGE_SYMBOLS, EFFECT_SYMBOLS } from "./data/symbols";
@@ -1203,7 +1205,7 @@ export async function syncDesktopLanguage() {
 
 export function t(key: string, params: Record<string, string | number> = {}) {
   const language = getLanguage();
-  const dictionary = dictionaries[language === "zh-TW" ? "zh-CN" : language];
+  const dictionary = language === "ja" ? japaneseMessages : dictionaries[language === "zh-TW" ? "zh-CN" : language];
   const source = dictionary[key] ?? dictionaries.en[key] ?? key;
   // Convert templates before interpolation, preserving names, codes and other user input.
   const template = language === "zh-TW" ? traditionalChinese(source) : source;
@@ -1218,5 +1220,14 @@ export function localizeChinese(text: string) {
 }
 
 export function localizedText(zh: string, en: string) {
-  return getLanguage() === "en" ? en : localizeChinese(zh);
+  const language = getLanguage();
+  if (language === "ja") return japaneseInline[en] ?? en;
+  return language === "en" ? en : localizeChinese(zh);
+}
+
+// Translate the template before inserting live stats, names or nested localized text.
+export function localizedEnglish(template: string, params: readonly unknown[] = []) {
+  const source = getLanguage() === "ja" ? japaneseInline[template] ?? template : template;
+  return source.replace(/\{(\d+)\}/g, (placeholder, index: string) =>
+    Number(index) < params.length ? String(params[Number(index)]) : placeholder);
 }

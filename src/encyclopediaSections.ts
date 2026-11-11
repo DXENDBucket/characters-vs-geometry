@@ -1,3 +1,4 @@
+import { localizedEnglish as j } from "./i18n";
 import { localizedText } from "./i18n";
 import type { DetailRange } from "./encyclopediaRanges";
 
@@ -24,10 +25,10 @@ export const detailSeconds = (ms: number) => `${detailNumber(ms / 1000)}s`;
 
 export function skillChargeFields(skill: { initial: number; max: number; cost: number; regen: number; duration: number; pause: boolean }): DetailField[] {
   return [
-    detailField("初始技力", "Initial SP", `${skill.initial}`),
-    detailField("消耗 / 上限", "Cost / max SP", `${skill.cost} / ${skill.max}`),
-    detailField("回复方式", "Recovery", detailText(`自动 · ${detailNumber(skill.regen)}/秒`, `Auto · ${detailNumber(skill.regen)}/s`)),
-    detailField("持续时间", "Duration", skill.duration ? detailSeconds(skill.duration) : detailText("瞬时", "Instant")),
-    detailField("期间回复", "While active", detailText(skill.pause ? "暂停" : "继续", skill.pause ? "Paused" : "Continues"))
+    detailField("初始技力", j("Initial SP"), `${skill.initial}`),
+    detailField("消耗 / 上限", j("Cost / max SP"), `${skill.cost} / ${skill.max}`),
+    detailField("回复方式", j("Recovery"), detailText(`自动 · ${detailNumber(skill.regen)}/秒`, j("Auto · {0}/s", [detailNumber(skill.regen)]))),
+    detailField("持续时间", j("Duration"), skill.duration ? detailSeconds(skill.duration) : detailText("瞬时", j("Instant"))),
+    detailField("期间回复", j("While active"), detailText(skill.pause ? "暂停" : "继续", skill.pause ? j("Paused") : j("Continues")))
   ];
 }
