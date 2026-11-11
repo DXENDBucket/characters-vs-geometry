@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { navigateToScene } from "../render/sceneNavigation";
 import { bindButtonHover } from "../render/buttonHover";
 import { createAudioSettingsControls } from "../render/audioSettingsControls";
 import { createPageHeading, createHeaderNavigation } from "../render/pageHeader";
@@ -503,6 +504,6 @@ export class SettingsScene extends Phaser.Scene {
       this.onReturn();
       return;
     }
-    this.scene.start(this.returnScene, this.returnData);
+    navigateToScene(this, this.returnScene, this.returnData);
   }
 }

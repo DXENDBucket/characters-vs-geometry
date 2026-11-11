@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { navigateToScene } from "../render/sceneNavigation";
 import { palette } from "../config";
 import { EncyclopediaPanel } from "../render/encyclopediaPanel";
 
@@ -10,7 +11,7 @@ export class EncyclopediaScene extends Phaser.Scene {
 
   create() {
     this.cameras.main.setBackgroundColor(palette.black);
-    const back = () => this.scene.start("MainMenuScene");
+    const back = () => navigateToScene(this, "MainMenuScene");
     this.panel = new EncyclopediaPanel(this, back);
     this.panel.open("towers");
     this.input.keyboard?.on("keydown-ESC", back);

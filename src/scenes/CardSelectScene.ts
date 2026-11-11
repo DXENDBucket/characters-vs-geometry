@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { navigateToScene } from "../render/sceneNavigation";
 import { playUiClick } from "../audio/player";
 import { getSelectedDifficulty } from "../settings/preferences";
 import { bindButtonHover } from "../render/buttonHover";
@@ -864,7 +865,7 @@ export class CardSelectScene extends Phaser.Scene {
       return;
     }
     writeStoredLoadout(this.selectedCards);
-    this.scene.start("GameScene", {
+    navigateToScene(this, "GameScene", {
       levelId: this.levelId,
       chapterId: this.chapterId,
       selectedCards: this.selectedCards,
@@ -888,7 +889,7 @@ export class CardSelectScene extends Phaser.Scene {
       onCancel();
       return;
     }
-    this.scene.start("LevelSelectScene", {
+    navigateToScene(this, "LevelSelectScene", {
       chapterId: this.chapterId,
       selectedLevelId: this.levelId,
       mapOffset: this.levelSelectMapOffset,

@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { navigateToScene } from "../render/sceneNavigation";
 import { bindBattleAudio } from "../audio/battleAudio";
 import { playSound, soundPlayer } from "../audio/player";
 import { BattleProfile, type BattleRewards } from "../battleProfile";
@@ -596,7 +597,7 @@ export class GameScene extends Phaser.Scene {
           this.pauseMenu.show();
         } });
       },
-      restart: () => { if (this.session.replica) return; this.scene.restart({
+      restart: () => { if (this.session.replica) return; navigateToScene(this, this.sys.settings.key, {
         levelId: this.levelId,
         chapterId: this.chapterId,
         selectedCards: [...this.world.loadout.ids], viewActorId: this.playerView.actorId,
@@ -642,7 +643,7 @@ export class GameScene extends Phaser.Scene {
     window.addEventListener("pagehide", this.saveOnPageHide);
     this.replayRecordReady = true;
     if (this.playback) {
-      this.replayControls = new ReplayControls(() => this.scene.restart({ replay: this.playback, viewActorId: this.playerView.actorId, persistProgress: false }),
+      this.replayControls = new ReplayControls(() => navigateToScene(this, this.sys.settings.key, { replay: this.playback, viewActorId: this.playerView.actorId, persistProgress: false }),
         () => this.handleOverlayAction());
     }
     bindBattleAudio(this, !!this.levelConfig.bossKind, () => ({
@@ -1891,14 +1892,14 @@ export class GameScene extends Phaser.Scene {
   }
 
   private handleOverlayAction() {
-    if (this.playback) { this.scene.start("MainMenuScene", { showReplays: true }); return; }
+    if (this.playback) { navigateToScene(this, "MainMenuScene", { showReplays: true }); return; }
     if (this.session.replica && this.onRemoteExit) { this.onRemoteExit(); return; }
     if (this.levelConfig.survival && !this.gameOver && !this.saveSurvivalBattle()) {
       this.pauseMenu.showError(t("save.failed"));
       this.showToast(t("save.failed"));
       return;
     }
-    this.scene.start("LevelSelectScene", {
+    navigateToScene(this, "LevelSelectScene", {
       chapterId: this.chapterId,
       selectedLevelId: this.levelId,
       difficulty: this.difficulty,

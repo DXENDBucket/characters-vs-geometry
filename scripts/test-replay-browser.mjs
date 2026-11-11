@@ -5,6 +5,7 @@ const { chromium } = await import(option("playwright") ? pathToFileURL(option("p
 const browser = await chromium.launch({ headless: true, executablePath: option("browser") });
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  page.setDefaultTimeout(10000);
   const errors = []; page.on("pageerror", error => errors.push(error.message));
   await page.addInitScript(() => localStorage.setItem("characters-vs-geometry-language", "zh-CN"));
   await page.route("**/src/main.ts*", async route => {
@@ -67,8 +68,10 @@ try {
   for (const [itemIndex, sceneKey] of [[0, "ChapterGroupSelectScene"], [3, "SettingsScene"]]) {
     await page.evaluate(index => window.__testGame.scene.getScene("MainMenuScene").items[index].action(), itemIndex);
     await page.waitForFunction(key => window.__testGame.scene.isActive(key), sceneKey);
+    await page.locator(".scene-transition").waitFor({ state: "detached" });
     await page.evaluate(key => window.__testGame.scene.getScene(key).goBack(), sceneKey);
     await page.waitForFunction(() => window.__testGame.scene.isActive("MainMenuScene"));
+    await page.locator(".scene-transition").waitFor({ state: "detached" });
     assert.equal(await page.locator(".replay-menu").count(), 0, `${sceneKey} return must not reopen replays`);
     assert.equal(await page.evaluate(() => window.__testGame.scene.getScene("MainMenuScene").input.enabled), true);
   }

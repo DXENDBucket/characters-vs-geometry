@@ -34,6 +34,16 @@ canvas {
   box-shadow: 0 0 0 1px rgb(245 245 245 / 18%);
 }
 
+.scene-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  opacity: 0;
+  background: #050505;
+  pointer-events: auto;
+  will-change: opacity;
+}
+
 .pause-menu-backdrop {
   position: fixed;
   inset: 0;

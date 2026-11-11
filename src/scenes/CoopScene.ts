@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { navigateToScene } from "../render/sceneNavigation";
 import { DEFAULT_DIFFICULTY, DIFFICULTY_MAX, DIFFICULTY_MIN } from "../config";
 import { allCardDefinitions } from "../registry/cardDefinitions";
 import { levelNodes } from "../data/levels";
@@ -177,6 +178,6 @@ export class CoopScene extends Phaser.Scene {
   }
   private async leave() {
     await this.run(async () => { if (this.client) await this.client.request("leave", {}).catch(() => {}); });
-    this.scene.start("MainMenuScene");
+    navigateToScene(this, "MainMenuScene");
   }
 }

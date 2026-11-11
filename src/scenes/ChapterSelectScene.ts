@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { navigateToScene } from "../render/sceneNavigation";
 import { bindButtonHover } from "../render/buttonHover";
 import { createPageHeading, createHeaderNavigation } from "../render/pageHeader";
 import { createSelectionMapViewport, drawSelectionMapFrame } from "../render/selectionMap";
@@ -276,7 +277,7 @@ export class ChapterSelectScene extends Phaser.Scene {
       this.encyclopediaPanel.close();
       return;
     }
-    this.scene.start("ChapterGroupSelectScene", { groupId: this.groupId });
+    navigateToScene(this, "ChapterGroupSelectScene", { groupId: this.groupId });
   }
 
   private openChapter(chapter: ChapterDefinition, pointer: Phaser.Input.Pointer) {
@@ -290,10 +291,10 @@ export class ChapterSelectScene extends Phaser.Scene {
       return;
     }
 
-    this.scene.start("LevelSelectScene", { chapterId: chapter.id });
+    navigateToScene(this, "LevelSelectScene", { chapterId: chapter.id });
   }
 
   private openSettings() {
-    this.scene.start("SettingsScene", { returnScene: "ChapterSelectScene", returnData: { groupId: this.groupId } });
+    navigateToScene(this, "SettingsScene", { returnScene: "ChapterSelectScene", returnData: { groupId: this.groupId } });
   }
 }

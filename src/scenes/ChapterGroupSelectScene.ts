@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { navigateToScene } from "../render/sceneNavigation";
 import { playUiClick } from "../audio/player";
 import { bindButtonHover } from "../render/buttonHover";
 import { createPageHeading } from "../render/pageHeader";
@@ -264,10 +265,10 @@ export class ChapterGroupSelectScene extends Phaser.Scene {
   private openGroup(index: number) {
     if (!isChapterGroupUnlocked(chapterGroups[index].id)) return;
     playUiClick();
-    this.scene.start("ChapterSelectScene", { groupId: chapterGroups[index].id });
+    navigateToScene(this, "ChapterSelectScene", { groupId: chapterGroups[index].id });
   }
 
-  private readonly goBack = () => this.scene.start("MainMenuScene");
+  private readonly goBack = () => navigateToScene(this, "MainMenuScene");
 
   private clearMask() {
     this.strip?.clearMask();

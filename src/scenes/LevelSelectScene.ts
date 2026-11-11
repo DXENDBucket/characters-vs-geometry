@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { navigateToScene } from "../render/sceneNavigation";
 import { drawDelBoss } from "../render/delBoss";
 import { bindButtonHover } from "../render/buttonHover";
 import { bindSliderInput } from "../render/sliderInput";
@@ -108,7 +109,7 @@ export class LevelSelectScene extends Phaser.Scene {
     this.createMapDragControls();
     this.encyclopediaPanel = new EncyclopediaPanel(this);
     createHeaderNavigation(this, [
-      { label: t("button.back"), run: () => this.scene.start("ChapterSelectScene", { groupId: groupForChapter(this.selectedChapterId).id }) },
+      { label: t("button.back"), run: () => navigateToScene(this, "ChapterSelectScene", { groupId: groupForChapter(this.selectedChapterId).id }) },
       { label: t("button.encyclopedia"), run: () => this.encyclopediaPanel.open("enemies") },
       { label: t("button.settings"), run: () => this.openSettings() }
     ]);
@@ -593,7 +594,7 @@ export class LevelSelectScene extends Phaser.Scene {
   }
 
   private openSettings() {
-    this.scene.start("SettingsScene", {
+    navigateToScene(this, "SettingsScene", {
       returnScene: "LevelSelectScene",
       returnData: {
         chapterId: this.selectedChapterId,
@@ -756,11 +757,11 @@ export class LevelSelectScene extends Phaser.Scene {
     const selected = this.chapterNodes().find((node) => node.id === this.selectedLevelId);
     if (selected && isLevelUnlocked(selected.id)) {
       if (!newRun && readSurvivalSave(selected.id)) {
-        this.scene.start("GameScene", { levelId: selected.id, chapterId: this.selectedChapterId, resume: true });
+        navigateToScene(this, "GameScene", { levelId: selected.id, chapterId: this.selectedChapterId, resume: true });
         return;
       }
       const sceneKey = isTutorialMechanic(getLevelConfig(selected.id).specialMechanic) ? "GameScene" : "CardSelectScene";
-      this.scene.start(sceneKey, {
+      navigateToScene(this, sceneKey, {
         levelId: selected.id,
         chapterId: this.selectedChapterId,
         mapOffset: { x: this.mapContainer.x, y: this.mapContainer.y },

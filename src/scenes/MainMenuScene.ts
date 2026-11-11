@@ -5,6 +5,7 @@ import { t } from "../i18n";
 import { createTowerWord } from "../render/towerWord";
 import { SaveMenu } from "../render/saveMenu";
 import { ReplayMenu } from "../render/replayMenu";
+import { navigateToScene } from "../render/sceneNavigation";
 import type { CardId } from "../types";
 
 interface MenuItem {
@@ -95,11 +96,11 @@ export class MainMenuScene extends Phaser.Scene {
     const portrait = height > width;
     const spacing = portrait ? 72 : height < 700 ? 48 : 52;
     const startY = Math.min(Math.max(subtitleY + 54, height * 0.43), height - spacing * 6 - 38);
-    this.addMenuItem(centerX, startY, t("menu.singlePlayer"), () => this.scene.start("ChapterGroupSelectScene"));
-    this.addMenuItem(centerX, startY + spacing, t("menu.multiplayer"), () => this.scene.start("CoopScene"));
-    this.addMenuItem(centerX, startY + spacing * 2, t("button.encyclopedia"), () => this.scene.start("EncyclopediaScene"));
+    this.addMenuItem(centerX, startY, t("menu.singlePlayer"), () => navigateToScene(this, "ChapterGroupSelectScene"));
+    this.addMenuItem(centerX, startY + spacing, t("menu.multiplayer"), () => navigateToScene(this, "CoopScene"));
+    this.addMenuItem(centerX, startY + spacing * 2, t("button.encyclopedia"), () => navigateToScene(this, "EncyclopediaScene"));
     this.addMenuItem(centerX, startY + spacing * 3, t("button.settings"), () => {
-      this.scene.start("SettingsScene", { returnScene: "MainMenuScene" });
+      navigateToScene(this, "SettingsScene", { returnScene: "MainMenuScene" });
     });
     this.addMenuItem(centerX, startY + spacing * 4, t("menu.replays"), () => this.openReplays());
     this.addMenuItem(centerX, startY + spacing * 5, t("menu.saves"), () => this.openSaves());
@@ -205,7 +206,7 @@ export class MainMenuScene extends Phaser.Scene {
     this.replayMenu = new ReplayMenu(() => {
       this.replayMenu?.destroy(); this.replayMenu = undefined;
       this.input.enabled = true; this.layout();
-    }, entry => this.scene.start("GameScene", { replay: entry.replay, viewActorId: entry.actorId, persistProgress: false }));
+    }, entry => navigateToScene(this, "GameScene", { replay: entry.replay, viewActorId: entry.actorId, persistProgress: false }));
   }
 
   private drawExitState(width: number, height: number) {
