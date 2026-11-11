@@ -9,6 +9,16 @@ ipcRenderer.on("charset:prepare-close", async (_event, requestId) => {
 
 contextBridge.exposeInMainWorld("charsetDesktop", {
   musicAvailable: !process.argv.includes("--charset-no-music"),
+  coop: Object.freeze({
+    copyCode: () => ipcRenderer.invoke("charset:coop-copy-code"),
+    request: (action, data) => ipcRenderer.invoke("charset:coop-request", action, data),
+    subscribe: callback => {
+      if (typeof callback !== "function") throw new TypeError("Expected a Steam event handler");
+      const handler = (_event, value) => callback(value);
+      ipcRenderer.on("charset:coop-event", handler);
+      return () => ipcRenderer.removeListener("charset:coop-event", handler);
+    }
+  }),
   identity: Object.freeze(JSON.parse(process.argv.find(arg => arg.startsWith("--charset-identity="))?.slice("--charset-identity=".length) ?? '{"mode":"local"}')),
   loadProfile: () => ipcRenderer.invoke("charset:load-profile"),
   writeProfile: entries => ipcRenderer.invoke("charset:write-profile", entries),

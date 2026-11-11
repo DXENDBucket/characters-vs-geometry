@@ -1,8 +1,10 @@
 # Direct Cooperative Play
 
-This is a 2-4 player browser prototype using the existing authoritative battle
-core and snapshot-capable clients. No Steam, matchmaking, NAT traversal, host
-migration or persistent multiplayer saves are included.
+This is the 2-4 player browser/direct transport using the existing authoritative
+battle core and snapshot-capable clients. Steam desktop now has a separate native
+room-code transport; see [Steam integration](steam-integration.md). The direct
+transport described here has no matchmaking or NAT traversal. Neither transport
+currently includes host migration or persistent multiplayer saves.
 
 ## Run
 

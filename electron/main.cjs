@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, dialog, ipcMain, net, protocol, screen } = require("electron");
+const { app, BrowserWindow, Menu, dialog, ipcMain, net, protocol, screen, clipboard } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs/promises");
 const { randomUUID } = require("node:crypto");
@@ -20,6 +20,7 @@ let mainWindow;
 let quitRequested = false;
 let identity;
 let profileStore;
+let steamClient;
 
 async function createWindow() {
   const { width, height } = screen.getPrimaryDisplay().workAreaSize;
@@ -35,6 +36,7 @@ async function createWindow() {
   });
   mainWindow = window;
   const contents = window.webContents;
+  let steamCoop;
   const assets = contents.session.protocol;
   if (!await assets.isProtocolHandled("charset")) assets.handle("charset", async request => {
     if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405 });
@@ -53,6 +55,24 @@ async function createWindow() {
       message: "The save was damaged. The last valid backup has been loaded.", buttons: ["OK"] });
     return result;
   });
+  ipcMain.handle("charset:coop-request", async (event, action, data) => {
+    checkSender(event);
+    if (!steamClient || identity.mode !== "steam") throw Error("Steam multiplayer requires Steam mode");
+    if (!steamCoop) {
+      const { SteamCoop } = require("./steam-coop.cjs");
+      const version = require("./generated/coop-version.json");
+      steamCoop = new SteamCoop(steamClient, identity, value => {
+        if (!contents.isDestroyed()) contents.send("charset:coop-event", value);
+      }, version);
+    }
+    return steamCoop.request(action, data);
+  });
+  ipcMain.handle("charset:coop-copy-code", event => {
+    checkSender(event);
+    if (!steamCoop?.lobby) throw Error("Room is closed");
+    clipboard.writeText(String(steamCoop.lobby.id));
+  });
+  contents.on("render-process-gone", () => { steamCoop?.close(); steamCoop = undefined; });
   let saveErrorShown = false;
   ipcMain.handle("charset:write-profile", async (event, entries) => {
     checkSender(event);
@@ -149,6 +169,9 @@ async function createWindow() {
     }, 10_000);
   });
   window.once("closed", () => {
+    steamCoop?.close();
+    ipcMain.removeHandler("charset:coop-request");
+    ipcMain.removeHandler("charset:coop-copy-code");
     clearTimeout(closeTimer);
     ipcMain.removeListener("charset:close-ready", onCloseReady);
     ipcMain.removeHandler("charset:export-save"); ipcMain.removeHandler("charset:import-save");
@@ -166,7 +189,8 @@ else {
   app.on("window-all-closed", () => { if (process.platform !== "darwin" || quitRequested) app.quit(); });
   app.on("activate", () => { if (!mainWindow) void createWindow(); });
   app.whenReady().then(async () => {
-    identity = initializeSteam({ enabled: process.argv.includes("--steam") || process.env.CHARSET_STEAM === "1" || Boolean(process.env.SteamAppId) });
+    identity = initializeSteam({ enabled: process.argv.includes("--steam") || process.env.CHARSET_STEAM === "1" || Boolean(process.env.SteamAppId),
+      onReady: client => { steamClient = client; } });
     const saveRoot = process.env.CHARSET_USER_DATA || (identity.mode === "steam" ? path.join(app.getPath("appData"), "Charset") : profile);
     profileStore = createProfileStore(profileDirectory(saveRoot, identity));
     console.info(`Charset platform: ${identity.mode}; saves: ${profileDirectory(saveRoot, identity)}`);

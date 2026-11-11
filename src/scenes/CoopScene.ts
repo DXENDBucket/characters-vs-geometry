@@ -7,6 +7,7 @@ import { isCardUnlocked, isLevelCompleted, unlockedCardSlotCount } from "../prog
 import { copyBattlePolicy } from "../game/battlePolicy";
 import { RESELECT_UNLOCK_LEVEL } from "../game/loadoutReselection";
 import { CoopClient, coopAddress } from "../multiplayer/coopClient";
+import { SteamCoopClient } from "../multiplayer/steamCoopClient";
 import type { CoopProfile, CoopState } from "../multiplayer/coopRoom";
 import { MIN_COOP_PLAYERS } from "../multiplayer/coopLimits";
 import { RemoteBattleSession } from "../render/remoteBattleSession";
@@ -17,7 +18,7 @@ import { getSelectedDifficulty, setSelectedDifficulty } from "../settings/prefer
 
 export class CoopScene extends Phaser.Scene {
   private root?: HTMLDivElement;
-  private client?: CoopClient;
+  private client?: CoopClient | SteamCoopClient;
   private actorId = "";
   private state?: CoopState;
   private profile?: CoopProfile;
@@ -27,6 +28,7 @@ export class CoopScene extends Phaser.Scene {
   private busy = false;
   private started = false;
   private error = "";
+  private get steam() { return window.charsetDesktop?.identity.mode === "steam" && Boolean(window.charsetDesktop.coop); }
   constructor() { super("CoopScene"); }
   create() {
     this.active = true; this.choosing = false; this.busy = false; this.started = false;
@@ -38,6 +40,7 @@ export class CoopScene extends Phaser.Scene {
     this.root = document.createElement("div"); this.root.className = "coop-screen";
     document.body.append(this.root); this.render();
     this.events.once("shutdown", () => {
+      if (!this.started && this.client) void this.client.request("leave", {}).catch(() => {});
       this.active = false; clearTimeout(this.timer); this.root?.remove(); this.root = undefined;
       window.removeEventListener("resize", resize);
     });
@@ -69,17 +72,17 @@ export class CoopScene extends Phaser.Scene {
         const field = this.element("label", form, label); const node = this.element("input", field);
         node.value = value; node.id = id; node.autocomplete = "off"; return node;
       };
-      const name = input("昵称", "玩家", "coop-name"); name.maxLength = 24;
-      const address = input("服务器地址", !import.meta.env.DEV && /^https?:$/.test(location.protocol) ? location.origin :
+      const name = input("昵称", (this.steam ? window.charsetDesktop?.identity.name : undefined)?.slice(0, 24) || "玩家", "coop-name"); name.maxLength = 24;
+      const address = this.steam ? undefined : input("服务器地址", !import.meta.env.DEV && /^https?:$/.test(location.protocol) ? location.origin :
         `http://${location.hostname || "127.0.0.1"}:5180`, "coop-address");
-      const code = input("房间码", "", "coop-code"); code.maxLength = 12;
+      const code = input(this.steam ? "Steam 房间码" : "房间码", "", "coop-code"); code.maxLength = this.steam ? 20 : 12;
       const actions = this.element("div", form); actions.className = "coop-actions";
       const enter = (join: boolean) => {
-        const values = { name: name.value, address: address.value, code: code.value.trim() };
+        const values = { name: name.value, address: address?.value ?? "", code: code.value.trim() };
         void this.run(async () => {
-          const client = new CoopClient(coopAddress(values.address)); const profile = this.capture(values.name);
+          const client = this.steam ? new SteamCoopClient() : new CoopClient(coopAddress(values.address)); const profile = this.capture(values.name);
           const result = await client.request<{ token: string; actorId: string; state: CoopState }>(join ? "join" : "create", { profile, code: values.code });
-          if (!this.active) return;
+          if (!this.active) { void client.request("leave", {}).catch(() => {}); return; }
           client.token = result.token; this.client = client; this.profile = profile; this.actorId = result.actorId; this.state = result.state;
           this.schedulePoll();
           if (!join && this.state.levelId) {
@@ -93,10 +96,11 @@ export class CoopScene extends Phaser.Scene {
     const state = this.state;
     this.element("h2", main, `房间 ${state.code} · ${state.players.length}/${state.maxPlayers ?? 2} 人`);
     const address = this.element("p", main, this.client!.address); address.className = "coop-address";
+    if (this.steam) this.button(header, "复制房间码", () => void this.run(async () => { await window.charsetDesktop!.coop!.copyCode(); }));
     const selection = this.element("div", main); selection.className = "coop-selection";
     const field = this.element("label", selection, "关卡");
     const levels = this.element("select", field); levels.id = "coop-level";
-    if (!state.levels.length) this.element("option", levels, "尚无已通关关卡");
+    if (!state.levels.length) this.element("option", levels, "尚无已通关关卡").value = "";
     for (const id of state.levels) { const option = this.element("option", levels, id); option.value = id; }
     levels.value = state.levelId; levels.disabled = this.actorId !== "host" || this.busy;
     const difficultyLabel = this.element("label", selection, "难度"); const difficulty = this.element("select", difficultyLabel); difficulty.id = "coop-difficulty";

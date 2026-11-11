@@ -20,6 +20,7 @@ coverage/
 *.tsbuildinfo
 .vite/
 .coop-server/
+electron/generated/
 
 # OS files
 .DS_Store

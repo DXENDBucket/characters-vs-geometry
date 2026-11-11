@@ -1,6 +1,11 @@
 interface Window {
   charsetDesktop?: {
     readonly musicAvailable?: boolean;
+    readonly coop?: {
+      copyCode(): Promise<void>;
+      request(action: string, data?: unknown): Promise<unknown>;
+      subscribe(callback: (event: { type: "battle" | "closed" | "ended"; connection?: string; text?: string; error?: string }) => void): () => void;
+    };
     readonly identity: { mode: "local" | "steam"; appId?: number; steamId?: string; name?: string };
     loadProfile(): Promise<{ entries: Record<string, string> | null; recovered: boolean }>;
     writeProfile(entries: Record<string, string>): Promise<void>;

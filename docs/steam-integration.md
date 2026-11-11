@@ -52,8 +52,54 @@ SteamPipe reference: https://partner.steamgames.com/doc/sdk/uploading
 - Browser builds retain localStorage. Standalone desktop migrates its previous
   localStorage once; Steam users explicitly import old saves through the Saves menu.
 - Steam accounts also use separate Chromium session partitions (including replays).
-- Replays are local only. Multiplayer, achievements, overlay and dynamic Cloud sync
-  are not integrated in this step.
+- Replays are local only. Achievements, overlay and dynamic Cloud sync are not
+  integrated. Steam room-code cooperative play is available as described below.
+
+## Steam cooperative play (first version)
+
+Steam-mode desktop clients use native friends-only lobbies and a numeric lobby
+ID as the room code. Add each other as Steam friends, create a room under
+Multiplayer, copy its code, and have the other player join with that code.
+No external HTTP server, public port or HTTPS tunnel is required by this path.
+Each player still needs a license for App 5595200. Browser direct co-op is unchanged;
+it is a separate transport, not cross-play with Steam rooms.
+
+The installed steamworks.js 0.4.0 exposes legacy ISteamNetworking P2P, not the newer
+ISteamNetworkingSockets/Messages APIs. This version uses reliable P2P packets
+(including Steam's default legacy relay fallback); it does not claim a modern SDR
+integration. The native transport is isolated in `electron/steam-coop.cjs` so it
+can be replaced when a supported binding is available. Friend invite callbacks,
+overlay invitations, host migration and persistent multiplayer saves are not yet
+implemented. Any admitted player leaving ends the room, matching direct co-op.
+
+The host simulation runs in a Node worker using the same CoopRoom and battle core.
+The renderer only gets a restricted IPC request/event bridge; it never loads the
+native Steam binding. Steam peer IDs select actors, not renderer-supplied IDs.
+Only current room members can submit requests. Lobby metadata pins the simulation
+bundle hash. Ordered snapshot fragmentation has per-message size limits, per-peer
+queues, room fencing and timeouts; heartbeats close abandoned rooms after 30 seconds.
+This is not anti-cheat: local unlock claims remain trusted, and a malicious lobby
+member can still disrupt their own room. Keep the room limited to trusted friends.
+
+Build the worker with `npm run steam:host` (automatic for desktop:steam/pack/dist).
+Generated runtime files under `electron/generated` are ignored by Git and included
+in desktop packages. Upload checks reject packages missing the worker/runtime.
+
+Tests:
+
+```text
+npm run test:steam-coop
+node scripts/test-steam-lobby.mjs --playwright=<path-to-playwright/index.mjs>
+```
+
+The automated suite uses mocked Steam delivery with real worker simulation and
+independent battle replicas, including ownership rejection and four-player rooms.
+The lobby smoke uses the real Steam account/API, an isolated save profile and the
+actual UI. It verifies creation, copy and leave, not two-account connectivity.
+Before release, test two licensed accounts on separate machines using the same
+build: join, independent loadouts, deploy/upgrade/erase permissions, wave progression,
+pause, resync, disconnect and room shutdown. Do not mark Internet co-op verified
+solely on the single-account smoke or fake-network tests.
 
 ## Development
 
