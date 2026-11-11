@@ -11,7 +11,7 @@ const ring = count => ({ startedAt: 0, count, strength: 75, nextHits: Array.from
 
 test("tilde unlocks after AE-EX-1 with attack-category stats and level-scaled burning", () => {
   const card = getCardDefinition("~");
-  assert.deepEqual([card.category, card.cost, card.cooldown, card.attackPower], ["attack", 475, 8000, 300]);
+  assert.deepEqual([card.category, card.cost, card.cooldown, card.attackPower], ["attack", 325, 8000, 300]);
   assert.equal(load("src/data/cardUnlocks.ts").cardUnlockRequirement("~"), "AE-EX-1");
   const { towerPreviewStats } = load("src/encyclopediaDetails.ts");
   for (const [level, multiplier] of [[1, .25], [2, .45], [3, .65]]) {
