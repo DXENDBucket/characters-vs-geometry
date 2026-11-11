@@ -16,7 +16,7 @@ export function pushIsReady(tower: Tower) {
 }
 
 export function updatePushSkill(tower: Tower, state: SkillState, seconds: number, time: number, presentation: Pick<TowerSkillPresentation, "borderAlpha" | "rangeAlpha">) {
-  chargeTowerSkill("#", state, seconds, time, effectiveTowerLevel(tower));
+  chargeTowerSkill("#", state, seconds, time, effectiveTowerLevel(tower), tower.wordSpRecoveryBonus);
   presentation.borderAlpha(tower, state.sp >= PUSH_MAX_SP ? 0.7 + battleMath.sin(time / 90) * 0.3 : 1);
 }
 

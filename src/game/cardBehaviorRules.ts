@@ -51,7 +51,7 @@ import { applyStatusEffect } from "./statusEffects";
 import { syncPassengerPositionState } from "./enemyContainerRules";
 import { hasStatusEffectName } from "./rules/statusEffectRules";
 import { effectiveTowerLevel, getProductionAmount, towerDamageType, towerFacingDirection } from "./towerRules";
-import { changeTowerHealth } from "./towerHealthRules";
+import { healTowerWithOverflow } from "./towerHealthRules";
 import { repeatHits } from "./volley";
 import { towerAttackAmount, towerFinalStats } from "./unitStatRules";
 import { isInCentered3x3Aura } from "./towerAuras";
@@ -919,11 +919,7 @@ function gainAttackProduction(definition: CardDefinition, runtime: CardBehaviorR
 }
 
 function healTower(runtime: CardBehaviorRuntime, tower: Tower, amount: number) {
-  if (changeTowerHealth(tower, amount, runtime.presentation.health) <= 0) {
-    return;
-  }
-
-  runtime.presentation.heal(tower.x, tower.y);
+  healTowerWithOverflow(tower, amount, runtime.towers, runtime.presentation);
 }
 
 function fireTowerProjectiles(tower: Tower, definition: CardDefinition, runtime: CardBehaviorRuntime, hitCount = 1) {

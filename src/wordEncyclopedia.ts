@@ -11,6 +11,15 @@ export function isWordDiscovered(word: string, unlocked: (id: CardId) => boolean
 function wordEffectDescription(definition: WordDefinition, zh: boolean) {
   const descriptions: string[] = [];
   const percent = (ratio: number) => Math.round(ratio * 10000) / 100;
+  if (definition.spRecoveryBonus !== undefined) descriptions.push(zh
+    ? `所在整条直线上的塔技力自然恢复速度 +${percent(definition.spRecoveryBonus)}%。同类恢复速度加成加算；不增加初始技力或直接获得的技力，也不会绕过技能持续期间的停止回复。`
+    : `Towers on the entire line gain +${percent(definition.spRecoveryBonus)}% natural SP recovery speed, additive with other recovery-speed bonuses. Does not increase initial or directly granted SP, or bypass recovery pauses during active skills.`);
+  if (definition.overhealTransfer) descriptions.push(zh
+    ? "所在整条直线上的塔获得过量治疗时，将溢出量转移给最近的受伤友塔，不限制接收者所在行。按塔之间的逻辑格子距离选择，兼容 &；不选择同一共享生命池内的塔。转移治疗正常受到接收者的治疗加成，但不能再次转移。"
+    : "Towers on the entire line transfer overhealing to the nearest injured friendly tower, without restricting its row. Uses logical tower-cell distance, including & swaps, and excludes members of the same shared health pool. Received-healing bonuses apply to the transfer, but it cannot transfer again.");
+  if (definition.physicalReduction) descriptions.push(zh
+    ? `全局唯一。全场所有防御型塔最大生命值 +${percent(definition.maxHpBonus ?? 0)}%，受到的物理伤害降低 ${percent(definition.physicalReduction.idle)}%，正在阻挡敌怪时提升为 ${percent(definition.physicalReduction.blocking)}%。先计算升级增加的基础生命，再加算 Words 等百分比生命加成；最大生命值变化保持当前血量比例。物理减伤在护甲结算后生效，不影响法术或真实伤害。`
+    : `Globally unique. All defense towers gain +${percent(definition.maxHpBonus ?? 0)}% max HP and ${percent(definition.physicalReduction.idle)}% physical damage reduction, increased to ${percent(definition.physicalReduction.blocking)}% while blocking. HP percentages add with Words and apply after base HP from upgrades, preserving current health ratios. Physical reduction applies after armor and does not affect magic or true damage.`);
   const lengthBonus = definition.formationLengthBonus;
   if (lengthBonus) descriptions.push(zh
     ? `全局唯一。按场上所有完整单词组合的长度总和，使所有塔的攻击力和最大生命值每单位长度各 +${percent(lengthBonus.perLetter)}%，最多各 +${percent(lengthBonus.cap)}%。计入 Words 自身，以及因全局唯一限制而候补的组合；相同单词的不同组合分别计数，重合字母可重复计数。攻击力加成与其他同类加成加算；生命加成作用于升级后的最大生命值。组合增加、消失或失效时更新，最大生命值变化保持当前血量比例，共享生命网络同样适用。`

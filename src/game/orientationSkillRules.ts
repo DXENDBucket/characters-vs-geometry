@@ -26,7 +26,7 @@ export function activateOrientation(tower: Tower, time: number, presentation: Pi
 }
 
 export function updateOrientation(tower: Tower, state: SkillState, seconds: number, time: number, presentation: Pick<TowerSkillPresentation, "borderAlpha" | "rangeAlpha">) {
-  chargeTowerSkill("o", state, seconds, time);
+  chargeTowerSkill("o", state, seconds, time, 1, tower.wordSpRecoveryBonus);
   syncOrientationVisual(tower, state, time, presentation);
 }
 

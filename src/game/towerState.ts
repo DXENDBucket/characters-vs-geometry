@@ -38,6 +38,9 @@ export interface TowerState extends NumberTowerState {
   unyieldingRatio?: number;
   wordAttackBonus?: number;
   wordMaxHpBonus?: number;
+  wordSpRecoveryBonus?: number;
+  wordOverhealTransfer?: boolean;
+  wordPhysicalReduction?: { idle: number; blocking: number };
   wordArmorBonus?: number;
   wordMagicResistanceBonus?: number;
   wordHealingReceivedBonus?: number;

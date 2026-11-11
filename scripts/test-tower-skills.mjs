@@ -100,9 +100,7 @@ const runtimeLoad = createTypeScriptLoader({
     syncTowerFlyingVisual() {}, syncTowerFlyingPositionVisual() {}, syncNumberSkillRange() {}
   },
   "src/game/unitStatRules.ts": { towerFinalStats: tower => tower.finalStats, towerAttackAmount: () => 500 },
-  "src/game/towerHealthRules.ts": { changeTowerHealth: (tower, amount) => {
-    const before = tower.hp; tower.hp = Math.min(tower.finalStats.maxHp, tower.hp + amount); return tower.hp - before;
-  } },
+  "src/render/towerHealth.ts": { syncHealthBar() {} },
   "src/render/combatEffects.ts": { makeHealParticles() {}, makeShiftEffect() {} }
 });
 const { TowerSkillController } = runtimeLoad("src/game/towerSkills.ts");
@@ -111,7 +109,7 @@ const { withTowerActionContext } = runtimeLoad("src/game/towerIdentity.ts");
 function tower(type, copiedType) {
   return { type, copiedType, inPlay: true, transient: false, level: 1, levelBonus: 0, mirrorLevelBonus: 0,
     placedOrder: 1, lane: 3, column: 4, x: 500, y: 400, hp: 3000, flyingUntil: 0, trueDamageUntil: 0, statusEffects: [],
-    skills: initialTowerSkillStates(copiedType ?? type), border: visual(), rangeBorder: visual(), finalStats: { maxHp: 3000 } };
+    skills: initialTowerSkillStates(copiedType ?? type), border: visual(), rangeBorder: visual(), baseStats: { maxHp: 3000 }, finalStats: { maxHp: 3000 } };
 }
 function controller(towers, extra = {}) {
   const runtime = { towers, enemies: [], boss: null, battleTime: 0, gameOver: false, battlePaused: false,
@@ -193,6 +191,23 @@ test("guardian waits at full SP for injured targets, then spends once and heals"
   runtime.battleTime = 21000; skills.update(1, runtime.battleTime);
   assert.equal(unit.skills.guardian.sp, 0);
   assert.equal(ally.hp, 1300);
+});
+
+test("CAST reaches every skill controller path, including copies and level-scaled push recovery", () => {
+  for (const id of TOWER_SKILL_CARD_IDS) for (const copied of [false, true]) {
+    const unit = copied ? tower("@", id) : tower(id);
+    unit.level = 2; unit.wordSpRecoveryBonus = .3;
+    const state = getTowerSkillState(unit, TOWER_SKILLS[id].stateKey); state.sp = 0;
+    const { skills } = controller([unit]); skills.update(1, 1000);
+    assert.ok(Math.abs(state.sp + state.spBuffer - (id === "#" ? 1.95 : 1.3)) < 1e-8, id);
+  }
+  for (const id of ["w", "o", "j", "c", "S"]) {
+    const state = { sp: 0, spBuffer: 0, activeUntil: 2000 };
+    chargeTowerSkill(id, state, 1, 1000, 1, .3);
+    assert.equal(state.sp + state.spBuffer, 0);
+    chargeTowerSkill(id, state, .5, 2250, 1, .3);
+    assert.ok(Math.abs(state.sp + state.spBuffer - (["o", "j"].includes(id) ? .325 : .65)) < 1e-8);
+  }
 });
 
 test("local S targeting cannot pause authoritative SP recovery", () => {

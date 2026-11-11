@@ -13,6 +13,103 @@ const { isWordDiscovered, wordEncyclopediaEntries } = load("src/wordEncyclopedia
 let order = 0;
 const tower = (type, lane, column) => createTowerState(getCardDefinition(type), lane, column, 0, ++order);
 
+test("CAST and LINK cover their whole line, deduplicate and clear after removal", () => {
+  const towers = [..."CASTCAST"].map((id, col) => tower(id, 1, col));
+  towers.push(...[..."LINKLINK"].map((id, col) => tower(id, 3, col)));
+  const caster = tower("w", 1, 12), linked = tower("B", 3, 12), outside = tower("B", 4, 12);
+  towers.push(caster, linked, outside); syncTowerWords(towers);
+  assert.equal(caster.wordSpRecoveryBonus, .3);
+  assert.equal(linked.wordOverhealTransfer, true);
+  assert.equal(outside.wordSpRecoveryBonus, undefined);
+  assert.equal(outside.wordOverhealTransfer, undefined);
+  towers[0].nullified = true; towers[4].inPlay = false;
+  towers[8].nullified = true; towers[12].inPlay = false;
+  syncTowerWords(towers);
+  assert.equal(caster.wordSpRecoveryBonus, undefined);
+  assert.equal(linked.wordOverhealTransfer, undefined);
+});
+
+test("WALL adds HP percentages after upgraded base HP, only for defense forms, with FIFO standby", () => {
+  const towers = [..."WALL"].map((id, col) => tower(id, 0, col)), queue = [];
+  const b = tower("B", 3, 10), a = tower("A", 4, 10), copy = tower("@", 5, 10);
+  b.level = 2; calculateTowerFinalStats(b); b.hp = b.finalStats.maxHp * .4;
+  copy.copiedType = "B";
+  towers.push(b, a, copy); syncTowerWords(towers, queue); calculateTowerFinalStats(b);
+  assert.equal(b.finalStats.maxHp, 6750);
+  assert.equal(b.hp, 2700);
+  assert.equal(b.baseStats.maxHp, 3000, "Original base remains available to Unyielding");
+  assert.equal(a.wordMaxHpBonus, undefined);
+  assert.equal(copy.wordMaxHpBonus, .25);
+  assert.deepEqual(b.wordPhysicalReduction, { idle: .15, blocking: .3 });
+  const standby = [..."WALL"].map((id, col) => tower(id, 6, col)); towers.push(...standby);
+  syncTowerWords(towers, queue);
+  assert.equal(towerWordMatches(towers).filter(m => m.active).length, 1);
+  towers[0].nullified = true; syncTowerWords(towers, queue);
+  assert.equal(towerWordMatches(towers).find(m => m.active).origin.lane, 6);
+  towers.push(...[..."WORDS"].map((id, col) => tower(id, 2, col)));
+  syncTowerWords(towers, queue); calculateTowerFinalStats(b);
+  assert.equal(b.wordMaxHpBonus, .25 + 9 * .007);
+  assert.ok(Math.abs(b.finalStats.maxHp - 5400 * (1 + .25 + 9 * .007)) < 1e-8);
+  assert.ok(Math.abs(b.hp / b.finalStats.maxHp - .4) < 1e-8);
+  standby[0].nullified = true; syncTowerWords(towers, queue);
+  assert.equal(b.wordPhysicalReduction, undefined);
+  assert.equal(b.wordMaxHpBonus, .035);
+  copy.copiedType = "A"; syncTowerWords(towers, queue);
+  assert.equal(copy.wordPhysicalReduction, undefined);
+});
+
+test("LINK transfers actual overflow after CARE once, to the nearest wounded eligible ally", () => {
+  const { healTowerWithOverflow } = load("src/game/towerHealthRules.ts");
+  const source = tower("B", 3, 3), near = tower("B", 3, 4), far = tower("B", 3, 5);
+  const dead = tower("B", 3, 3), nul = tower("B", 3, 3);
+  dead.hp = 0; nul.hp = 10; nul.nullified = true;
+  source.wordOverhealTransfer = near.wordOverhealTransfer = true;
+  source.wordHealingReceivedBonus = near.wordHealingReceivedBonus = .5;
+  source.hp -= 50; near.hp -= 100; far.hp -= 500;
+  const towers = [source, far, dead, nul, near], visuals = [];
+  const presentation = { health() {}, heal: (...point) => visuals.push(point) };
+  // 100 * 1.5 heals 50, then 100 overflow * 1.5 heals 100; the final 50 does not hop again.
+  assert.equal(healTowerWithOverflow(source, 100, towers, presentation), 150);
+  assert.equal(source.hp, source.maxHp); assert.equal(near.hp, near.maxHp);
+  assert.equal(far.hp, far.maxHp - 500); assert.equal(visuals.length, 2);
+  assert.equal(dead.hp, 0); assert.equal(nul.hp, 10);
+  source.wordOverhealTransfer = false;
+  assert.equal(healTowerWithOverflow(source, 100, towers, presentation), 0);
+});
+
+test("LINK respects & distance and shared pools, without revisiting members of its own pool", () => {
+  const { healTowerWithOverflow, changeTowerHealth, syncTowerHealthNetworks } = load("src/game/towerHealthRules.ts");
+  const source = tower("B", 3, 3), physicalNear = tower("B", 3, 5), remote = tower("B", 0, 12), swap = tower("&", 3, 4);
+  source.wordOverhealTransfer = true; physicalNear.hp -= 1000; remote.hp -= 1000;
+  const towers = [source, physicalNear, remote, swap];
+  connectTowerTopology(swap, { lane: 0, column: 12 }, towers, 0);
+  const presentation = { health() {}, heal() {} };
+  healTowerWithOverflow(source, 100, towers, presentation);
+  assert.equal(remote.hp, remote.maxHp - 900);
+  assert.equal(physicalNear.hp, physicalNear.maxHp - 1000);
+  const u = tower("u", 3, 2), member = tower("B", 2, 2); towers.push(u, member);
+  syncTowerHealthNetworks(towers);
+  assert.equal(source.healthPool, member.healthPool);
+  changeTowerHealth(source, -20);
+  assert.equal(healTowerWithOverflow(source, 100, towers, presentation), 100);
+  assert.equal(source.healthPool.hp, source.healthPool.maxHp);
+  assert.equal(remote.hp, remote.maxHp - 820);
+});
+
+test("CAST LINK WALL modifiers survive wire checkpoints with deterministic continuation", () => {
+  const runtime = createRuntime(); runtime.initialize();
+  for (const [lane, word] of [[0, "CAST"], [2, "LINK"], [4, "WALL"]]) {
+    for (const [column, id] of [...word].entries()) runtime.deployment.spawnGeneratedTower(id, lane, column, 1);
+  }
+  runtime.deployment.spawnGeneratedTower("B", 6, 12, 2); runtime.board.refresh();
+  const restored = cloneCheckpoint(runtime, undefined, true);
+  assert.equal(restored.world.towers.find(t => t.lane === 0).wordSpRecoveryBonus, .3);
+  assert.equal(restored.world.towers.find(t => t.lane === 2).wordOverhealTransfer, true);
+  assert.deepEqual(restored.world.towers.find(t => t.type === "B").wordPhysicalReduction, { idle: .15, blocking: .3 });
+  for (const battle of [runtime, restored]) step(battle, 120);
+  assert.equal(battleChecksum(captureBattleSnapshot(runtime.snapshot("A"))), battleChecksum(captureBattleSnapshot(restored.snapshot("A"))));
+});
+
 test("Charset standby formations activate FIFO and rebuilt formations rejoin the end", () => {
   const towers = [], queue = [];
   const add = lane => { const group = [..."CHARSET"].map((id, col) => tower(id, lane, col)); towers.push(...group); syncTowerWords(towers, queue); return group; };
@@ -146,7 +243,7 @@ test("mapped word outlines separate A from adjacent XE without enclosing empty c
 test("encyclopedia discovery accepts either case for each letter and does not gate matching", () => {
   assert.equal(isWordDiscovered("AXE", id => ["A", "x", "E"].includes(id)), true);
   assert.equal(isWordDiscovered("AXE", id => ["A", "X"].includes(id)), false);
-  assert.deepEqual(wordEncyclopediaEntries().map(entry => entry.word), ["AXE", "CARE", "CHAIN", "Charset", "FIRE", "ICE", "RISK", "Words"]);
+  assert.deepEqual(wordEncyclopediaEntries().map(entry => entry.word), ["AXE", "CARE", "CAST", "CHAIN", "Charset", "FIRE", "ICE", "LINK", "RISK", "WALL", "Words"]);
 });
 
 test("Words counts its own letters, overlapping formations and standby globals without stacking itself", () => {

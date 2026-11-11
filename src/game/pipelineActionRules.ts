@@ -13,7 +13,7 @@ import { forEachProjectileHit } from "./projectileIntegrity";
 import { getBlockedEnemies, getLaneRepelTargets, getShiftTargets } from "./towerTargeting";
 import { enemyCanBeLoaded } from "./enemyContainerRules";
 import { inFriendlyRange } from "./towerTopology";
-import { changeTowerHealth } from "./towerHealthRules";
+import { healTowerWithOverflow } from "./towerHealthRules";
 
 export interface PipelineActionRuntime {
   combat: TowerCombatRuntime;
@@ -52,9 +52,7 @@ export function healPipelineArea(tower: Tower, amount: number, runtime: TowerCom
   let healed = false;
   for (const target of runtime.towers) {
     if (!target.inPlay || target.transient || !inFriendlyRange(tower, target, 2, true)) continue;
-    if (changeTowerHealth(target, amount, runtime.presentation.health) > 0) {
-      runtime.presentation.heal(target.x, target.y); healed = true;
-    }
+    if (healTowerWithOverflow(target, amount, runtime.towers, runtime.presentation) > 0) healed = true;
   }
   return healed;
 }

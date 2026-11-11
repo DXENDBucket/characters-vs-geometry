@@ -64,6 +64,38 @@ function fixture(state = {}) {
   }) };
 }
 
+test("WALL reduces physical damage after armor, with actual blocking rather than proximity alone", () => {
+  const defender = tower("B"), attacker = enemy("triangle", 7);
+  const f = fixture({ towers: [defender], enemies: [attacker] });
+  defender.wordPhysicalReduction = { idle: .15, blocking: .3 };
+  const hit = (type, expected) => {
+    defender.hp = defender.maxHp;
+    life.damageTower(f.runtime, defender, 1000, type);
+    assert.ok(Math.abs(defender.maxHp - defender.hp - expected) < 1e-8);
+  };
+  hit("physical", 425); // (1000 - 500 armor) * .85
+  attacker.x = defender.x + 38;
+  hit("physical", 350);
+  applyStatusEffect(attacker, "flying", 10000, 0);
+  hit("physical", 425);
+  hit("magic", 1000); hit("true", 1000);
+  attacker.statusEffects = []; attacker.inPlay = false;
+  hit("physical", 425);
+});
+
+test("WALL blocking mitigation resolves protective shells before pipeline absorption", () => {
+  const inner = tower("A"), shell = tower("()"), attacker = enemy("triangle", 3);
+  shell.wordPhysicalReduction = { idle: .15, blocking: .3 };
+  const amounts = [], f = fixture({ towers: [inner, shell], enemies: [attacker],
+    absorbTowerDamage: (_tower, amount) => { amounts.push(amount); return amount / 2; } });
+  const hp = shell.hp;
+  life.damageTower(f.runtime, inner, 1000, "physical");
+  const reduced = (1000 - shell.finalStats.armor) * .7;
+  assert.ok(Math.abs(amounts[0] - reduced) < 1e-8);
+  assert.ok(Math.abs(hp - shell.hp - reduced / 2) < 1e-8);
+  assert.equal(inner.hp, inner.maxHp);
+});
+
 test("FIRE derives independent source-free burns from pre-mitigation damage and ticks exactly five times", () => {
   const letters = [..."FIRE"].map((id, column) => tower(id, column, 3));
   const source = tower("A", 6, 3), outside = tower("A", 6, 2), target = enemy("trapezoid");

@@ -42,6 +42,7 @@ import { syncTowerOccupancy, towerDamageReceiver } from "./towerOccupancy";
 import { addBurningState, advanceBurningState, remainingBurns, BURNING_SPREAD_RADIUS } from "./rules/burning";
 import { invalidateEnemyStatus } from "./statusEffects";
 import { forEachSnapshot } from "./iteration";
+import { getBlockingTowerFromOccupied } from "./enemyBlockingRules";
 
 const gridCellKey = (lane: number, column: number) => `${lane}:${column}`;
 
@@ -106,7 +107,15 @@ export function damageTower(runtime: UnitLifecycleRuntime, tower: Tower, damage:
 
   tower = towerDamageReceiver(tower);
   const stats = towerFinalStats(tower);
-  const mitigatedDamage = calculateDamage(damage, damageType, stats.armor, stats.magicResistance);
+  let mitigatedDamage = calculateDamage(damage, damageType, stats.armor, stats.magicResistance);
+  if (damageType === "physical" && tower.wordPhysicalReduction) {
+    const blocking = runtime.enemies.some(enemy => {
+      if (!enemy.inPlay || enemy.hp <= 0) return false;
+      const blocker = getBlockingTowerFromOccupied(runtime.occupied, enemy);
+      return blocker && towerDamageReceiver(blocker) === tower;
+    });
+    mitigatedDamage *= 1 - (blocking ? tower.wordPhysicalReduction.blocking : tower.wordPhysicalReduction.idle);
+  }
   const actualDamage = damageType !== "true"
     ? runtime.absorbTowerDamage?.(tower, mitigatedDamage, damageType) ?? mitigatedDamage : mitigatedDamage;
   changeTowerHealth(tower, -actualDamage, runtime.presentation.towerHealth);

@@ -19,6 +19,7 @@ const towerFields = new Set(Object.keys({
   wordArmorBonus: true, wordMagicResistanceBonus: true, wordHealingReceivedBonus: true, wordStasisOnHit: true,
   wordChainOnHit: true,
   wordMaxHpBonus: true,
+  wordSpRecoveryBonus: true, wordOverhealTransfer: true, wordPhysicalReduction: true,
   x: true, y: true, hp: true, baseStats: true, finalStats: true, maxHp: true, baseMaxHp: true,
   armor: true, magicResistance: true, attackSpeed: true, lastFire: true, level: true,
   levelBonus: true, mirrorLevelBonus: true, mirrorGroupId: true, nextProduceAt: true,

@@ -35,14 +35,14 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(150);
   await page.screenshot({ path: "logs/words-charset-encyclopedia.png" });
-  for (const word of ["CARE", "CHAIN", "ICE", "RISK", "Words"]) {
+  for (const [word, expected] of Object.entries({ CARE: "50%", CAST: "30%", CHAIN: "75%", ICE: "0.25", LINK: "不能再次转移", RISK: "50%", WALL: "25%", Words: "0.7%" })) {
     const description = await page.evaluate(word => {
       const panel = window.__testGame.scene.getScene("EncyclopediaScene").panel;
       const entry = panel.currentEntries().find(entry => entry.word === word);
       panel.selectEntry(entry);
       return entry.description;
     }, word);
-    assert.ok(description.includes(word === "ICE" ? "0.25" : word === "CHAIN" ? "75%" : word === "Words" ? "0.7%" : "50%"));
+    assert.ok(description.includes(expected));
     await page.screenshot({ path: `logs/words-${word.toLowerCase()}-encyclopedia.png` });
   }
   await page.evaluate(() => window.__testGame.scene.getScene("EncyclopediaScene").scene.start("GameScene", {

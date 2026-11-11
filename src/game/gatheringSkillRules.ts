@@ -26,7 +26,7 @@ export function activateGathering(tower: Tower, time: number, presentation: Pick
 }
 
 export function updateGathering(tower: Tower, state: SkillState, seconds: number, time: number, presentation: Pick<TowerSkillPresentation, "borderAlpha" | "rangeAlpha">) {
-  chargeTowerSkill("j", state, seconds, time);
+  chargeTowerSkill("j", state, seconds, time, 1, tower.wordSpRecoveryBonus);
   syncGatheringVisual(tower, state, time, presentation);
 }
 

@@ -5,7 +5,7 @@ import type { TowerActionDataEvent as TowerActionEvent, TowerActionDataListener 
 import type { TowerSpellMortarAction } from "./battleActions";
 import type { BattlePoint, BattleOperationResult } from "./battleOperations";
 import type { TowerSkillPresentation } from "./towerSkillPresentation";
-import { changeTowerHealth } from "./towerHealthRules";
+import { healTowerWithOverflow } from "./towerHealthRules";
 import { activateOrientation, orientationIsReady } from "./orientationSkillRules";
 import { activateGathering, gatheringIsReady } from "./gatheringSkillRules";
 import {
@@ -274,7 +274,7 @@ export class TowerSkillSimulation {
     }
 
     this.runtime().presentation.borderVisible(tower, false);
-    chargeTowerSkill("c", state, seconds, time);
+    chargeTowerSkill("c", state, seconds, time, 1, tower.wordSpRecoveryBonus);
     if (state.sp >= CLOCK_TOWER_SKILL_MAX) {
       this.runtime().presentation.borderVisible(tower, true);
     }
@@ -283,7 +283,7 @@ export class TowerSkillSimulation {
   private updateGuardianTower(tower: Tower, state: SkillState, seconds: number, time: number) {
     if (state.sp < GUARDIAN_TOWER_SKILL_MAX) {
       this.runtime().presentation.borderAlpha(tower, 1);
-      chargeTowerSkill("h", state, seconds, time);
+      chargeTowerSkill("h", state, seconds, time, 1, tower.wordSpRecoveryBonus);
     }
 
     if (state.sp < GUARDIAN_TOWER_SKILL_MAX) {
@@ -316,7 +316,7 @@ export class TowerSkillSimulation {
 
     if (state.sp < AIR_PATROL_SKILL_MAX) {
       this.runtime().presentation.borderAlpha(tower, 1);
-      chargeTowerSkill("w", state, seconds, time);
+      chargeTowerSkill("w", state, seconds, time, 1, tower.wordSpRecoveryBonus);
     }
 
     if (state.sp >= AIR_PATROL_SKILL_MAX) {
@@ -390,7 +390,7 @@ export class TowerSkillSimulation {
     }
 
     this.runtime().presentation.borderVisible(tower, false);
-    chargeTowerSkill("S", state, seconds, time);
+    chargeTowerSkill("S", state, seconds, time, 1, tower.wordSpRecoveryBonus);
     if (state.sp >= SPELL_MORTAR_SKILL_MAX) {
       this.runtime().presentation.borderVisible(tower, true);
     }
@@ -492,6 +492,6 @@ export class TowerSkillSimulation {
 
   private healTower(tower: Tower, amount: number) {
     const presentation = this.runtime().presentation;
-    if (changeTowerHealth(tower, amount, presentation.health) > 0) presentation.heal(tower.x, tower.y);
+    healTowerWithOverflow(tower, amount, this.runtime().towers, presentation);
   }
 }

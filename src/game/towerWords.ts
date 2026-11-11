@@ -3,6 +3,8 @@ import { LANES, COLUMNS } from "../config";
 import type { TowerState as Tower } from "./towerState";
 import { towerCell, validTowerCell, type TowerCell } from "./towerTopology";
 import { scaleTowerHealthCapacity } from "./towerHealthRules";
+import { getCardDefinition } from "../registry/cardDefinitions";
+import { towerFormType } from "./towerIdentity";
 
 export interface TowerWordMatch {
   definition: WordDefinition;
@@ -117,14 +119,22 @@ export function syncTowerWords(towers: Tower[], order?: string[]) {
   for (const tower of towers) {
     let bonus = 0;
     let healthBonus = 0;
+    let spRecovery = 0, overhealTransfer = false;
+    let physicalReduction: Tower["wordPhysicalReduction"];
     let armor = 0, resistance = 0, healing = 0, stasis = 0, chain = 0;
     let burning: Tower["wordBurning"];
     if (eligible(tower)) {
       const cell = towerCell(tower), applied = new Set<string>();
+      const category = getCardDefinition(towerFormType(tower)).category;
       for (const match of matches) {
         if (!match.active || applied.has(match.definition.word)) continue;
         if (!towerWordAffectsCell(match, cell)) continue;
+        if (match.definition.targetCategory && match.definition.targetCategory !== category) continue;
         bonus += match.definition.attackBonus ?? 0;
+        healthBonus += match.definition.maxHpBonus ?? 0;
+        spRecovery += match.definition.spRecoveryBonus ?? 0;
+        overhealTransfer ||= match.definition.overhealTransfer ?? false;
+        if (match.definition.physicalReduction) physicalReduction = match.definition.physicalReduction;
         const lengthBonus = match.definition.formationLengthBonus;
         if (lengthBonus) {
           const amount = Math.min(lengthBonus.cap, totalLength * lengthBonus.perLetter);
@@ -149,6 +159,9 @@ export function syncTowerWords(towers: Tower[], order?: string[]) {
       if (healthBonus) tower.wordMaxHpBonus = healthBonus; else delete tower.wordMaxHpBonus;
     }
     if (armor) tower.wordArmorBonus = armor; else delete tower.wordArmorBonus;
+    if (spRecovery) tower.wordSpRecoveryBonus = spRecovery; else delete tower.wordSpRecoveryBonus;
+    if (overhealTransfer) tower.wordOverhealTransfer = true; else delete tower.wordOverhealTransfer;
+    if (physicalReduction) tower.wordPhysicalReduction = physicalReduction; else delete tower.wordPhysicalReduction;
     if (resistance) tower.wordMagicResistanceBonus = resistance; else delete tower.wordMagicResistanceBonus;
     if (healing) tower.wordHealingReceivedBonus = healing; else delete tower.wordHealingReceivedBonus;
     if (stasis) tower.wordStasisOnHit = stasis; else delete tower.wordStasisOnHit;

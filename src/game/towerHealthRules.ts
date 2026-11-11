@@ -1,6 +1,7 @@
 import type { TowerHealthPool as HealthPool } from "../types";
 import type { TowerState as Tower } from "./towerState";
 import { towerCell } from "./towerTopology";
+import { CELL_WIDTH, CELL_HEIGHT } from "../config";
 
 type TowerHealthPool = HealthPool<Tower>;
 export type TowerHealthObserver = (tower: Tower) => void;
@@ -45,6 +46,30 @@ export function changeTowerHealth(tower: Tower, amount: number, changed?: TowerH
   tower.hp = Math.max(Math.min(tower.hp, towerMinimumHealth(tower)), Math.min(tower.finalStats.maxHp, tower.hp + amount));
   changed?.(tower);
   return tower.hp - before;
+}
+
+export function healTowerWithOverflow(tower: Tower, amount: number, towers: readonly Tower[],
+  presentation: { health: TowerHealthObserver; heal(x: number, y: number): void }) {
+  if (amount <= 0 || !tower.inPlay || tower.nullified || towerHealthDepleted(tower)) return 0;
+  const healed = changeTowerHealth(tower, amount, presentation.health);
+  if (healed > 0) presentation.heal(tower.x, tower.y);
+  const overflow = amount * Math.max(0, 1 + (tower.wordHealingReceivedBonus ?? 0)) - healed;
+  if (!tower.wordOverhealTransfer || overflow <= 0) return healed;
+  const origin = towerCell(tower);
+  let nearest: Tower | undefined, distance = Infinity;
+  for (const target of towers) {
+    if (target === tower || !target.inPlay || target.transient || target.nullified || towerHealthDepleted(target) ||
+      tower.healthPool && target.healthPool === tower.healthPool ||
+      (target.healthPool?.hp ?? target.hp) >= (target.healthPool?.maxHp ?? target.finalStats.maxHp)) continue;
+    const cell = towerCell(target);
+    const next = ((cell.column - origin.column) * CELL_WIDTH) ** 2 + ((cell.lane - origin.lane) * CELL_HEIGHT) ** 2;
+    if (next < distance) { nearest = target; distance = next; }
+  }
+  if (!nearest) return healed;
+  // Use the primitive health change, not this action: secondary overflow cannot propagate.
+  const transferred = changeTowerHealth(nearest, overflow, presentation.health);
+  if (transferred > 0) presentation.heal(nearest.x, nearest.y);
+  return healed + transferred;
 }
 
 export function syncTowerHealthCapacity(tower: Tower, previousMaxHp: number, healIncrease: boolean, changed?: TowerHealthObserver) {
