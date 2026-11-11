@@ -7,7 +7,7 @@ import { physicalTowerCell } from "../game/towerTopology";
 const frames = new WeakMap<Phaser.Scene, Map<string, Phaser.GameObjects.Graphics>>();
 const activeWords = new WeakMap<Phaser.Scene, Set<string>>();
 
-export function syncTowerWordVisuals(scene: Phaser.Scene, towers: Tower[], time: number) {
+export function syncTowerWordVisuals(scene: Phaser.Scene, towers: Tower[], time: number, flashCards?: () => void) {
   let marks = frames.get(scene);
   if (!marks) {
     marks = new Map(); frames.set(scene, marks);
@@ -26,7 +26,10 @@ export function syncTowerWordVisuals(scene: Phaser.Scene, towers: Tower[], time:
     drawWordFrame(graphic, match, time);
     if (match.active) {
       current.add(id);
-      if (!previous.has(id)) flashWordCells(scene, match);
+      if (!previous.has(id)) {
+        if (match.definition.cardCooldownBonus) flashCards?.();
+        else flashWordCells(scene, match);
+      }
     }
   }
   if (!activeWords.has(scene)) scene.events.once("shutdown", () => activeWords.delete(scene));

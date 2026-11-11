@@ -754,7 +754,7 @@ export class GameScene extends Phaser.Scene {
 
   private syncBattleOverlays() {
     this.syncTutorialView();
-    syncTowerWordVisuals(this, this.towers, this.battleTime);
+    syncTowerWordVisuals(this, this.towers, this.battleTime, () => this.cardList?.flashCooldownBoost());
     // Catch-up ticks mutate battle state; redraw these overlays only once per displayed frame.
     for (const enemy of enemiesWithPassengers(this.enemies)) syncEnemyStatusVisuals(enemy, this.battleTime);
     syncHexArmorAuras(this.enemies, this.battleTime);

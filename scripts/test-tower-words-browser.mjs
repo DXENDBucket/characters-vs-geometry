@@ -90,8 +90,28 @@ try {
       frames: s.battlefield.worldLayer.list.filter(obj => obj.name === "word-frame").length };
   });
   assert.deepEqual(charset, { queue: 2, frames: 3 });
+  await page.waitForTimeout(220);
+  const flash = () => page.evaluate(() => {
+    const s = window.__testGame.scene.getScene("GameScene");
+    return { board: s.battlefield.worldLayer.list.filter(obj => obj.name === "word-activation-wave").length,
+      cards: s.cardList.wordFlash.commandBuffer.length,
+      clipped: s.cardList.wordFlash.parentContainer.mask !== null };
+  });
+  assert.equal((await flash()).board, 0);
+  assert.ok((await flash()).cards > 0);
+  assert.equal((await flash()).clipped, true);
+  await page.screenshot({ path: "logs/words-charset-card-flash.png" });
   await page.waitForTimeout(800);
+  assert.equal((await flash()).cards, 0);
   await page.screenshot({ path: "logs/words-charset-standby.png" });
+  await page.evaluate(() => {
+    const s = window.__testGame.scene.getScene("GameScene");
+    s.runtime.removeTower(s.towers.find(t => t.type === "C" && t.lane === 6));
+    s.runtime.board.refresh(); s.syncBattleOverlays();
+  });
+  await page.waitForTimeout(220);
+  assert.equal((await flash()).board, 0);
+  assert.ok((await flash()).cards > 0);
   assert.deepEqual(errors, []);
   console.log("Word encyclopedia, shared animated frame, activation wave, removal and remote & connection passed at desktop/mobile sizes.");
 } finally { await browser.close(); }

@@ -8,6 +8,8 @@ export class BattleCardList {
   readonly cards: CardView[];
   private readonly viewport = new Phaser.Geom.Rectangle(24, 118, 184, BOARD_Y + BOARD_HEIGHT + 4 - 118);
   private readonly container: Phaser.GameObjects.Container;
+  private readonly wordFlash: Phaser.GameObjects.Graphics;
+  private wordFlashTween?: Phaser.Tweens.Tween;
   private readonly maskGraphics: Phaser.GameObjects.Graphics;
   private readonly mask: Phaser.Display.Masks.GeometryMask;
   private readonly track: Phaser.GameObjects.Rectangle;
@@ -27,6 +29,8 @@ export class BattleCardList {
     for (const card of this.cards) {
       this.container.add([card.frame, ...card.content, card.cooldownFill]);
     }
+    this.wordFlash = scene.add.graphics().setName("word-card-activation-wave");
+    this.container.add(this.wordFlash);
     this.maskGraphics = scene.add.graphics().setVisible(false);
     this.maskGraphics.fillStyle(0xffffff).fillRect(this.viewport.x, this.viewport.y, 174, this.viewport.height);
     this.mask = this.maskGraphics.createGeometryMask();
@@ -55,7 +59,28 @@ export class BattleCardList {
     else if (bottom > this.viewport.bottom) this.setOffset(this.offset + bottom - this.viewport.bottom);
   }
 
+  flashCooldownBoost() {
+    this.wordFlashTween?.remove();
+    this.wordFlash.clear();
+    this.wordFlashTween = this.scene.tweens.addCounter({ from: 0, to: 1, duration: 700,
+      onUpdate: tween => {
+        const graphic = this.wordFlash.clear(), progress = tween.getValue() ?? 0;
+        for (const [index, card] of this.cards.entries()) {
+          const phase = (progress - index / Math.max(1, this.cards.length - 1) * .35) / .65;
+          if (phase <= 0 || phase >= 1) continue;
+          const intensity = Math.sin(phase * Math.PI), inset = 2 + phase * 3;
+          const x = card.frame.x + inset, y = card.frame.y + inset;
+          graphic.fillStyle(palette.gold, intensity * .09).fillRect(x, y, CARD_WIDTH - inset * 2, CARD_HEIGHT - inset * 2);
+          graphic.lineStyle(1.5, palette.gold, intensity * .7).strokeRect(x, y, CARD_WIDTH - inset * 2, CARD_HEIGHT - inset * 2);
+        }
+      },
+      onComplete: () => { this.wordFlash.clear(); this.wordFlashTween = undefined; }
+    });
+  }
+
   destroy() {
+    this.wordFlashTween?.remove();
+    this.wordFlashTween = undefined;
     this.scene.input.off("wheel", this.onWheel);
     this.scene.input.off("pointerdown", this.onDown);
     this.scene.input.off("pointermove", this.onMove);
