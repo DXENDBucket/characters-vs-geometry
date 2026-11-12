@@ -1,0 +1,19 @@
+{
+  "desktop.ok": "OK",
+  "desktop.recovered": "O salvamento estava danificado. O último backup válido foi carregado.",
+  "desktop.saveFailed": "Não foi possível salvar o progresso. Libere espaço em disco antes de fechar o jogo.",
+  "desktop.exportSave": "Exportar salvamento do Charset",
+  "desktop.exportReplay": "Exportar replay do Charset",
+  "desktop.importSave": "Importar salvamento do Charset",
+  "desktop.importReplay": "Importar replay do Charset",
+  "desktop.saveFile": "Salvamento do Charset",
+  "desktop.replayFile": "Replay do Charset",
+  "desktop.battleSaveFailed": "Não foi possível salvar a batalha.",
+  "desktop.stayOpen": "A janela permanecerá aberta. Libere espaço em disco e tente novamente.",
+  "desktop.stillSaving": "O jogo ainda está salvando.",
+  "desktop.loseBattle": "Fechar agora pode perder a batalha atual.",
+  "desktop.keepOpen": "Manter aberto",
+  "desktop.closeWithoutSaving": "Fechar sem salvar",
+  "desktop.startupFailed": "Não foi possível iniciar o Charset",
+  "desktop.startupAdvice": "Verifique se o Steam está aberto, se sua conta possui o jogo e se o disco e o salvamento estão acessíveis. Detalhes técnicos:"
+}

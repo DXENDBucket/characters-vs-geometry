@@ -40,7 +40,7 @@ npm run desktop:dist
 
 新增文案使用固定语义键，例如 `tower.x.description`；修改译文只改对应 JSON 的值，不修改键。动态数值使用 `{rank}`、`{duration}` 等命名参数，由 `t(key, params)` 填入，不在译文中拼接逻辑。技能的 `nameKey` 和范围的 `labelKey` 也引用同一套词典。
 
-简体中文、英文、日文、俄文、西班牙语（西班牙）保持相同键和参数；繁体中文默认由简体转换，可在 `zh-TW` 对应模块中逐项覆盖，覆盖文案不会再次转换。`desktop.json` 同时供 Electron 使用，随桌面包发布。固定译名见 [本地化术语表](docs/localization-glossary.md)。
+简体中文、英文、日文、俄文、西班牙语（西班牙）、葡萄牙语（巴西）保持相同键和参数；繁体中文默认由简体转换，可在 `zh-TW` 对应模块中逐项覆盖，覆盖文案不会再次转换。`desktop.json` 同时供 Electron 使用，随桌面包发布。固定译名见 [本地化术语表](docs/localization-glossary.md)。
 
 语言只在 `src/localization/languageRegistry.json` 注册：包含显示名、日期区域、系统语言匹配规则，以及可选的词典继承和转换方式。网页和 Electron 共用该注册表；存档与回放的显示日期跟随游戏语言，原始时间戳和导出文件名不变。
 

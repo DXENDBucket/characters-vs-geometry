@@ -77,6 +77,17 @@ export const languageRegistry = {
           "priority": 0
         }
       ]
+    },
+    {
+      "id": "pt-BR",
+      "label": "Português (Brasil)",
+      "locale": "pt-BR",
+      "matches": [
+        {
+          "pattern": "^pt(?:-|$)",
+          "priority": 0
+        }
+      ]
     }
   ]
 } as const;

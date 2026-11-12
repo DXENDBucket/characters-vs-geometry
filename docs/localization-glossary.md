@@ -91,6 +91,43 @@
 | 橡皮擦 | Borrador | |
 | 图鉴 | Enciclopedia | |
 
+## 葡萄牙语（巴西）
+
+使用巴西葡语，如 `salvar`、`arquivo`、`tela`、`você`。正文允许语法变化，状态名称和数值含义保持统一。
+
+| 中文 | 葡萄牙语（巴西） | 缩写 |
+| --- | --- | --- |
+| 塔 | Torre | |
+| 字符（卡牌、资源） | Caractere | |
+| 生命值 | Pontos de vida | PV |
+| 攻击力 | Ataque | ATQ |
+| 攻速 | Velocidade de ataque | VEL. ATQ |
+| 护甲 / 法抗 | Armadura / Resistência mágica | RM |
+| 技力 | Pontos de habilidade | PH |
+| 冷却 | Recarga | REC. |
+| 有效等级 | Nível efetivo | |
+| 等级软上限 | Limites suaves de nível | |
+| 敌怪等级 | Patamar | |
+| 原始伤害 | Dano antes das reduções | |
+| 物理/法术/真实伤害 | Dano físico / mágico / verdadeiro | |
+| 全伤害减免 | Redução de todo dano | |
+| 常规攻击 / 连射 | Ataque normal / Rajada | |
+| 独立命中 | Acerto independente | |
+| 领袖 / Boss / 眷属 | Líder / Chefe / Acompanhante | |
+| 旗帜波 | Onda de bandeira | |
+| 凝滞 / 冻结 | Estase / Congelamento | |
+| 燃烧 / 反转 / 碎甲 | Queimadura / Reversão / Ruptura | |
+| 不屈 / 热忱 | Inabalável / Fervor | |
+| 力量 / 加速 | Força / Aceleração | |
+| 飞行 / 高空飞行 | Voo / Voo elevado | |
+| 无敌 | Invencibilidade | |
+| 镜像 / 共享生命 | Espelho / Vida compartilhada | |
+| 管道 / 缓存 / 输出组件 | Tubulação / Búfer / Saída | |
+| 拓扑交换 | Troca topológica | |
+| 自动升级 | Melhoria automática | AUTO |
+| 移位器 / 橡皮擦 | Deslocador / Borracha | |
+| 图鉴 | Enciclopédia | |
+
 ## 保持原样
 
 - 品牌 `Charset`、中文副标题、单词 `AXE` / `FIRE` / `Charset` 等不翻译拼写。

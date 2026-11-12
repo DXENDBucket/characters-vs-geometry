@@ -61,6 +61,18 @@ import esESTowers from "./catalogs/es-ES/towers.json";
 import esESTutorial from "./catalogs/es-ES/tutorial.json";
 import esESUi from "./catalogs/es-ES/ui.json";
 import esESWords from "./catalogs/es-ES/words.json";
+import ptBRBosses from "./catalogs/pt-BR/bosses.json";
+import ptBRCards from "./catalogs/pt-BR/cards.json";
+import ptBRCommon from "./catalogs/pt-BR/common.json";
+import ptBRDesktop from "./catalogs/pt-BR/desktop.json";
+import ptBREncyclopedia from "./catalogs/pt-BR/encyclopedia.json";
+import ptBREnemies from "./catalogs/pt-BR/enemies.json";
+import ptBRMechanics from "./catalogs/pt-BR/mechanics.json";
+import ptBRRanges from "./catalogs/pt-BR/ranges.json";
+import ptBRTowers from "./catalogs/pt-BR/towers.json";
+import ptBRTutorial from "./catalogs/pt-BR/tutorial.json";
+import ptBRUi from "./catalogs/pt-BR/ui.json";
+import ptBRWords from "./catalogs/pt-BR/words.json";
 
 const zhCN = { ...zhCNBosses, ...zhCNCards, ...zhCNCommon, ...zhCNDesktop, ...zhCNEncyclopedia, ...zhCNEnemies, ...zhCNMechanics, ...zhCNRanges, ...zhCNTowers, ...zhCNTutorial, ...zhCNUi, ...zhCNWords };
 
@@ -74,7 +86,9 @@ const ru = { ...ruBosses, ...ruCards, ...ruCommon, ...ruDesktop, ...ruEncycloped
 
 const esES = { ...esESBosses, ...esESCards, ...esESCommon, ...esESDesktop, ...esESEncyclopedia, ...esESEnemies, ...esESMechanics, ...esESRanges, ...esESTowers, ...esESTutorial, ...esESUi, ...esESWords };
 
+const ptBR = { ...ptBRBosses, ...ptBRCards, ...ptBRCommon, ...ptBRDesktop, ...ptBREncyclopedia, ...ptBREnemies, ...ptBRMechanics, ...ptBRRanges, ...ptBRTowers, ...ptBRTutorial, ...ptBRUi, ...ptBRWords };
+
 export type MessageKey = keyof typeof en;
 export type MessageCatalog = Readonly<Record<MessageKey, string>>;
-export const catalogOverrides: Readonly<Record<Language, Partial<MessageCatalog>>> = { "zh-CN": zhCN, "zh-TW": zhTW, "en": en, "ja": ja, "ru": ru, "es-ES": esES };
-export const messageCatalogs: Readonly<Record<Language, MessageCatalog>> = { "zh-CN": { ...zhCN }, "zh-TW": { ...zhCN, ...zhTW }, "en": { ...en }, "ja": { ...ja }, "ru": { ...ru }, "es-ES": { ...esES } };
+export const catalogOverrides: Readonly<Record<Language, Partial<MessageCatalog>>> = { "zh-CN": zhCN, "zh-TW": zhTW, "en": en, "ja": ja, "ru": ru, "es-ES": esES, "pt-BR": ptBR };
+export const messageCatalogs: Readonly<Record<Language, MessageCatalog>> = { "zh-CN": { ...zhCN }, "zh-TW": { ...zhCN, ...zhTW }, "en": { ...en }, "ja": { ...ja }, "ru": { ...ru }, "es-ES": { ...esES }, "pt-BR": { ...ptBR } };

@@ -20,7 +20,7 @@ try {
     dialog.showSaveDialog = async (_window, options) => { globalThis.localeDialogs.push(options); return { canceled: true }; };
     dialog.showOpenDialog = async (_window, options) => { globalThis.localeDialogs.push(options); return { canceled: true, filePaths: [] }; };
   });
-  for (const language of ["zh-CN", "en", "zh-TW", "ja", "ru", "es-ES"]) {
+  for (const language of ["zh-CN", "en", "zh-TW", "ja", "ru", "es-ES", "pt-BR"]) {
     await page.evaluate(async language => {
       const bridge = window.charsetDesktop;
       await bridge.setLanguage(language);
@@ -34,7 +34,8 @@ try {
     "匯出 Charset 存檔", "匯入 Charset 存檔", "匯出 Charset 回放", "匯入 Charset 回放",
     "Charsetのセーブを書き出す", "Charsetのセーブを読み込む", "Charsetのリプレイを書き出す", "Charsetのリプレイを読み込む",
     "Экспорт сохранения Charset", "Импорт сохранения Charset", "Экспорт повтора Charset", "Импорт повтора Charset",
-    "Exportar partida de Charset", "Importar partida de Charset", "Exportar repetición de Charset", "Importar repetición de Charset"]);
+    "Exportar partida de Charset", "Importar partida de Charset", "Exportar repetición de Charset", "Importar repetición de Charset",
+    "Exportar salvamento do Charset", "Importar salvamento do Charset", "Exportar replay do Charset", "Importar replay do Charset"]);
   assert.equal(dialogs[0].filters[0].name, "Charset 存档");
   await page.evaluate(async () => {
     await window.charsetDesktop.writeProfile({ "characters-vs-geometry-language": "zh-CN" });

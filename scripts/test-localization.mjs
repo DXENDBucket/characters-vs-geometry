@@ -263,7 +263,7 @@ test("non-English language choices round-trip save archives", () => {
       getItem: k => values.get(k) ?? null, setItem: (k, v) => values.set(k, v), removeItem: k => values.delete(k) };
   };
   const from = storage(), to = storage();
-  for (const language of ["zh-TW", "ja", "ru", "es-ES"]) {
+  for (const language of ["zh-TW", "ja", "ru", "es-ES", "pt-BR"]) {
     from.setItem("characters-vs-geometry-language", language);
     archive.importSaveArchive(archive.exportSaveArchive(from), to);
     assert.equal(to.getItem("characters-vs-geometry-language"), language);
@@ -337,23 +337,29 @@ test("Russian covers every module, keeps terminology, symbols and localized nati
   assert.equal(t("menu.singlePlayer"), "SINGLE PLAYER");
 });
 
-test("Spanish (Spain) keeps complete translations, terminology, values, locale detection and native dialogs", () => {
-  const es = dictionaries["es-ES"];
+for (const config of [
+  { id: "es-ES", name: "Spanish (Spain)", locales: ["es", "es-ES", "es_ES"], singlePlayer: "UN JUGADOR",
+    sp: "Puntos de habilidad (PH)", incitement: "Orden: Incitación", support: "Orden: Apoyo", exportSave: "Exportar partida de Charset", shared: [] },
+  { id: "pt-BR", name: "Portuguese (Brazil)", locales: ["pt", "pt-BR", "pt_BR"], singlePlayer: "UM JOGADOR",
+    sp: "Pontos de habilidade (PH)", incitement: "Comando: Incitação", support: "Comando: Suporte", exportSave: "Exportar salvamento do Charset",
+    shared: ["desktop.ok", "menu.replays", "button.menu", "button.superDebugDamage", "settings.audioUi", "difficulty.9", "connection.idle"] }
+]) test(`${config.name} keeps complete translations, terminology, values, locale detection and native dialogs`, () => {
+  const catalog = dictionaries[config.id];
   const shared = new Set(["common.autoRecovery", "format.supplement", "format.listSeparator", "format.laneSeparator",
     "enemy.dollar", "enemy.dollar2", "enemy.dollar3", "enemy.rankedName", "towers.manual", "app.title",
-    "menu.subtitle", "button.autoUpgrade", "label.base", "difficulty.3"]);
+    "menu.subtitle", "button.autoUpgrade", "label.base", "difficulty.3", ...config.shared]);
   const numbers = value => (value.replace(/\{\w+\}/g, "").match(/\d+(?:\.\d+)?/g) ?? []).sort();
-  for (const [key, value] of Object.entries(es)) {
+  for (const [key, value] of Object.entries(catalog)) {
     if (!shared.has(key)) assert.notEqual(value, dictionaries.en[key], `Untranslated: ${key}`);
     if (key !== "menu.subtitle") assert.doesNotMatch(value, /\p{Script=Han}|\p{Script=Cyrillic}|\p{Script=Hiragana}|\p{Script=Katakana}/u, key);
     assert.deepEqual(numbers(value), numbers(dictionaries.en[key]), `Changed values: ${key}`);
   }
-  setLanguage("es-ES");
-  assert.equal(t("menu.singlePlayer"), "UN JUGADOR");
+  setLanguage(config.id);
+  assert.equal(t("menu.singlePlayer"), config.singlePlayer);
   assert.equal(t("label.hp"), "PV"); assert.equal(t("label.atk"), "ATQ"); assert.equal(t("label.mr"), "RM");
-  assert.equal(t("mechanic.sp.title"), "Puntos de habilidad (PH)");
-  assert.equal(t("skill.enemy.incitement.name"), "Orden: Incitación");
-  assert.equal(t("skill.enemy.support.name"), "Orden: Apoyo");
+  assert.equal(t("mechanic.sp.title"), config.sp);
+  assert.equal(t("skill.enemy.incitement.name"), config.incitement);
+  assert.equal(t("skill.enemy.support.name"), config.support);
   assert.match(t("coop.room", { code: "{count}", count: 2, max: 4 }), /\{count\}/);
   const before = JSON.stringify(allCardDefinitions);
   for (const card of allCardDefinitions) {
@@ -362,9 +368,9 @@ test("Spanish (Spain) keeps complete translations, terminology, values, locale d
   assert.equal(JSON.stringify(allCardDefinitions), before);
   const { languageForLocale } = load("src/localization/languages.ts");
   const { createDesktopLocale } = createRequire(import.meta.url)("../electron/locale.cjs");
-  for (const locale of ["es", "es-ES", "es_ES"]) {
-    assert.equal(languageForLocale(locale), "es-ES");
-    assert.equal(createDesktopLocale(locale).text("exportSave"), "Exportar partida de Charset");
+  for (const locale of config.locales) {
+    assert.equal(languageForLocale(locale), config.id);
+    assert.equal(createDesktopLocale(locale).text("exportSave"), config.exportSave);
   }
   setLanguage("en");
 });
