@@ -51,6 +51,46 @@
 | 橡皮擦 | Eraser | Ластик | |
 | 图鉴 | Encyclopedia | Справочник | |
 
+## 西班牙语（西班牙）
+
+使用西班牙用语，例如 `coste`、`casilla`、`ordenador`；界面用简洁的单数指令。正文可按语法变形，同一状态不混用译名。
+
+| 中文 | 西班牙语 | 缩写 |
+| --- | --- | --- |
+| 塔 | Torre | |
+| 字符（卡牌、资源） | Carácter | |
+| 生命值 | Puntos de vida | PV |
+| 攻击力 | Ataque | ATQ |
+| 攻速 | Velocidad de ataque | VEL. ATQ |
+| 护甲 | Armadura | |
+| 法术抗性 | Resistencia mágica | RM |
+| 技力 | Puntos de habilidad | PH |
+| 冷却 | Recarga | REC. |
+| 有效等级 | Nivel efectivo | |
+| 等级软上限 | Umbrales de crecimiento | |
+| 原始伤害 | Daño antes de reducciones | |
+| 物理/法术/真实伤害 | Daño físico / mágico / verdadero | |
+| 全伤害减免 | Reducción de todo daño | |
+| 常规攻击 | Ataque normal | |
+| 连射/连发 | Salva | |
+| 独立命中 | Impacto independiente | |
+| 领袖 / Boss / 眷属 | Líder / Jefe / Acompañante | |
+| 旗帜波 | Oleada de bandera | |
+| 凝滞 / 冻结 | Estasis / Congelación | |
+| 燃烧 / 反转 / 碎甲 | Quemadura / Inversión / Fractura | |
+| 不屈 / 热忱 | Tenacidad / Fervor | |
+| 力量 / 加速 | Fuerza / Celeridad | |
+| 飞行 / 高空飞行 | Vuelo / Vuelo elevado | |
+| 无敌 | Invencibilidad | |
+| 镜像 | Espejo | |
+| 共享生命 | Vida compartida | |
+| 管道 / 缓存 / 输出组件 | Conductos / Búfer / Salida | |
+| 拓扑交换 | Cambio topológico | |
+| 自动升级 | Mejora automática | AUTO |
+| 移位器 | Desplazador | |
+| 橡皮擦 | Borrador | |
+| 图鉴 | Enciclopedia | |
+
 ## 保持原样
 
 - 品牌 `Charset`、中文副标题、单词 `AXE` / `FIRE` / `Charset` 等不翻译拼写。

@@ -9,6 +9,7 @@ export function createLanguageSelect(scene: Phaser.Scene, onChange: (language: L
   select.setAttribute("aria-label", t("settings.language"));
   for (const language of LANGUAGES) {
     const option = document.createElement("option");
+    option.lang = language.id;
     option.value = language.id; option.textContent = language.label;
     select.append(option);
   }

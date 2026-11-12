@@ -38,7 +38,13 @@ try {
       assert.equal(await page.locator("#charset-language").inputValue(), choice);
       assert.equal(await page.evaluate(() => localStorage.getItem("characters-vs-geometry-language")), choice);
       assert.equal(await page.locator("html").getAttribute("lang"), choice);
-      if (choice === "ru") assert.match(await page.locator("#charset-language").evaluate(el => getComputedStyle(el).fontFamily), /Arial/);
+      assert.match(await page.locator("#charset-language").evaluate(el => getComputedStyle(el).fontFamily), /Arial/);
+      const russianOption = await page.locator('#charset-language option[value="ru"]').evaluate(el => ({
+        lang: el.lang, font: getComputedStyle(el).fontFamily, spacing: getComputedStyle(el).letterSpacing
+      }));
+      assert.equal(russianOption.lang, "ru");
+      assert.match(russianOption.font, /Arial/);
+      assert(["0px", "normal"].includes(russianOption.spacing));
     }
     await page.locator("#charset-language").focus();
     await page.keyboard.press("Escape");
@@ -93,7 +99,7 @@ try {
       for (const m of measurements) assert(m.width <= 92.1 && m.height <= 40.1, JSON.stringify(m));
       await page.screenshot({ path: `logs/localization-cards-${language}-${category}.png` });
     }
-    if (["ja", "ru"].includes(language)) {
+    if (["ja", "ru", "es-ES"].includes(language)) {
       await start("MainMenuScene");
       if (language === "ru") {
         const fonts = await page.evaluate(() => {

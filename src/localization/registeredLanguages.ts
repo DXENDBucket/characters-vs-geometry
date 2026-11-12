@@ -66,6 +66,17 @@ export const languageRegistry = {
           "priority": 0
         }
       ]
+    },
+    {
+      "id": "es-ES",
+      "label": "Español (España)",
+      "locale": "es-ES",
+      "matches": [
+        {
+          "pattern": "^es(?:-|$)",
+          "priority": 0
+        }
+      ]
     }
   ]
 } as const;

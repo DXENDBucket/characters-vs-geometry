@@ -1,0 +1,19 @@
+{
+  "desktop.ok": "Aceptar",
+  "desktop.recovered": "La partida guardada estaba dañada. Se ha cargado la última copia de seguridad válida.",
+  "desktop.saveFailed": "No se ha podido guardar el progreso. Libera espacio en disco antes de cerrar el juego.",
+  "desktop.exportSave": "Exportar partida de Charset",
+  "desktop.exportReplay": "Exportar repetición de Charset",
+  "desktop.importSave": "Importar partida de Charset",
+  "desktop.importReplay": "Importar repetición de Charset",
+  "desktop.saveFile": "Partida de Charset",
+  "desktop.replayFile": "Repetición de Charset",
+  "desktop.battleSaveFailed": "No se ha podido guardar la batalla.",
+  "desktop.stayOpen": "La ventana seguirá abierta. Libera espacio en disco y vuelve a intentarlo.",
+  "desktop.stillSaving": "El juego aún no ha terminado de guardar.",
+  "desktop.loseBattle": "Si cierras ahora, podrías perder la batalla actual.",
+  "desktop.keepOpen": "Mantener abierto",
+  "desktop.closeWithoutSaving": "Cerrar sin guardar",
+  "desktop.startupFailed": "No se ha podido iniciar Charset",
+  "desktop.startupAdvice": "Comprueba que Steam esté abierto, que tu cuenta tenga el juego y que el disco y la partida guardada sean accesibles. Detalles técnicos:"
+}
