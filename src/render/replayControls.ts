@@ -11,7 +11,8 @@ export class ReplayControls {
   speed = 1;
   private finished = false;
 
-  constructor(private readonly restart: () => void, private readonly exit: () => void) {
+  constructor(private readonly restart: () => void, private readonly exit: () => void,
+    private readonly menu: { open: () => void; isOpen: () => boolean }) {
     this.root.className = "replay-controls"; this.root.setAttribute("role", "toolbar"); this.root.setAttribute("aria-label", t("menu.replays"));
     this.button(ArrowLeft, t("replay.exit"), exit);
     this.toggle = this.button(Pause, t("replay.pause"), () => this.togglePause());
@@ -36,6 +37,8 @@ export class ReplayControls {
     this.toggle.title = t(this.paused ? "replay.play" : "replay.pause"); this.toggle.setAttribute("aria-label", this.toggle.title);
   }
 
+  setModalOpen(open: boolean) { this.root.inert = open; }
+
   update(tick: number, end: number, finished: boolean) {
     if (finished && !this.finished) {
       this.toggle.replaceChildren(createElement(RotateCcw, { width: 18, height: 18 }));
@@ -47,7 +50,12 @@ export class ReplayControls {
 
   destroy() { this.root.remove(); window.removeEventListener("keydown", this.key, true); }
   private readonly key = (event: KeyboardEvent) => {
-    if (event.code === "Escape") { event.preventDefault(); event.stopImmediatePropagation(); this.exit(); return; }
+    if (this.menu.isOpen()) return;
+    if (event.code === "Escape") {
+      event.preventDefault(); event.stopImmediatePropagation();
+      if (!event.repeat) this.menu.open();
+      return;
+    }
     if (event.target instanceof HTMLSelectElement || event.target instanceof HTMLButtonElement) return;
     event.stopImmediatePropagation();
     if (event.repeat) return;

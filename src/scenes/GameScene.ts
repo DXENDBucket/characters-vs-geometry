@@ -371,7 +371,8 @@ export class GameScene extends Phaser.Scene {
   private menuOpen = false;
   private battleSettingsOpen = false;
   private reselectOpen = false;
-  private get localModalPausesBattle() { return this.session.policy.pauseOnLocalModal && (this.menuOpen || this.reselectOpen); }
+  private get pauseOnLocalModal() { return !!this.playback || this.session.policy.pauseOnLocalModal; }
+  private get localModalPausesBattle() { return this.pauseOnLocalModal && (this.menuOpen || this.reselectOpen); }
   private get reselection() { return this.playerView.loadout.reselection; }
   private get extraction() { return this.playerView.resources.extraction; }
   private reselectShade?: Phaser.GameObjects.Rectangle;
@@ -604,7 +605,7 @@ export class GameScene extends Phaser.Scene {
           this.pauseMenu.show();
         } });
       },
-      restart: () => { if (this.session.replica) return; navigateToScene(this, this.sys.settings.key, {
+      restart: () => { if (this.playback) { this.restartReplay(); return; } if (this.session.replica) return; navigateToScene(this, this.sys.settings.key, {
         levelId: this.levelId,
         chapterId: this.chapterId,
         selectedCards: [...this.world.loadout.ids], viewActorId: this.playerView.actorId,
@@ -650,8 +651,9 @@ export class GameScene extends Phaser.Scene {
     window.addEventListener("pagehide", this.saveOnPageHide);
     this.replayRecordReady = true;
     if (this.playback) {
-      this.replayControls = new ReplayControls(() => navigateToScene(this, this.sys.settings.key, { replay: this.playback, viewActorId: this.playerView.actorId, persistProgress: false }),
-        () => this.handleOverlayAction());
+      this.replayControls = new ReplayControls(() => this.restartReplay(), () => this.handleOverlayAction(), {
+        open: () => this.openPauseMenu(), isOpen: () => this.menuOpen
+      });
     }
     bindBattleAudio(this, !!this.levelConfig.bossKind, () => ({
       paused: this.battlePaused || this.menuOpen || this.reselectOpen || !!this.replayControls?.paused,
@@ -1838,22 +1840,27 @@ export class GameScene extends Phaser.Scene {
     return state;
   }
 
+  private restartReplay() {
+    navigateToScene(this, this.sys.settings.key, { replay: this.playback, viewActorId: this.playerView.actorId, persistProgress: false });
+  }
+
   private openPauseMenu() {
-    if (this.playback) { this.replayControls?.togglePause(); return; }
     if (this.menuOpen || this.reselectOpen) return;
     soundPlayer.stop("battle");
     this.menuOpen = true;
+    this.replayControls?.setModalOpen(true);
     this.autoUpgradeReserveInputFocused = false;
     this.ui.pauseMenuTooltip.setVisible(false);
     this.clearPlacementGhosts();
-    if (this.session.policy.pauseOnLocalModal) this.scene.pause();
+    if (this.pauseOnLocalModal) this.scene.pause();
     this.pauseMenu.show();
   }
 
   private closePauseMenu() {
+    this.replayControls?.setModalOpen(false);
     this.pauseMenu.hide();
     this.menuOpen = false;
-    if (this.session.policy.pauseOnLocalModal) this.scene.resume();
+    if (this.pauseOnLocalModal) this.scene.resume();
     this.syncPlacementGhost(this.input.activePointer);
   }
 
