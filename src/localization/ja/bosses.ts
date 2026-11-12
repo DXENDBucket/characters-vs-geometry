@@ -5,7 +5,7 @@ export const bossesJa: Record<string, string> = {
   "Passive / event": "パッシブ・イベント",
   "Trigger / recovery": "発動・回復条件",
   "Phase rules": "段階の規則",
-  "P{0} · Baseline damage reduction {1}%. Transitions clear enemies and return the Boss to its entry position without resetting waves or weight growth. P4 is the final gold bar.": "第{0}段階 · 常時ダメージ軽減{1}%。移行時は敵を消去してボスを登場位置へ戻すが、ウェーブ数と重みの増加はリセットしない。第4段階が最後の金色バー。",
+  "P{0} (Baseline damage reduction {1}%). Transitions clear enemies and return the Boss to its entry position without resetting waves or weight growth. P4 is the final gold bar.": "第{0}段階（常時ダメージ軽減{1}%）。移行時は敵を消去してボスを登場位置へ戻すが、ウェーブ数と重みの増加はリセットしない。第4段階が最後の金色バー。",
   "Promotes 3 eligible minions of rank {0} or lower; highest rank first, then nearest. Circles cap at IV.": "レベル{0}以下の通常敵3体を昇格。高レベル、次に近い敵を優先。円はIVまで。",
   "Full SP and at least 3 eligible targets": "SP満タン、かつ適合する対象が3体以上",
   "Summons a rank {0} Square in each lane of the column ahead.": "前方の列の各行にレベル{0}の正方形を召喚。",

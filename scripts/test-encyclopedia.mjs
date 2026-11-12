@@ -229,7 +229,7 @@ test("attack previews retain actual multipliers, simultaneous shots, volley hit 
   setLanguage("zh-CN");
   assert.equal(towerPreviewStats(card("V"), 2).attackPower, 680);
   assert.match(values(sections("V", 2)[0]), /3060.*450% ATK/);
-  assert.match(values(sections("E", 6)[0]), /5 连发 × 3 发／次 · 各发判定 2\/1\/1\/1\/1/);
+  assert.match(values(sections("E", 6)[0]), /5 连发 × 3 发／次（各发判定 2\/1\/1\/1\/1）/);
   assert.match(values(sections("x")[0]), /4 发／次/);
   assert.match(values(sections("x")[0]), /130/);
   assert.match(values(sections("r")[1]), /1000.*250% ATK/);
@@ -254,6 +254,32 @@ test("SP skills distinguish initial charge, cost, duration, regeneration and hea
   const { GUARDIAN_TOWER_HEAL_RATIO } = load("src/config.ts");
   assert.match(values(heal), new RegExp(`${Math.round(5400 * GUARDIAN_TOWER_HEAL_RATIO)} HP`));
   assert.match(values(heal), /小 h 生命上限/);
+});
+
+test("encyclopedia supplements use parentheses and independent growth facts use separate lines", () => {
+  const { enemyEncyclopediaEntries } = load("src/encyclopedia.ts");
+  const { enemyDetailSections } = load("src/enemyEncyclopediaDetails.ts");
+  const { bossDetailSections } = load("src/bossEncyclopediaDetails.ts");
+  const { wordEncyclopediaEntries } = load("src/wordEncyclopedia.ts");
+  const { detailAttackSpeed } = load("src/encyclopediaSections.ts");
+  for (const language of ["zh-CN", "zh-TW", "en", "ja"]) {
+    setLanguage(language);
+    for (const definition of cardDefinitions) assert.doesNotMatch(JSON.stringify(sections(definition.id, 6)), /·/);
+    for (const entry of enemyEncyclopediaEntries()) {
+      if (entry.enemyKind) assert.doesNotMatch(JSON.stringify(enemyDetailSections(entry.enemyKind, entry.description)), /·/);
+      if (entry.icon) assert.doesNotMatch(JSON.stringify(bossDetailSections(entry.icon, 1)), /·/);
+    }
+    assert.doesNotMatch(JSON.stringify(wordEncyclopediaEntries()), /·/);
+  }
+  setLanguage("zh-CN");
+  assert.equal(detailAttackSpeed(60, 1000), "60（1s / 次）");
+  assert.equal(sections("A")[0].fields.find(field => field.label === "单次效果").value, "400 物理（100% ATK）");
+  assert.equal(sections("Q")[0].fields.find(field => field.label === "附加状态").value, "凝滞（1s）");
+  assert.equal(sections("h").find(section => section.tone === "skill").tag, "技力技能（自动触发）");
+  const growth = enemyDetailSections("triangle", "").find(section => section.title === "等级与出场").fields[0].value;
+  assert.match(growth, /移速倍率.*\n权重/);
+  setLanguage("en");
+  assert.equal(detailAttackSpeed(60, 1000), "60 (1s per attack)");
 });
 
 test("auras and range diagrams use distinct centered areas and stacking rules", () => {

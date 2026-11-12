@@ -57,7 +57,7 @@ export function wordEncyclopediaEntries(): EncyclopediaEntry[] {
   const zh = getLanguage().startsWith("zh");
   return [...wordDefinitions].sort((a, b) => a.word < b.word ? -1 : a.word > b.word ? 1 : 0).map(definition => ({
     id: `word:${definition.word}`, word: definition.word, title: definition.word,
-    lines: [zh ? "连续排列 · 横向 / 纵向 / 对角线" : j("Consecutive letters · row / column / diagonal"),
+    lines: [zh ? "连续排列（横向 / 纵向 / 对角线）" : j("Consecutive letters (row / column / diagonal)"),
       definition.caseSensitive ? (zh ? "区分大小写" : j("Case-sensitive")) : (zh ? "不区分大小写" : j("Case-insensitive")),
       definition.maxActive === undefined ? (zh ? "可同时激活多组；同一座塔不重复获得同词效果。" : j("Multiple formations can be active; each tower receives the same word only once."))
         : (zh ? `全场最多激活 ${definition.maxActive} 组。其余按组成顺序等待，生效组合消失后由最早仍完整的等待组合接替。` : j("Up to {0} active formations. Others wait in formation order; the earliest intact waiting word takes over when an active word disappears.", [definition.maxActive]))],

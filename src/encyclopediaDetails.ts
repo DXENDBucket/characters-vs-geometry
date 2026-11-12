@@ -8,7 +8,7 @@ import { attackIntervalMs } from "./game/attackSpeed";
 import { getProjectilePattern } from "./game/cardAttackConfigs";
 import { towerRanges } from "./data/towerRanges";
 import { detailRange, type DetailRange } from "./encyclopediaRanges";
-import { skillChargeFields, sortDetailSections, type DetailField, type DetailSection } from "./encyclopediaSections";
+import { detailAttackSpeed, detailSupplement, skillChargeFields, sortDetailSections, type DetailField, type DetailSection } from "./encyclopediaSections";
 export type { DetailField, DetailSection } from "./encyclopediaSections";
 import { isMaxHpUpgradeable, scaledByEffectiveUpgrades, upgradedAttackMultiplier, volleyShotCount, effectiveLevelForLevel } from "./game/upgrades";
 import { volleyHitsAt, volleyTimingCount } from "./game/volley";
@@ -39,7 +39,7 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
   const id = card.id, stats = towerPreviewStats(card, level);
   const damage = stats.attackPower * stats.attackMultiplier;
   const damageType = card.damageType === "physical" ? l("物理", j("physical")) : card.damageType === "true" ? l("真实", j("true")) : l("法术", j("magic"));
-  const damageValue = `${n(damage)} ${damageType} · ${n(stats.attackMultiplier * 100)}% ATK`;
+  const damageValue = detailSupplement(`${n(damage)} ${damageType}`, `${n(stats.attackMultiplier * 100)}% ATK`);
   const ranges = towerRanges(card);
   const regular: DetailSection = { title: l("常规攻击", j("Regular attack")), tag: l("自动", j("Automatic")), tone: "attack", fields: [] };
   const sections: DetailSection[] = [regular];
@@ -50,7 +50,7 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
     const hits = volleyShotCount(id, level), timings = volleyTimingCount(hits);
     const pattern = getProjectilePattern(id);
     const bullets = id === "x" ? 4 : pattern?.shots.length ?? 1;
-    regular.title = healing ? l("常规行动 · 治疗", j("Regular action · Healing")) : production ? l("常规行动 · 生产", j("Regular action · Production"))
+    regular.title = healing ? l("常规行动（治疗）", j("Regular action (Healing)")) : production ? l("常规行动（生产）", j("Regular action (Production)"))
       : utility ? l("常规行动", j("Regular action")) : regular.title;
     let targeting = l("范围内有可攻击目标时发动", j("Requires an attackable target in range"));
     if (id === "V") targeting = l("远程优先 → 最终攻击力最高 → 最近", j("Ranged first > highest final ATK > nearest"));
@@ -59,7 +59,7 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
     if (production || id === "T") targeting = l("不需要目标", j("No target required"));
     if (id === "s") targeting = l("自身前方最近的可部署空格", j("Nearest deployable empty cell ahead"));
     if (id === "N" || id === "q") targeting = l("自身阻挡的敌怪", j("Enemies blocked by this tower"));
-    let effect = healing ? `${n(damage)} HP · ${n(stats.attackMultiplier * 100)}% ATK` : damageValue;
+    let effect = healing ? detailSupplement(`${n(damage)} HP`, `${n(stats.attackMultiplier * 100)}% ATK`) : damageValue;
     if (production) effect = `${scaledByEffectiveUpgrades(card.produceAmount ?? 0, level)} ` + l("字符", j("characters"));
     if (utility) effect = id === "s" ? l(`生成等级 ${level} 的小 a`, j("Create level {0} a", [level])) : id === "T" ? l(`自损 ${card.selfDamage} 真实伤害`, j("{0} true self-damage", [card.selfDamage])) : l("位移／存储，不造成攻击伤害", j("Displacement / storage, no attack damage"));
     let hitMode = card.splashRadius ? l(`半径 ${n(card.splashRadius / CELL_WIDTH)} 格范围，距离衰减`, j("{0}-cell radius, distance falloff", [n(card.splashRadius / CELL_WIDTH)])) : l("单体", j("Single target"));
@@ -71,17 +71,17 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
     regular.ranges = ranges.attack ? [detailRange(ranges.attack)] : [];
     if (ranges.impact) regular.ranges.push(detailRange(ranges.impact, l("命中范围", j("Impact area"))));
     regular.fields = [field("目标规则", j("Targeting"), targeting),
-      field("攻击速度", j("Attack speed"), `${n(card.attackSpeed)} · ${seconds(attackIntervalMs(card.attackSpeed))}`),
+      field("攻击速度", j("Attack speed"), detailAttackSpeed(card.attackSpeed, attackIntervalMs(card.attackSpeed))),
       field("单次效果", j("Per hit"), effect),
       field("发射与判定", j("Volley / hits"), utility || production ? l("每周期一次", j("Once per cycle"))
-        : `${timings} ` + l("连发", j("shots per volley")) + ` × ${bullets} ` + l(healing ? "次治疗" : "发／次", healing ? j("heals per shot") : j("projectiles per shot")) + ` · ` + l("各发判定 ", j("hits per shot ")) + Array.from({ length: timings }, (_, i) => volleyHitsAt(hits, i)).join("/")),
+        : detailSupplement(`${timings} ` + l("连发", j("shots per volley")) + ` × ${bullets} ` + l(healing ? "次治疗" : "发／次", healing ? j("heals per shot") : j("projectiles per shot")), l("各发判定 ", j("hits per shot ")) + Array.from({ length: timings }, (_, i) => volleyHitsAt(hits, i)).join("/"))),
       field("命中方式", j("Resolution"), utility || production ? "/" : hitMode)];
     regular.description = description;
     if (id === "e" || id === "g") regular.description = l("每次治疗覆盖范围内所有受伤塔，包括自身与负生命状态的塔。", j("Each pulse heals all injured towers in range, including self and towers with negative HP."));
     if (id === "z") regular.description = l("穿透至首个有法抗的敌怪。命中扣除目标各技能 1 技力，不中断已开启技能；Boss 只受伤害，不被扣技力。", j("Pierces through the first magic-resistant enemy. Each hit drains 1 SP from each skill without interrupting active skills; Bosses take damage but lose no SP."));
     if (id === "T") regular.description = l("无论因何原因消失，清除范围内所有弹幕和抛射体。", j("On removal for any reason, clears all projectiles and mortars in its area."));
     if (id === "x") regular.fields.push(field("对地修正", j("Ground modifier"), l(`非飞行目标伤害 -35%：每颗 ${n(damage * .65)}`, j("-35% vs non-Flying targets: {0} per shot", [n(damage * .65)]))));
-    if (card.projectileDebuff) regular.fields.push(field("附加状态", j("On-hit status"), l(card.projectileDebuff === "sunder" ? "碎甲" : "凝滞", card.projectileDebuff === "sunder" ? j("Sunder") : j("Stasis")) + ` · ${seconds(card.projectileDebuffDuration ?? 0)}`));
+    if (card.projectileDebuff) regular.fields.push(field("附加状态", j("On-hit status"), detailSupplement(l(card.projectileDebuff === "sunder" ? "碎甲" : "凝滞", card.projectileDebuff === "sunder" ? j("Sunder") : j("Stasis")), seconds(card.projectileDebuffDuration ?? 0))));
     if (card.skillDrainOnHit) regular.fields.push(field("技力削减", j("SP drain"), `${card.skillDrainOnHit} / ` + l("技能，Boss 除外", j("skill, excluding Bosses"))));
   } else {
     regular.tag = l("无", j("None"));
@@ -104,10 +104,10 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
     const fields = [...skillChargeFields(towerSkillCharge(skill, level)),
       field("选定目标", j("Target selection"), skill.requiresTarget ? l("手动选定", j("Manual targeting")) : l("无需手动选定", j("No manual targeting")))];
     if (skill.maxCharges) fields.push(field("最大储存次数", j("Stored charges"), `${skill.maxCharges}`));
-    if (id === "y") fields.push(field("燃烧强度", j("Burn strength"), `${n(damage)} / s · ${n(stats.attackMultiplier * 100)}% ATK`),
+    if (id === "y") fields.push(field("燃烧强度", j("Burn strength"), detailSupplement(`${n(damage)} / s`, `${n(stats.attackMultiplier * 100)}% ATK`)),
       field("燃烧持续", j("Burn duration"), "5s"), field("同球同目标命中间隔", j("Per-ball target interval"), "0.75s"));
-    if (id === "S") fields.push(field("每发伤害", j("Per shell"), damageValue), field("连发", j("Volley"), `${SPELL_MORTAR_SHOT_COUNT} · ${seconds(SPELL_MORTAR_SHOT_INTERVAL)}`));
-    if (id === "h") fields.push(field("每目标治疗量", j("Healing per target"), `${Math.round(stats.maxHp * GUARDIAN_TOWER_HEAL_RATIO)} HP · ` + l(`小 h 生命上限的 ${GUARDIAN_TOWER_HEAL_RATIO * 100}%`, j("{0}% of h's max HP", [GUARDIAN_TOWER_HEAL_RATIO * 100]))));
+    if (id === "S") fields.push(field("每发伤害", j("Per shell"), damageValue), field("连发", j("Volley"), detailSupplement(`${SPELL_MORTAR_SHOT_COUNT}`, l(`间隔 ${seconds(SPELL_MORTAR_SHOT_INTERVAL)}`, j("Interval {0}", [seconds(SPELL_MORTAR_SHOT_INTERVAL)])))));
+    if (id === "h") fields.push(field("每目标治疗量", j("Healing per target"), detailSupplement(`${Math.round(stats.maxHp * GUARDIAN_TOWER_HEAL_RATIO)} HP`, l(`小 h 生命上限的 ${GUARDIAN_TOWER_HEAL_RATIO * 100}%`, j("{0}% of h's max HP", [GUARDIAN_TOWER_HEAL_RATIO * 100])))));
     const effects: Partial<Record<typeof id, string>> = {
       w: l("最多储存两次，每次点击消耗一次。自身进入飞行状态，不再阻挡地面敌人，改为阻挡普通飞行敌人。无法阻挡高空飞行。巡空期间暂停回技；升级会清空技力并结束飞行。", j("Stores up to two charges; each click spends one. Becomes Flying: blocks regular Flying enemies instead of ground enemies. Cannot block High Flight. Recovery pauses during patrol. Upgrading clears SP and ends flight.")),
       "y": l("每满5技力储存一次，最多7次。点击释放全部已存次数，生成等数量火球，等角度环绕旋转。3秒扩张到半径2.5格，保持3秒，再用3秒收回。每颗火球对同一目标每0.75秒可再命中，分别施加独立燃烧，不刷新旧燃烧。燃烧无来源，不触发命中单词；无法命中高空飞行、潜地、装载中或无敌目标。期间继续充能，结束后才可再次释放。每级增加80%基础燃烧倍率；升级清空储存，不中断已释放火环。", j("Every 5 SP stores one charge, up to seven. Click to spend all charges and summon equally spaced orbiting fireballs. Expands to 2.5 cells over 3s, holds for 3s, then retracts over 3s. Each ball can hit a target again after 0.75s, adding an independent burn instead of refreshing it. Source-free burning cannot trigger word on-hit effects. Cannot hit high-flying, burrowed, carried or invincible targets. Charging continues; recasting waits for the ring to finish. Upgrades add 80% of the base burn multiplier and clear stored charges without interrupting an existing ring.")),
@@ -118,7 +118,7 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
     };
     const skillRanges = ranges.skill ? [detailRange(ranges.skill)] : [];
     if (ranges.impact) skillRanges.push(detailRange(ranges.impact, l("命中范围", j("Impact area"))));
-    sections.push({ title: name, tag: l("技力技能 · ", j("SP skill · ")) + (automatic ? l("自动触发", j("Automatic")) : l("手动触发", j("Manual"))), tone: "skill", fields, ranges: skillRanges, description: effects[id] ?? description });
+    sections.push({ title: name, tag: detailSupplement(l("技力技能", j("SP skill")), automatic ? l("自动触发", j("Automatic")) : l("手动触发", j("Manual"))), tone: "skill", fields, ranges: skillRanges, description: effects[id] ?? description });
   } else if (trigger) {
     sections.push({ title: l("一次性效果", j("One-shot effect")), tag: l("触发后消失", j("Consumed on trigger")), tone: "skill",
       ranges: ranges.skill ? [detailRange(ranges.skill)] : [],
@@ -136,7 +136,7 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
       field("效果", j("Effect"), effect), field("叠加规则", j("Stacking"), id === "U" ? l("加算叠加", j("Additive")) : id === "g" ? l("取最高值", j("Strongest only")) : l("同名不叠加", j("Does not stack")))] });
   } else if (id === "*" || id === "/") {
     const physical = id === "/";
-    sections.push({ title: physical ? l("物理护盾", j("Physical Shield")) : l("法术护盾", j("Magic Shield")), tag: l("管道输出 · 受击触发", j("Pipeline output · On hit")), tone: "passive",
+    sections.push({ title: physical ? l("物理护盾", j("Physical Shield")) : l("法术护盾", j("Magic Shield")), tag: l("管道输出（受击触发）", j("Pipeline output (On hit)")), tone: "passive",
       ranges: ranges.passive ? [detailRange(ranges.passive)] : [], fields: [
         field("保护对象", j("Recipients"), l("范围内友方塔，含自身", j("Friendly towers in range, including self"))),
         field("抵消比例", j("Absorption"), physical ? l("3 点库存伤害 → 1 点物理伤害", j("3 stored damage → 1 physical damage")) : l("3 点库存伤害 → 1 点法术伤害", j("3 stored damage → 1 magic damage"))),
@@ -147,6 +147,6 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
     sections.push({ title: l("机制与被动", j("Mechanics & passives")), tag: l("特殊机制", j("Special behavior")), tone: "passive", fields: [], ranges: ranges.passive ? [detailRange(ranges.passive)] : [], description });
   }
   if (card.reflectAttackMultiplier) sections.push({ title: l("近战反伤", j("Melee retaliation")), tag: l("受击被动", j("On-hit passive")), tone: "passive",
-    fields: [field("触发条件", j("Trigger"), l("受到近战攻击", j("Hit by melee attack"))), field("反伤", j("Retaliation"), `${n(stats.attackPower * card.reflectAttackMultiplier)} ${damageType} · ${n(card.reflectAttackMultiplier * 100)}% ATK`)] });
+    fields: [field("触发条件", j("Trigger"), l("受到近战攻击", j("Hit by melee attack"))), field("反伤", j("Retaliation"), detailSupplement(`${n(stats.attackPower * card.reflectAttackMultiplier)} ${damageType}`, `${n(card.reflectAttackMultiplier * 100)}% ATK`))] });
   return sortDetailSections(sections);
 }

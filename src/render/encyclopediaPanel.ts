@@ -707,10 +707,10 @@ export class EncyclopediaPanel {
     this.detail.add(title);
     let headerHeight = Math.max(124, title.height + 54);
     if (entry.card) {
-      this.detailText(94, y + title.height + 10, isZhLabel("等级面板 · 未计光环及临时增益", j("Level stats · before auras and temporary buffs")), 14, uiTextColors.secondary, 490);
+      this.detailText(94, y + title.height + 10, isZhLabel("等级面板（未计光环及临时增益）", j("Level stats (before auras and temporary buffs)")), 14, uiTextColors.secondary, 490);
       headerHeight = Math.max(headerHeight, this.drawRange(entry, 602, y));
     } else if (entry.enemyKind || entry.icon) {
-      this.detailText(94, y + title.height + 10, isZhLabel("基础面板 · 未计状态、光环及难度修正", j("Base stats · before effects, auras and difficulty modifiers")), 14, uiTextColors.secondary, 490);
+      this.detailText(94, y + title.height + 10, isZhLabel("基础面板（未计状态、光环及难度修正）", j("Base stats (before effects, auras and difficulty modifiers)")), 14, uiTextColors.secondary, 490);
     }
     y += headerHeight;
     if (!entry.mechanicId && !entry.word) y += this.drawDetailTable(entry, y) + 24;

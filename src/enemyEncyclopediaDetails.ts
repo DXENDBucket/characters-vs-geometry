@@ -13,7 +13,7 @@ import { attackIntervalMs } from "./game/attackSpeed";
 import { volleyHitsAt, volleyTimingCount } from "./game/volley";
 import { PASSENGER_STAT_RATIO } from "./game/enemyContainers";
 import { detailRange } from "./encyclopediaRanges";
-import { detailText as l, detailField as f, detailNumber as n, detailSeconds as s, skillChargeFields, sortDetailSections, type DetailSection } from "./encyclopediaSections";
+import { detailText as l, detailField as f, detailNumber as n, detailSeconds as s, detailAttackSpeed, detailSupplement, skillChargeFields, sortDetailSections, type DetailSection } from "./encyclopediaSections";
 import type { RangeDefinition } from "./rangeGeometry";
 import type { EnemyKind } from "./types";
 
@@ -34,18 +34,18 @@ export function enemyDetailSections(kind: EnemyKind, description: string): Detai
   const { definition: stats, family, rank, attackMode: mode, blockedDetonation, leader } = getEnemyRegistration(kind);
   const damageType = l(stats.damageType === "true" ? "真实" : stats.damageType === "magic" ? "法术" : "物理", stats.damageType);
   const attackMultiplier = family === "minus" ? MINUS_ATTACK.multiplier : 1;
-  const damage = `${n(stats.damage * attackMultiplier)} ${damageType} · ${n(stats.attackMultiplier * attackMultiplier * 100)}% ATK`;
+  const damage = detailSupplement(`${n(stats.damage * attackMultiplier)} ${damageType}`, `${n(stats.attackMultiplier * attackMultiplier * 100)}% ATK`);
   const speed = enemyPreviewAttackSpeed(kind);
   const ranged = ["ranged", "laser", "mortar"].includes(mode);
   const hits = ranged ? rank : 1, shots = volleyTimingCount(hits);
   const attack: DetailSection = { title: l("常规攻击", j("Regular attack")), tag: l("自动", j("Automatic")), tone: "attack", fields: [] };
   const sections: DetailSection[] = [attack];
   if (family === "chevronLeader") {
-    attack.title = l("常规攻击 · 离子炮", j("Regular attack · Ion Cannon"));
+    attack.title = l("常规攻击（离子炮）", j("Regular attack (Ion Cannon)"));
     attack.ranges = [detailRange(enemyForwardRange, l("发射方向", j("Firing direction"))),
       detailRange({ shape: { kind: "circle", radius: CHEVRON_LEADER.radiusCells }, origin: "impact" }, l("爆炸范围", j("Blast area")))];
     attack.fields = [f("蓄能时间", j("Charge time"), s(CHEVRON_LEADER.chargeMs)),
-      f("中心伤害", j("Center damage"), `${n(stats.damage * CHEVRON_LEADER.attackMultiplier)} ${damageType} · 1000% ATK`),
+      f("中心伤害", j("Center damage"), detailSupplement(`${n(stats.damage * CHEVRON_LEADER.attackMultiplier)} ${damageType}`, "1000% ATK")),
       f("命中方式", j("Resolution"), l("沿面向方向平射，命中首座塔后范围爆炸，随距离线性衰减", j("Straight shot along facing; explodes at the first tower with linear falloff"))),
       f("触发规则", j("Trigger"), l("无需目标；冻结与高空飞行暂停蓄能；不进行普通近战", j("No target required; Frozen and High Flight pause charging; no ordinary melee")))];
   } else if (speed === undefined) {
@@ -70,8 +70,8 @@ export function enemyDetailSections(kind: EnemyKind, description: string): Detai
       target = l("发射时优先锁定离自身最近的飞行塔，否则锁最近的塔", j("At launch, prefers the nearest flying tower; otherwise the nearest tower"));
       resolution = l("从两端同时发射两颗加速追踪弹，仅命中锁定目标；目标消失后改锁弹幕附近最近的塔，不再优先飞行", j("Two accelerating homing shots from opposite ends, hitting only their locked target; on target loss, retarget the nearest tower to the shot without flight priority"));
     }
-    attack.fields = [f("目标规则", j("Targeting"), target), f("攻击速度", j("Attack speed"), `${n(speed)} · ${s(attackIntervalMs(speed))}`),
-      f("单次伤害", j("Per hit"), damage), f("连发与判定", j("Volley / hits"), `${shots} ` + l("连发 · 各发判定 ", j("shots per volley · hits per shot ")) + Array.from({ length: shots }, (_, i) => volleyHitsAt(hits, i)).join("/")),
+    attack.fields = [f("目标规则", j("Targeting"), target), f("攻击速度", j("Attack speed"), detailAttackSpeed(speed, attackIntervalMs(speed))),
+      f("单次伤害", j("Per hit"), damage), f("连发与判定", j("Volley / hits"), detailSupplement(`${shots} ` + l("连发", j("shots per volley")), l("各发判定 ", j("hits per shot ")) + Array.from({ length: shots }, (_, i) => volleyHitsAt(hits, i)).join("/"))),
       f("命中方式", j("Resolution"), resolution)];
     if (family === "minus") attack.fields.push(f("每次发射", j("Per shot"), l("两颗同时发射，每颗独立判定", j("Two simultaneous projectiles, resolved independently"))));
     if (mode === "mortar") attack.fields.push(f("周期说明", j("Cycle"), l("整段连发结束后，再等待攻击间隔", j("The attack interval starts after the full volley"))));
@@ -85,7 +85,7 @@ export function enemyDetailSections(kind: EnemyKind, description: string): Detai
       f("作用对象", j("Recipients"), recipients), f("效果", j("Effect"), effect), f("叠加规则", j("Stacking"), stacking)],
       description: l("光环来源处于高空飞行时不提供加成。", j("The aura is inactive while its source is in High Flight.")) });
   };
-  if (family === "chevronLeader") passive("半血变形 · 冲撞", j("Half-HP transformation · Ram"),
+  if (family === "chevronLeader") passive("半血变形（冲撞）", j("Half-HP transformation (Ram)"),
     l("生命降至上限的一半时永久变为 <，取消蓄能但保留朝向。从静止朝面向方向加速，经过 7 格达到 4 倍基础移速；接触塔后造成法术伤害并反弹。回血不会恢复炮击形态。",
       j("At half maximum HP, permanently changes to <, cancels charging and keeps facing. Accelerates from rest to 4x base speed over 7 cells; contact deals magic damage and bounces. Healing does not restore cannon form.")), enemyContactRange,
     [f("护甲", j("Armor"), n(CHEVRON_LEADER.assaultArmor)), f("基础移速", j("Base speed"), n(CHEVRON_LEADER.assaultSpeed)),
@@ -94,7 +94,7 @@ export function enemyDetailSections(kind: EnemyKind, description: string): Detai
     const definition = ENEMY_SKILLS[key];
     const fields = skillChargeFields(enemySkillCharge(definition, rank));
     fields.push(f("触发条件", j("Trigger"), condition ?? l("技力达到上限自动发动", j("Automatically at full SP"))));
-    sections.push({ title: l(definition.name.zh, definition.name.en), tag: l("技力技能 · 自动触发", j("SP skill · Automatic")), tone: "skill", fields,
+    sections.push({ title: l(definition.name.zh, definition.name.en), tag: l("技力技能（自动触发）", j("SP skill (Automatic)")), tone: "skill", fields,
       ranges: [detailRange(definition.range)], description: text });
   };
   if (family === "dollar") {
@@ -167,9 +167,9 @@ export function enemyDetailSections(kind: EnemyKind, description: string): Detai
     ? `${l("攻击倍率", j("Attack multiplier"))} +${n(value! / stats.attackPower * 100)}% ATK`
     : `${l(({ hp: "生命", armor: "护甲", magicResistance: "法抗", speedMultiplier: "移速倍率", weight: "权重", healthLinkCapacity: "连接数" } as Record<string, string>)[key] ?? key, key)} +${n(value!)}`);
   sections.push({ title: l("等级与出场", j("Rank & spawn")), tag: l("基础规则", j("Base rules")), tone: "passive", fields: [
-    f("每级面板增量", j("Panel growth per rank"), changes.join(" · ") || l("面板不增长", j("No panel growth"))),
+    f("每级面板增量", j("Panel growth per rank"), changes.join("\n") || l("面板不增长", j("No panel growth"))),
     f("常规出场限制", j("Regular spawn restriction"), leader ? l("旗帜波固定领袖，不占常规权重；关卡可指定额外召唤", j("Fixed flag-wave leader, outside regular weight; stages may add summons"))
-      : spawnRestrictions.join(" · ") || "/"),
+      : spawnRestrictions.join("\n") || "/"),
     f("自然出场等级上限", j("Natural spawn rank cap"), enemyArchetypes[family].spawnRankCap?.toString() ?? l("无固定上限，取决于关卡", j("No fixed cap; determined by stage"))) ] });
   return sortDetailSections(sections);
 }

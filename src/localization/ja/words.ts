@@ -12,7 +12,7 @@ export const wordsJa: Record<string, string> = {
   "armor": "装甲",
   "magic resistance": "術耐性",
   "All towers on the entire line gain {0}, including the letters themselves. The line extends to the board edges. Percentage bonuses for each stat add together.": "同一直線上の全タワーが{0}を獲得。単語を構成するタワーも含み、直線は盤の端まで延びる。同じ能力の割合補正は加算する。",
-  "Consecutive letters · row / column / diagonal": "連続配置 · 横 / 縦 / 斜め",
+  "Consecutive letters (row / column / diagonal)": "連続配置（横 / 縦 / 斜め）",
   "Case-sensitive": "大文字・小文字を区別",
   "Case-insensitive": "大文字・小文字を区別しない",
   "Multiple formations can be active; each tower receives the same word only once.": "複数の組を同時に有効化可能。同じ単語の効果は1座に1回だけ。",

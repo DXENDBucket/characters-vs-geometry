@@ -52,8 +52,8 @@ test("Japanese covers every UI key and inline template without changing paramete
   setLanguage("ja");
   assert.equal(t("menu.singlePlayer"), "シングルプレイ");
   assert.match(t("coop.room", { code: "测试房间", count: 2, max: 4 }), /测试房间/);
-  assert.equal(load("src/i18n.ts").localizedEnglish("Auto · {0}/s", [1.2]), "自動 · 1.2/秒");
-  assert.equal(load("src/i18n.ts").localizedEnglish("Auto · {0}/s", ["{1}"]), "自動 · {1}/秒");
+  assert.equal(load("src/i18n.ts").localizedEnglish("Auto ({0}/s)", [1.2]), "自動（1.2/秒）");
+  assert.equal(load("src/i18n.ts").localizedEnglish("Auto ({0}/s)", ["{1}"]), "自動（{1}/秒）");
 });
 
 test("inline localization calls have Japanese translations", () => {

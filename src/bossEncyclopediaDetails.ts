@@ -7,7 +7,7 @@ import { getLevelConfig } from "./data/levels";
 import { bossStatsAtRank, rankedBossFamily, tetrahedronChargeSpeedAtRank, dodecahedronAttacksAtRank } from "./bosses/bossRanks";
 import { getEnemyDefinition } from "./registry/enemies";
 import { enemyKindAtRank } from "./game/enemyIdentity";
-import { detailText as l, detailField as f, detailNumber as n, skillChargeFields, sortDetailSections, type DetailSection } from "./encyclopediaSections";
+import { detailText as l, detailField as f, detailNumber as n, detailAttackSpeed, skillChargeFields, sortDetailSections, type DetailSection } from "./encyclopediaSections";
 import { detailRange } from "./encyclopediaRanges";
 import { battlefieldRange, enemyContactRange, enemyMortarRange, enemyForwardRange } from "./enemyEncyclopediaDetails";
 import type { RangeDefinition } from "./rangeGeometry";
@@ -34,19 +34,19 @@ export function bossDetailSections(icon: BossIcon, level: number): DetailSection
     label: { zh: "接触 Boss 碰撞体", en: "Contact with the Boss hitbox" } };
   const column: RangeDefinition = { shape: { kind: "column", halfWidth: .5 } };
   const sections: DetailSection[] = [{ title: l("常规攻击", j("Regular attack")), tag: l("接触伤害", j("Contact damage")), tone: "attack",
-    fields: [f("攻击速度", j("Attack speed"), `${60 / config.CUBE_BOSS_CONTACT_INTERVAL} · ${config.CUBE_BOSS_CONTACT_INTERVAL}s`),
+    fields: [f("攻击速度", j("Attack speed"), detailAttackSpeed(60 / config.CUBE_BOSS_CONTACT_INTERVAL, config.CUBE_BOSS_CONTACT_INTERVAL * 1000)),
       f("单次伤害", j("Per hit"), `${config.CUBE_BOSS_CONTACT_DAMAGE} ` + l("物理", j("physical"))),
       f("目标规则", j("Targeting"), l("接触碰撞体的塔；本体不可阻挡", j("Towers touching the hitbox; the Boss cannot be blocked")))], ranges: [detailRange(contact)] }];
   const passive = (zh: string, en: string, description: string, ranges: RangeDefinition[] = []) => sections.push({ title: l(zh, en), tag: l("被动／事件", j("Passive / event")), tone: "passive", fields: [], description, ranges: ranges.map(range => detailRange(range)) });
   const skill = (name: BossSkillName, description: string, range: RangeDefinition, condition?: string) => {
     const data = BOSS_SKILLS[name];
-    sections.push({ title: l(data.name.zh, data.name.en), tag: l("技力技能 · 自动", j("SP skill · Automatic")), tone: "skill",
+    sections.push({ title: l(data.name.zh, data.name.en), tag: l("技力技能（自动）", j("SP skill (Automatic)")), tone: "skill",
       fields: [...skillChargeFields(bossSkillCharge(name, icon, ico ? level - 1 : 0)),
         f("触发／回复条件", j("Trigger / recovery"), condition ?? l("满技力自动触发", j("Automatically at full SP")))], description, ranges: [detailRange(range)] });
   };
   if (ico) {
-    passive("阶段规则", j("Phase rules"), l(`P${level} · 常态全伤害减免 ${n(bossPreviewStats(icon, level).reduction * 100)}%。转阶段清空敌怪并回到初始位置，波数与权重增长保留。P4 为最终金色血条。`,
-      j("P{0} · Baseline damage reduction {1}%. Transitions clear enemies and return the Boss to its entry position without resetting waves or weight growth. P4 is the final gold bar.", [level, n(bossPreviewStats(icon, level).reduction * 100)])));
+    passive("阶段规则", j("Phase rules"), l(`P${level}（常态全伤害减免 ${n(bossPreviewStats(icon, level).reduction * 100)}%）。转阶段清空敌怪并回到初始位置，波数与权重增长保留。P4 为最终金色血条。`,
+      j("P{0} (Baseline damage reduction {1}%). Transitions clear enemies and return the Boss to its entry position without resetting waves or weight growth. P4 is the final gold bar.", [level, n(bossPreviewStats(icon, level).reduction * 100)])));
   }
   if (icon === "cube") {
     skill("promotion",
