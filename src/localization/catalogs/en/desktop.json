@@ -1,0 +1,19 @@
+{
+  "desktop.ok": "OK",
+  "desktop.recovered": "The save was damaged. The last valid backup has been loaded.",
+  "desktop.saveFailed": "Could not save progress. Please free disk space before closing the game.",
+  "desktop.exportSave": "Export Charset Save",
+  "desktop.exportReplay": "Export Charset Replay",
+  "desktop.importSave": "Import Charset Save",
+  "desktop.importReplay": "Import Charset Replay",
+  "desktop.saveFile": "Charset Save",
+  "desktop.replayFile": "Charset Replay",
+  "desktop.battleSaveFailed": "Could not save the battle.",
+  "desktop.stayOpen": "The window will stay open. Please free some disk space and try again.",
+  "desktop.stillSaving": "The game has not finished saving.",
+  "desktop.loseBattle": "Closing now may lose the current battle.",
+  "desktop.keepOpen": "Keep Open",
+  "desktop.closeWithoutSaving": "Close Without Saving",
+  "desktop.startupFailed": "Charset could not start",
+  "desktop.startupAdvice": "Check that Steam is running, your account owns the game, and your save and disk are accessible. Technical details:"
+}

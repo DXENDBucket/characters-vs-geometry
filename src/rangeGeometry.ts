@@ -1,3 +1,5 @@
+import type { MessageKey } from "./localization/catalogs";
+
 export type RangeCell = readonly [number, number];
 export type RangeShape =
   | { kind: "grid"; left: number; right: number; top: number; bottom: number; cutCorners?: boolean; excludeSelf?: boolean }
@@ -14,7 +16,7 @@ export type RangeShape =
 export interface RangeDefinition {
   shape: RangeShape;
   origin?: "self" | "impact";
-  label?: { zh: string; en: string };
+  labelKey?: MessageKey;
 }
 
 export function rangeContains(shape: RangeShape, x: number, y: number): boolean {

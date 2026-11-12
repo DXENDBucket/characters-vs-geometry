@@ -103,10 +103,10 @@ try {
       await page.screenshot({ path: "logs/localization-enemy-ja.png" });
       await start("GameScene", { levelId: "0-1", persistProgress: false, seed: 1 });
       const tutorialOverflow = await page.evaluate(async () => {
-        const { japaneseMessages } = await import("/src/localization/japanese.ts");
+        const { messageCatalogs } = await import("/src/localization/catalogs.ts");
         const view = window.__testGame.scene.getScene("GameScene").tutorialView;
         const problems = [];
-        for (const [key, value] of Object.entries(japaneseMessages)) {
+        for (const [key, value] of Object.entries(messageCatalogs.ja)) {
           if (!key.startsWith("tutorial.") || value.length < 35) continue;
           view.setCopy({ lesson: 1, titleKey: "tutorial.welcome.title", bodyKey: key, buttonKey: "tutorial.continue" }, 10, "tutorial.progress");
           if (view.bodyText.height > 224 || view.bodyText.width > 177) problems.push({ key, height: view.bodyText.height, width: view.bodyText.width });

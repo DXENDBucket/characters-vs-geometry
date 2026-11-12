@@ -1,3 +1,4 @@
+import { t, tDynamic } from "../i18n";
 import Phaser from "phaser";
 import { hasUnreadEncyclopedia } from "../encyclopediaNotifications";
 import { navigateToScene } from "../render/sceneNavigation";
@@ -8,7 +9,6 @@ import { createCompletionMarks } from "../render/completionMarks";
 import { palette, uiTextColors } from "../config";
 import { levelNodesForChapter, type ChapterDefinition } from "../data/chapters";
 import { chaptersInGroup, getChapterGroup } from "../data/chapterGroups";
-import { t } from "../i18n";
 import {
   completedLevelCountForChapter,
   flawlessSummaryForChapters,
@@ -222,7 +222,7 @@ export class ChapterSelectScene extends Phaser.Scene {
         )
         .setInteractive({ useHandCursor: unlocked });
       const label = this.add
-        .text(chapter.x, chapter.y - 9, t(chapter.labelKey), {
+        .text(chapter.x, chapter.y - 9, tDynamic(chapter.labelKey), {
           color: uiTextColors.primary,
           fontFamily: "monospace",
           fontSize: "22px",

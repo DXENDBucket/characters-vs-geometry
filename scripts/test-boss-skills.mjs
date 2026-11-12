@@ -65,7 +65,7 @@ test("phase entry resets only its configured skills, keeping runtime maxima and 
 test("Boss encyclopedia charge fields use shared metadata and phase entry SP in both languages", () => {
   const { bossDetailSections } = load("src/bossEncyclopediaDetails.ts");
   const { skillChargeFields } = load("src/encyclopediaSections.ts");
-  const { setLanguage } = load("src/i18n.ts");
+  const { setLanguage, t } = load("src/i18n.ts");
   const previewSkills = { cube, tetrahedron: tetra, dodecahedron: ["endlessWings"],
     octahedron: [], del: ["deleteFormat", "deleteStack"], smallStellatedDodecahedron: [] };
   const phases = [["ultimateAdvance", "heartbeatAlpha", "heartbeatBeta"], [...tetra, "leap"], ["endlessWings"], []];
@@ -78,7 +78,7 @@ test("Boss encyclopedia charge fields use shared metadata and phase entry SP in 
         assert.equal(sections.length, expected.length, `${icon} ${level}`);
         for (const [index, name] of expected.entries()) {
           const section = sections[index], data = BOSS_SKILLS[name];
-          assert.equal(section.title, data.name[language === "en" ? "en" : "zh"]);
+          assert.equal(section.title, t(data.nameKey));
           const charge = bossSkillCharge(name, icon, icon === "icosahedron" ? level - 1 : 0);
           assert.deepEqual(section.fields.slice(0, 5), skillChargeFields(charge));
           const unit = boss(icon); applyBossPhaseSkillState(unit, level - 1);

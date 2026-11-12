@@ -13,9 +13,9 @@ export interface TowerRanges {
   impact?: RangeDefinition;
 }
 
-const self: RangeDefinition = { shape: { kind: "cells", cells: [[0, 0]] }, label: { zh: "自身", en: "Self" } };
-const contact: RangeDefinition = { ...self, label: { zh: "接触／阻挡目标", en: "Contact / blocked target" } };
-const adjacent: RangeDefinition = { shape: { kind: "cells", cells: [[-1, 0], [1, 0], [0, -1], [0, 1]] }, label: { zh: "上下左右相邻格", en: "Four adjacent cells" } };
+const self: RangeDefinition = { shape: { kind: "cells", cells: [[0, 0]] }, labelKey: "ranges.self" };
+const contact: RangeDefinition = { ...self, labelKey: "ranges.contactBlockedTarget" };
+const adjacent: RangeDefinition = { shape: { kind: "cells", cells: [[-1, 0], [1, 0], [0, -1], [0, 1]] }, labelKey: "ranges.fourAdjacentCells" };
 const centered3 = { shape: { kind: "grid", left: -1, right: 1, top: -1, bottom: 1 } } satisfies RangeDefinition;
 const centered5: RangeDefinition = { shape: { kind: "grid", left: -2, right: 2, top: -2, bottom: 2, cutCorners: true } };
 const global: RangeDefinition = { shape: { kind: "global" } };
@@ -28,15 +28,15 @@ export const towerRangeDefinitions: Partial<Record<CardId, TowerRanges>> = {
   T: { attack: self, aura: centered5 }, o: { skill: TOWER_SKILLS.o.range },
   U: { aura: { shape: { ...centered3.shape, excludeSelf: true } } },
   P: { attack: { shape: { kind: "grid", left: -3, right: 4, top: -1, bottom: 1 } } },
-  k: { attack: { shape: { kind: "cells", cells: [[0, -1], [1, -1], [0, 0], [1, 0], [2, 0], [0, 1], [1, 1]] }, label: { zh: "前方七格区域", en: "Seven-cell forward area" } } },
+  k: { attack: { shape: { kind: "cells", cells: [[0, -1], [1, -1], [0, 0], [1, 0], [2, 0], [0, 1], [1, 1]] }, labelKey: "ranges.sevenCellForwardArea" } },
   m: { passive: adjacent }, u: { passive: adjacent }, "#": { skill: TOWER_SKILLS["#"].range },
-  "@": { passive: { shape: { kind: "cells", cells: [[1, 0]] }, label: { zh: "朝向前方一格", en: "One cell ahead" } } },
+  "@": { passive: { shape: { kind: "cells", cells: [[1, 0]] }, labelKey: "ranges.oneCellAhead" } },
   X: { attack: self }, Y: { passive: self }, w: { skill: TOWER_SKILLS.w.range },
   B: { passive: contact }, G: { skill: contact }, N: { attack: contact }, q: { attack: contact },
   j: { skill: TOWER_SKILLS.j.range },
-  L: { attack: { shape: { kind: "cells", cells: [[0, -1], [1, -1], [0, 1], [1, 1]] }, label: { zh: "上下相邻行，自身列与前方一列", en: "Adjacent lanes, own column and next column" } } },
-  n: { attack: { shape: { kind: "cells", cells: [[0, 0], [1, 0]] }, label: { zh: "本行自身格与前方一格", en: "Own cell and one cell ahead" } } },
-  s: { attack: { shape: { kind: "lane", start: 1 }, label: { zh: "前方本行，最近的可部署空格", en: "Nearest deployable empty cell ahead" } } },
+  L: { attack: { shape: { kind: "cells", cells: [[0, -1], [1, -1], [0, 1], [1, 1]] }, labelKey: "ranges.adjacentLanesOwnColumnAndNextColumn" } },
+  n: { attack: { shape: { kind: "cells", cells: [[0, 0], [1, 0]] }, labelKey: "ranges.ownCellAndOneCellAhead" } },
+  s: { attack: { shape: { kind: "lane", start: 1 }, labelKey: "ranges.nearestDeployableEmptyCellAhead" } },
   x: { attack: global }, S: { skill: TOWER_SKILLS.S.range, impact: TOWER_SKILLS.S.impact },
   c: { skill: TOWER_SKILLS.c.range },
   "+": { passive: centered5 }, "*": { passive: centered5 }, "/": { passive: centered5 },

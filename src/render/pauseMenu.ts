@@ -1,3 +1,4 @@
+import { tDynamic } from "../i18n";
 import { t } from "../i18n";
 
 interface PauseMenuActions {
@@ -51,7 +52,7 @@ export class PauseMenu {
     if (!this.backdrop.hidden) return;
     this.previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.title.textContent = t("button.menu");
-    for (const { element, key } of this.buttons) element.textContent = t(key);
+    for (const { element, key } of this.buttons) element.textContent = tDynamic(key);
     this.backdrop.hidden = false;
     this.panel.focus();
   }

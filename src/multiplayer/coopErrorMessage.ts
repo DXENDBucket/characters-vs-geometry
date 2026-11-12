@@ -1,4 +1,4 @@
-import { t } from "../i18n";
+import { tDynamic } from "../i18n";
 
 // Keep wire errors language-neutral; translate only at the player-facing boundary.
 const errorKeys: Record<string, string> = {
@@ -29,5 +29,5 @@ export function coopErrorMessage(error: unknown) {
   const message = error instanceof Error ? error.message : "";
   const wireMessage = message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, "");
   const key = errorKeys[wireMessage] ?? (error instanceof Error && error.name === "TimeoutError" ? "timeout" : "failed");
-  return t(`coop.error.${key}`);
+  return tDynamic(`coop.error.${key}`);
 }

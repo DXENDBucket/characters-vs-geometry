@@ -34,6 +34,16 @@ npm run desktop:dist
 
 回放保存在独立的 IndexedDB 中，不随“存档”文件一起导出。续玩的无尽战场、联机重同步后的记录从对应快照开始，列表显示实际起止时间。回放需要兼容的游戏规则版本；旧战斗无法追溯补录。
 
+## 本地化
+
+文案统一放在 `src/localization/catalogs/<语言>/`，按界面、教程、塔、敌怪、Boss、机制、单词、范围和桌面弹窗分为 JSON 词典。`src/i18n.ts` 只负责选择语言、回退和参数替换，不再存放正文。
+
+新增文案使用固定语义键，例如 `tower.x.description`；修改译文只改对应 JSON 的值，不修改键。动态数值使用 `{rank}`、`{duration}` 等命名参数，由 `t(key, params)` 填入，不在译文中拼接逻辑。技能的 `nameKey` 和范围的 `labelKey` 也引用同一套词典。
+
+简体中文、英文、日文保持相同键和参数；繁体中文默认由简体转换，可在 `zh-TW` 对应模块中逐项覆盖，覆盖文案不会再次转换。`desktop.json` 同时供 Electron 使用，随桌面包发布。
+
+新增模块或语言目录后运行 `npm run locales:generate` 更新词典索引；新语言还需在 `src/localization/languages.ts` 注册名称，并在 `electron/locale.cjs` 注册桌面词典。不要手工修改生成的 `catalogs.ts`。运行 `npm run test:localization` 检查重复键、漏译、参数和索引；`npm run build` 会检查业务代码里的固定键拼写。
+
 ## 参考资料
 
 - [解锁参考](unlock-reference.md)：初始字符、逐关字符奖励、卡槽、功能及无尽关卡开放条件。

@@ -16,6 +16,7 @@ const errors = [];
 const cardIds = parseUnionLiterals(files.types, "CardId");
 const enemyFamilies = parseUnionLiterals(files.types, "EnemyFamily");
 const load = createTypeScriptLoader();
+const { hasTranslation } = load("src/i18n.ts");
 const enemyRegistry = load("src/registry/enemies.ts");
 const { enemyArchetypes } = load("src/data/enemyArchetypes.ts");
 const { ENEMY_SKILLS, ENEMY_AURAS } = load("src/data/enemyAbilities.ts");
@@ -30,7 +31,7 @@ for (const [id, skill] of Object.entries(BOSS_SKILLS)) {
   if (skill.maxSp <= 0 || skill.cost <= 0 || skill.cost > skill.maxSp || skill.initialSp > skill.maxSp) {
     errors.push(`Boss skill "${id}" has inconsistent SP limits.`);
   }
-  if (!skill.name.zh || !skill.name.en) errors.push(`Boss skill "${id}" is missing a localized name.`);
+  if (!hasTranslation(skill.nameKey)) errors.push(`Boss skill "${id}" is missing a localized name.`);
   if (skill.recoveryHp && (!Number.isFinite(skill.recoveryHp.ratio) || skill.recoveryHp.ratio < 0 || skill.recoveryHp.ratio > 1)) {
     errors.push(`Boss skill "${id}" has an invalid recovery HP threshold.`);
   }
@@ -61,7 +62,7 @@ for (const [id, skill] of Object.entries(TOWER_SKILLS)) {
   if (skill.maxSp <= 0 || skill.cost <= 0 || skill.cost > skill.maxSp || skill.initialSp > skill.maxSp) {
     errors.push(`Tower skill "${id}" has inconsistent SP limits.`);
   }
-  if (!skill.name.zh || !skill.name.en) errors.push(`Tower skill "${id}" is missing a localized name.`);
+  if (!hasTranslation(skill.nameKey)) errors.push(`Tower skill "${id}" is missing a localized name.`);
   if (skill.activation === "automatic" && (skill.requiresTarget || skill.supportsGroup)) {
     errors.push(`Tower skill "${id}" combines automatic activation with manual controls.`);
   }
@@ -75,7 +76,7 @@ for (const [id, skill] of Object.entries(ENEMY_SKILLS)) {
   if (skill.maxSp <= 0 || skill.cost <= 0 || skill.cost > skill.maxSp || skill.initialSp > skill.maxSp) {
     errors.push(`Skill "${id}" has inconsistent SP limits.`);
   }
-  if (!skill.name.zh || !skill.name.en) errors.push(`Skill "${id}" is missing a localized name.`);
+  if (!hasTranslation(skill.nameKey)) errors.push(`Skill "${id}" is missing a localized name.`);
 }
 for (const [id, aura] of Object.entries(ENEMY_AURAS)) {
   if (!aura.families.length || aura.families.some(family => !enemyFamilies.includes(family))) {

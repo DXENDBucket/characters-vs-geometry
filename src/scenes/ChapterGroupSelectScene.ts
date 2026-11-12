@@ -1,3 +1,4 @@
+import { tDynamic } from "../i18n";
 import Phaser from "phaser";
 import { navigateToScene } from "../render/sceneNavigation";
 import { playUiClick } from "../audio/player";
@@ -147,7 +148,7 @@ export class ChapterGroupSelectScene extends Phaser.Scene {
       card.add(createTowerWord(this, letters, spacing)
         .setPosition(0, -145 + row * (group.titleRowSpacing ?? 128)).setScale(scale));
     });
-    card.add(this.add.text(0, 132, t(group.labelKey), {
+    card.add(this.add.text(0, 132, tDynamic(group.labelKey), {
       fontFamily: "monospace", fontSize: "28px", fontStyle: "700", color: uiTextColors.primary
     }).setOrigin(0.5));
     const count = group.chapterIds.reduce((total, id) => total + levelNodesForChapter(id).length, 0);

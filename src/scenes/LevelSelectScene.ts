@@ -1,3 +1,4 @@
+import { tDynamic } from "../i18n";
 import Phaser from "phaser";
 import { hasUnreadEncyclopedia } from "../encyclopediaNotifications";
 import { navigateToScene } from "../render/sceneNavigation";
@@ -292,7 +293,7 @@ export class LevelSelectScene extends Phaser.Scene {
   }
 
   private chapterLabel() {
-    return t(getChapterDefinition(this.selectedChapterId).labelKey);
+    return tDynamic(getChapterDefinition(this.selectedChapterId).labelKey);
   }
 
   private createLevelNode(node: LevelNode) {
@@ -702,7 +703,7 @@ export class LevelSelectScene extends Phaser.Scene {
 
   private updateDifficultySlider(trackX: number, trackWidth: number) {
     this.difficultyKnob.x = trackX + (this.difficulty / DIFFICULTY_MAX) * trackWidth;
-    this.difficultyText.setText(`${this.difficulty} ${t(`difficulty.${this.difficulty}`)}`);
+    this.difficultyText.setText(`${this.difficulty} ${tDynamic(`difficulty.${this.difficulty}`)}`);
     for (const [levelId, label] of this.endlessRecordLabels) {
       label.setText(getLevelConfig(levelId).bossEndless
         ? t("label.bestBossRank", { count: bestBossRankForLevel(levelId, this.difficulty) })

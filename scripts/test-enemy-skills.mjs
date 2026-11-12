@@ -16,7 +16,7 @@ test("skill data, registration, initial states and encyclopedia agree at ordinar
   const { createEnemySkillRegistry, enemySkillDefinitions } = pure("src/game/enemySkillRegistry.ts");
   const { enemyDetailSections } = pure("src/enemyEncyclopediaDetails.ts");
   const { skillChargeFields } = pure("src/encyclopediaSections.ts");
-  const { setLanguage } = pure("src/i18n.ts");
+  const { setLanguage, t } = pure("src/i18n.ts");
   const actions = Object.fromEntries(ENEMY_SKILL_IDS.map(id => [id, () => id]));
   const registry = createEnemySkillRegistry(actions);
   for (const language of ["en", "zh-CN"]) {
@@ -29,7 +29,7 @@ test("skill data, registration, initial states and encyclopedia agree at ordinar
       const charge = enemySkillCharge(data, rank);
       assert.equal(state.sp, charge.initial);
       assert.equal(data.regen * (state.regenMultiplier ?? 1), charge.regen);
-      const section = enemyDetailSections(kind, "").find(s => s.title === data.name[language === "en" ? "en" : "zh"]);
+      const section = enemyDetailSections(kind, "").find(s => s.title === t(data.nameKey));
       assert.equal(section.tone, "skill");
       assert.deepEqual(section.fields.slice(0, 5), skillChargeFields(charge));
       assert.deepEqual(section.ranges[0].shape, data.range.shape);

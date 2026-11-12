@@ -1,3 +1,4 @@
+import { tDynamic } from "../i18n";
 import Phaser from "phaser";
 import { navigateToScene } from "../render/sceneNavigation";
 import { bindButtonHover } from "../render/buttonHover";
@@ -158,7 +159,7 @@ export class SettingsScene extends Phaser.Scene {
       return isDebugModeEnabled() || !isDebugToolControlAction(definition.id);
     });
     toolDefinitions.forEach((definition, index) => {
-      this.createBindingRow(t(definition.labelKey), definition.id, 66, 306 + index * 34, 150);
+      this.createBindingRow(tDynamic(definition.labelKey), definition.id, 66, 306 + index * 34, 150);
     });
 
     this.createSectionTitle(334, 266, t("settings.slots"));

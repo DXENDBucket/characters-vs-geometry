@@ -15,13 +15,13 @@ test("tower charge data and encyclopedia load without Phaser and agree at every 
   const { towerDetailSections } = pure("src/encyclopediaDetails.ts");
   const { cardDefinitions } = pure("src/data/cards.ts");
   const { skillChargeFields } = pure("src/encyclopediaSections.ts");
-  const { setLanguage } = pure("src/i18n.ts");
+  const { setLanguage, t } = pure("src/i18n.ts");
   for (const language of ["zh-CN", "en"]) {
     setLanguage(language);
     for (const id of TOWER_SKILL_CARD_IDS) for (const level of [1, 2, 20, 60, 300, 10000]) {
       const data = TOWER_SKILLS[id], card = cardDefinitions.find(card => card.id === id);
       const section = towerDetailSections(card, level, "").find(s => s.tone === "skill");
-      assert.equal(section.title, data.name[language === "en" ? "en" : "zh"]);
+      assert.equal(section.title, t(data.nameKey));
       assert.deepEqual(section.fields.slice(0, 5), skillChargeFields(towerSkillCharge(data, level)));
       assert.deepEqual(section.ranges[0].shape, data.range.shape);
       if (id === "S") assert.deepEqual(section.ranges[1].shape, data.impact.shape);

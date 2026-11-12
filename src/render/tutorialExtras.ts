@@ -1,3 +1,4 @@
+import { tDynamic } from "../i18n";
 import type Phaser from "phaser";
 import { BOARD_X, BOARD_Y, BOARD_WIDTH, BOARD_HEIGHT, CELL_HEIGHT, CELL_WIDTH, palette, uiTextColors } from "../config";
 import { DAMAGE_SYMBOLS, t } from "../i18n";
@@ -38,7 +39,7 @@ export function createCategoryLegend(scene: Phaser.Scene) {
     const x = startX + index * gap;
     const border = createUnitBorder(scene, item.category, 18, 2).setPosition(x, -7);
     const label = scene.add
-      .text(x, 31, t(item.labelKey), {
+      .text(x, 31, tDynamic(item.labelKey), {
         align: "center",
         color: "#d8d8d8",
         fontFamily: "monospace",

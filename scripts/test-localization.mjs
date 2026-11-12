@@ -1,23 +1,25 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { test } from "node:test";
+import { execFileSync } from "node:child_process";
 import ts from "typescript";
 import { createTypeScriptLoader } from "./helpers/load-typescript.mjs";
 
-const source = ts.createSourceFile("src/i18n.ts", readFileSync("src/i18n.ts", "utf8"), ts.ScriptTarget.Latest, true);
 const dictionaries = {};
-function visit(node) {
-  if (ts.isVariableDeclaration(node) && node.name.getText(source) === "dictionaries") {
-    for (const language of node.initializer.properties) {
-      const entries = language.initializer.properties.map(p => [p.name.text, p.initializer.text]);
-      assert.equal(new Set(entries.map(([key]) => key)).size, entries.length, "Duplicate translation key");
-      dictionaries[language.name.text] = Object.fromEntries(entries);
-    }
+for (const language of readdirSync("src/localization/catalogs")) {
+  dictionaries[language] = {};
+  for (const file of readdirSync(`src/localization/catalogs/${language}`)) {
+    const text = readFileSync(`src/localization/catalogs/${language}/${file}`, "utf8");
+    const source = ts.parseJsonText(file, text);
+    const properties = source.statements[0].expression.properties;
+    const keys = properties.map(property => property.name.text);
+    assert.equal(new Set(keys).size, keys.length, `${language}/${file}: duplicate key`);
+    const messages = JSON.parse(text);
+    for (const key of keys) assert(!Object.hasOwn(dictionaries[language], key), `${language}: duplicate ${key}`);
+    Object.assign(dictionaries[language], messages);
   }
-  ts.forEachChild(node, visit);
 }
-visit(source);
 const entries = new Map();
 const desktopCalls = [];
 const load = createTypeScriptLoader({}, { window: { localStorage: {
@@ -33,38 +35,69 @@ test("both dictionaries have matching keys and placeholders", () => {
   const params = text => [...text.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
   for (const key of Object.keys(en)) {
     assert.deepEqual(params(en[key]), params(zh[key]), key);
-    if (!["menu.subtitle", "button.language", "language.zh"].includes(key)) assert.doesNotMatch(en[key], /\p{Script=Han}/u, key);
+    if (!key.endsWith(".keywords") && !["menu.subtitle", "button.language", "language.zh"].includes(key)) assert.doesNotMatch(en[key], /\p{Script=Han}/u, key);
   }
 });
 
-test("Japanese covers every UI key and inline template without changing parameters", () => {
-  const { japaneseMessages } = load("src/localization/japanese.ts");
-  const { japaneseInline } = load("src/localization/japaneseInline.ts");
+test("all full catalogs have matching semantic keys and parameters", () => {
   const params = text => [...text.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
-  for (const [key, source] of Object.entries(dictionaries.en)) {
-    assert.equal(typeof japaneseMessages[key], "string", `Missing Japanese: ${key}`);
-    assert.deepEqual(params(japaneseMessages[key]), params(source), key);
+  for (const language of Object.keys(dictionaries).filter(language => !["en", "zh-TW"].includes(language))) {
+    assert.deepEqual(Object.keys(dictionaries[language]).sort(), Object.keys(dictionaries.en).sort());
+    for (const [key, source] of Object.entries(dictionaries.en)) {
+      assert.equal(typeof dictionaries[language][key], "string", `${language}: ${key}`);
+      assert.deepEqual(params(dictionaries[language][key]), params(source), `${language}: ${key}`);
+    }
   }
-  for (const [source, translation] of Object.entries(japaneseInline)) {
-    assert(translation.length > 0, source);
-    assert.deepEqual(params(translation), params(source), source);
+  for (const [key, value] of Object.entries(dictionaries["zh-TW"])) {
+    assert(Object.hasOwn(dictionaries.en, key), `Unknown traditional override: ${key}`);
+    assert.deepEqual(params(value), params(dictionaries.en[key]), key);
+    setLanguage("zh-TW"); assert.equal(t(key), value);
   }
   setLanguage("ja");
   assert.equal(t("menu.singlePlayer"), "シングルプレイ");
   assert.match(t("coop.room", { code: "测试房间", count: 2, max: 4 }), /测试房间/);
-  assert.equal(load("src/i18n.ts").localizedEnglish("Auto ({0}/s)", [1.2]), "自動（1.2/秒）");
-  assert.equal(load("src/i18n.ts").localizedEnglish("Auto ({0}/s)", ["{1}"]), "自動（{1}/秒）");
+  assert.equal(t("common.autoRecovery", { regen: 1.2 }), "自動（1.2/秒）");
+  assert.equal(t("common.autoRecovery", { regen: "{count}" }), "自動（{count}/秒）");
+  assert.match(t("coop.room", { code: "{count}", count: 2, max: 4 }), /\{count\}/);
+  assert.equal(load("src/i18n.ts").tDynamic("missing.key"), "missing.key");
 });
 
-test("inline localization calls have Japanese translations", () => {
-  const { japaneseInline } = load("src/localization/japaneseInline.ts");
+test("catalog imports are current and static translation calls provide every parameter", () => {
+  execFileSync(process.execPath, ["scripts/build-localization-catalogs.mjs", "--check"]);
+  const scan = directory => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const file = `${directory}/${entry.name}`;
+      if (entry.isDirectory()) { scan(file); continue; }
+      if (!file.endsWith(".ts")) continue;
+      const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
+      const visit = node => {
+        if (ts.isCallExpression(node) && node.expression.getText(source) === "t" && ts.isStringLiteral(node.arguments[0])) {
+          const key = node.arguments[0].text;
+          assert(Object.hasOwn(dictionaries.en, key), `${file}: unknown key ${key}`);
+          const needed = new Set([...dictionaries.en[key].matchAll(/\{(\w+)\}/g)].map(match => match[1]));
+          const params = node.arguments[1];
+          if (!params || ts.isObjectLiteralExpression(params)) {
+            const supplied = new Set(params?.properties.map(property => property.name?.getText(source)) ?? []);
+            for (const name of needed) assert(supplied.has(name), `${file}: ${key} requires {${name}}`);
+          }
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(source);
+    }
+  };
+  scan("src");
+});
+
+test("encyclopedia code only references catalog identifiers, not bilingual prose", () => {
   for (const file of ["encyclopedia.ts", "wordEncyclopedia.ts", "encyclopediaDetails.ts", "enemyEncyclopediaDetails.ts",
     "bossEncyclopediaDetails.ts", "encyclopediaSections.ts", "encyclopediaRanges.ts", "render/encyclopediaPanel.ts", "scenes/CardSelectScene.ts"]) {
     const source = ts.createSourceFile(file, readFileSync(`src/${file}`, "utf8"), ts.ScriptTarget.Latest, true);
     const visit = node => {
-      if (ts.isCallExpression(node) && node.expression.getText(source) === "j" && ts.isStringLiteral(node.arguments[0])) {
-        assert(Object.hasOwn(japaneseInline, node.arguments[0].text), `${file}: ${node.arguments[0].text}`);
+      if (ts.isCallExpression(node) && node.expression.getText(source) === "t" && ts.isStringLiteral(node.arguments[0])) {
+        assert(Object.hasOwn(dictionaries.en, node.arguments[0].text), `${file}: ${node.arguments[0].text}`);
       }
+      if (ts.isImportDeclaration(node) && node.moduleSpecifier.text.endsWith("i18n")) assert.doesNotMatch(node.getText(source), /localizedText|localizedEnglish/);
       ts.forEachChild(node, visit);
     };
     visit(source);

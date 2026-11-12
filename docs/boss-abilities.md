@@ -6,7 +6,7 @@ movement, visuals or the phase-transition lifecycle with an ability interpreter.
 
 ## Ownership
 
-- `data/bossAbilities.ts` owns localized names, initial/max/cost SP, base recovery,
+- `data/bossAbilities.ts` owns localized `nameKey` identifiers, initial/max/cost SP, base recovery,
   displayed effect durations, HP recovery thresholds, critical recovery multipliers
   and cross-skill SP grants. DEL's existing configuration remains authoritative for
   its values and is referenced here, not duplicated.

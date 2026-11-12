@@ -1,0 +1,19 @@
+{
+  "desktop.ok": "確定",
+  "desktop.recovered": "存檔損壞，已載入最近一次有效備份。",
+  "desktop.saveFailed": "無法儲存進度。請在關閉遊戲前釋放磁碟空間。",
+  "desktop.exportSave": "匯出 Charset 存檔",
+  "desktop.exportReplay": "匯出 Charset 回放",
+  "desktop.importSave": "匯入 Charset 存檔",
+  "desktop.importReplay": "匯入 Charset 回放",
+  "desktop.saveFile": "Charset 存檔",
+  "desktop.replayFile": "Charset 回放",
+  "desktop.battleSaveFailed": "無法儲存戰鬥。",
+  "desktop.stayOpen": "視窗將保持開啟。請釋放磁碟空間後重試。",
+  "desktop.stillSaving": "遊戲尚未完成儲存。",
+  "desktop.loseBattle": "現在關閉可能遺失目前的戰鬥進度。",
+  "desktop.keepOpen": "保持開啟",
+  "desktop.closeWithoutSaving": "不儲存並關閉",
+  "desktop.startupFailed": "Charset 無法啟動",
+  "desktop.startupAdvice": "請確認 Steam 正常運作、目前帳號擁有遊戲，並檢查存檔與磁碟狀態。技術資訊："
+}

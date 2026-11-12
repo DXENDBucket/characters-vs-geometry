@@ -1,6 +1,6 @@
+import { tDynamic } from "../i18n";
 import type Phaser from "phaser";
 import { BOARD_HEIGHT, BOARD_WIDTH, BOARD_X, BOARD_Y, CELL_HEIGHT, CELL_WIDTH, palette } from "../config";
-import { t } from "../i18n";
 import type { CardId, CardView } from "../types";
 import type { EnemyState } from "../game/enemyState";
 import type { TutorialToolId } from "../game/tutorial";
@@ -133,20 +133,20 @@ export class GuidedTutorialView {
   }
 
   private setCopy(copy: GuidedTutorialCopy, totalLessons: number, progressKey: string) {
-    this.progressText.setText(t(progressKey, { current: copy.lesson, total: totalLessons }));
-    this.titleText.setFontSize(19).setText(t(copy.titleKey));
+    this.progressText.setText(tDynamic(progressKey, { current: copy.lesson, total: totalLessons }));
+    this.titleText.setFontSize(19).setText(tDynamic(copy.titleKey));
     if (this.titleText.width > PANEL_WIDTH - 24) {
       this.titleText.setFontSize(16);
     }
 
-    this.bodyText.setFontSize(14).setText(t(copy.bodyKey));
+    this.bodyText.setFontSize(14).setText(tDynamic(copy.bodyKey));
     if (this.bodyText.height > PANEL_HEIGHT - 150) {
       this.bodyText.setFontSize(12);
     }
 
     const buttonVisible = Boolean(copy.buttonKey);
     this.button.setVisible(buttonVisible);
-    this.buttonText.setVisible(buttonVisible).setText(copy.buttonKey ? t(copy.buttonKey) : "");
+    this.buttonText.setVisible(buttonVisible).setText(copy.buttonKey ? tDynamic(copy.buttonKey) : "");
     if (buttonVisible) {
       this.button.setInteractive({ useHandCursor: true });
       this.buttonText.setInteractive({ useHandCursor: true });

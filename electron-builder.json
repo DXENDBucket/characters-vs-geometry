@@ -6,7 +6,7 @@
   "extraFiles": [{ "from": "node_modules/steamworks.js/dist/win64/steam_api64.dll", "to": "steam_api64.dll" }],
   "electronDist": "node_modules/electron/dist",
   "directories": { "output": "release" },
-  "files": ["dist/**/*", "!dist/audio/*.mp3", "electron/**/*", "package.json"],
+  "files": ["dist/**/*", "!dist/audio/*.mp3", "electron/**/*", "src/localization/catalogs/*/desktop.json", "package.json"],
   "npmRebuild": false,
   "win": {
     "target": [{ "target": "nsis", "arch": ["x64"] }],

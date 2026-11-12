@@ -1,10 +1,11 @@
+import type { MessageKey } from "../localization/catalogs";
 import type { RangeDefinition } from "../rangeGeometry";
 import type { EnemyFamily } from "../types";
 import { INCITEMENT } from "./incitement";
 
 export interface EnemySkillData {
   family: EnemyFamily;
-  name: { zh: string; en: string };
+  nameKey: MessageKey;
   initialSp: number;
   initialSpPerRank?: number;
   maxSp: number;
@@ -28,9 +29,7 @@ export const ENEMY_AURAS = {
   },
   advance: {
     families: ["chargingHexagon", "heart"],
-    range: { shape: { kind: "lane", start: 1 }, label: {
-      zh: "同行右侧，远离底线方向", en: "Same lane to the right, away from the base"
-    } },
+    range: { shape: { kind: "lane", start: 1 }, labelKey: "enemies.sameLaneToTheRightAwayFrom" },
     speedMultiplier: 1.5
   }
 } as const satisfies Record<string, { families: readonly EnemyFamily[]; range: RangeDefinition } &
@@ -38,35 +37,33 @@ export const ENEMY_AURAS = {
 
 export const ENEMY_SKILLS = {
   heal: {
-    family: "hexagon", name: { zh: "治愈", en: "Heal" },
+    family: "hexagon", nameKey: "skill.enemy.heal.name",
     initialSp: 0, maxSp: 20, cost: 20, regen: 1, duration: 0, pauseWhileActive: false,
     range: armorRange, healRatio: 0.3
   },
   wings: {
-    family: "angelPentagon", name: { zh: "羽翼", en: "Wings" },
+    family: "angelPentagon", nameKey: "skill.enemy.wings.name",
     initialSp: 0, initialSpPerRank: 2, maxSp: 15, cost: 15, regen: 1, regenPerRank: 0.2,
     duration: 3_000, pauseWhileActive: true,
     range: { shape: { kind: "rectangle", halfWidth: 1.5, halfHeight: 1.5 } }, speedMultiplier: 2
   },
   ascension: {
-    family: "archangelHeptagon", name: { zh: "升华", en: "Ascension" },
+    family: "archangelHeptagon", nameKey: "skill.enemy.ascension.name",
     initialSp: 10, maxSp: 15, cost: 15, regen: 1, duration: 6_000, pauseWhileActive: true,
     range: { shape: { kind: "circle", radius: 2.5 } }, speedMultiplier: 2
   },
   lead: {
-    family: "heart", name: { zh: "引领", en: "Lead" },
+    family: "heart", nameKey: "skill.enemy.lead.name",
     initialSp: 0, maxSp: 5, cost: 5, regen: 1, duration: 0, pauseWhileActive: false,
-    range: { shape: { kind: "grid", left: 0, right: 4, top: -1, bottom: 1 }, label: {
-      zh: "本列及右侧四列，上下各一行", en: "Own column and four to the right, one lane up/down"
-    } }
+    range: { shape: { kind: "grid", left: 0, right: 4, top: -1, bottom: 1 }, labelKey: "enemies.ownColumnAndFourToTheRight" }
   },
   incitement: {
-    family: "dollar", name: { zh: "指令：煽动", en: "Command: Incitement" },
+    family: "dollar", nameKey: "skill.enemy.incitement.name",
     initialSp: INCITEMENT.initialSp, maxSp: INCITEMENT.maxSp, cost: INCITEMENT.cost, regen: INCITEMENT.regen,
     duration: 0, pauseWhileActive: false, range: { shape: { kind: "global" } }
   },
   support: {
-    family: "plus", name: { zh: "指令：支援", en: "Command: Support" },
+    family: "plus", nameKey: "skill.enemy.support.name",
     initialSp: 0, maxSp: 15, cost: 15, regen: 1, duration: 0, pauseWhileActive: false,
     range: { shape: { kind: "global" } }, healRatio: 0.35
   }

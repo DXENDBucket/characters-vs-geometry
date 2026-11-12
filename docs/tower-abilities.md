@@ -6,7 +6,7 @@ One-shot triggers, auras, attacks and Boss skills retain their existing systems.
 
 ## Ownership
 
-- `data/towerAbilities.ts` owns localized names, stable saved state keys, initial
+- `data/towerAbilities.ts` owns localized `nameKey` identifiers, stable saved state keys, initial
   SP, maximum/cost, recovery, duration, upgrade reset policy, manual targeting and
   group activation flags, and skill range diagrams. Mortar volley parameters and
   guardian healing ratio live alongside their definitions.

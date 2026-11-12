@@ -1,0 +1,19 @@
+{
+  "desktop.ok": "OK",
+  "desktop.recovered": "セーブデータが破損していたため、最新の有効なバックアップを読み込みました。",
+  "desktop.saveFailed": "進行状況を保存できません。ゲームを閉じる前にディスクの空き容量を確保してください。",
+  "desktop.exportSave": "Charsetのセーブを書き出す",
+  "desktop.exportReplay": "Charsetのリプレイを書き出す",
+  "desktop.importSave": "Charsetのセーブを読み込む",
+  "desktop.importReplay": "Charsetのリプレイを読み込む",
+  "desktop.saveFile": "Charsetのセーブ",
+  "desktop.replayFile": "Charsetのリプレイ",
+  "desktop.battleSaveFailed": "戦闘を保存できませんでした。",
+  "desktop.stayOpen": "ウィンドウは開いたままです。ディスクの空き容量を確保して再試行してください。",
+  "desktop.stillSaving": "保存はまだ完了していません。",
+  "desktop.loseBattle": "今閉じると、現在の戦闘の進行状況が失われる可能性があります。",
+  "desktop.keepOpen": "開いたままにする",
+  "desktop.closeWithoutSaving": "保存せずに閉じる",
+  "desktop.startupFailed": "Charsetを起動できませんでした",
+  "desktop.startupAdvice": "Steamが起動しているか、現在のアカウントがゲームを所有しているか、セーブとディスクへアクセスできるかを確認してください。技術情報："
+}

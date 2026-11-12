@@ -25,6 +25,7 @@ export function createTypeScriptLoader(overrides = {}, globals = {}) {
     new Function("require", "exports", "window", "navigator", outputText)(specifier => {
       if (Object.hasOwn(overrides, specifier)) return overrides[specifier];
       if (!specifier.startsWith(".")) return loadExternal(specifier);
+      if (specifier.endsWith(".json")) return { default: JSON.parse(fs.readFileSync(path.resolve(path.dirname(filename), specifier), "utf8")) };
       return load(path.relative(root, path.resolve(path.dirname(filename), `${specifier}.ts`)).replaceAll("\\", "/"));
     }, exports, Object.hasOwn(globals, "window") ? globals.window : { localStorage: { getItem: () => null, setItem() {} } },
       Object.hasOwn(globals, "navigator") ? globals.navigator : { language: "en" });

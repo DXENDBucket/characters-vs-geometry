@@ -1,4 +1,4 @@
-import { localizedEnglish as j } from "../i18n";
+import { tDynamic } from "../i18n";
 import Phaser from "phaser";
 import { hasUnreadEncyclopedia, isEncyclopediaEntryUnread, readEncyclopediaEntry } from "../encyclopediaNotifications";
 import { createUnreadBadge } from "./unreadBadge";
@@ -35,7 +35,7 @@ import { enemyDetailSections, enemyPreviewAttackSpeed } from "../enemyEncycloped
 import { bossDetailSections, bossPreviewLimit, bossPreviewStats } from "../bossEncyclopediaDetails";
 import { enemyEncyclopediaSections } from "../enemyEncyclopediaCatalog";
 import { enemyKindAtRank } from "../game/enemyIdentity";
-import { DAMAGE_SYMBOLS, localizedText as isZhLabel, t } from "../i18n";
+import { DAMAGE_SYMBOLS, t } from "../i18n";
 import { bossEncyclopediaIcon, enemyEncyclopediaGroup, visibleEnemyEncyclopediaGroups, visibleEncyclopediaEntries } from "../encyclopediaVisibility";
 import { cardLetterCase, type CardLetterCase } from "../registry/cardDefinitions";
 import { enemyFamily, enemyRank, getEnemyDefinition } from "../registry/enemies";
@@ -265,7 +265,7 @@ export class EncyclopediaPanel {
       bindButtonHover(frame, [label]);
       this.levelControls.add([frame, label]);
     }
-    this.previewCaption = this.scene.add.text(1000, 114, isZhLabel("预览等级", j("Preview level")), { fontFamily: "monospace", fontSize: "14px", color: uiTextColors.secondary }).setOrigin(1, .5);
+    this.previewCaption = this.scene.add.text(1000, 114, t("encyclopedia.previewLevel"), { fontFamily: "monospace", fontSize: "14px", color: uiTextColors.secondary }).setOrigin(1, .5);
     this.levelControls.add(this.previewCaption);
     this.selectedLabel = this.scene.add.text(530, 114, "", { fontFamily: "monospace", fontSize: "17px", color: uiTextColors.primary,
       wordWrap: detailTextWrap(310) }).setOrigin(0, .5);
@@ -500,7 +500,7 @@ export class EncyclopediaPanel {
       const frame = this.scene.add.rectangle(x, 126, width, 30, selected ? palette.panel : palette.black)
         .setStrokeStyle(selected ? 3 : 2, selected ? palette.white : palette.dim, selected ? 1 : 0.7)
         .setInteractive({ useHandCursor: true });
-      const label = this.scene.add.text(x, 125, t(group.labelKey), {
+      const label = this.scene.add.text(x, 125, tDynamic(group.labelKey), {
         color: uiTextColors.primary, fontFamily: "monospace", fontSize: "14px", fontStyle: "700"
       }).setOrigin(0.5).setAlpha(selected ? 1 : 0.78);
       if (label.width > width - 12) label.setFontSize(12);
@@ -578,7 +578,7 @@ export class EncyclopediaPanel {
     for (const section of sections) {
       if (section.labelKey) {
         if (offsetY > 0) offsetY += 12;
-        const heading = this.scene.add.text(2, offsetY + 2, t(section.labelKey), {
+        const heading = this.scene.add.text(2, offsetY + 2, tDynamic(section.labelKey), {
           color: uiTextColors.primary, fontFamily: "monospace", fontSize: "14px", fontStyle: "700"
         }).setName("enemy-section-heading");
         this.grid.add(heading);
@@ -690,7 +690,7 @@ export class EncyclopediaPanel {
     this.detail.removeAll(true);
     this.selectedLabel.setText(entry.title);
     this.levelControls.setVisible(!!entry.card || !!entry.enemyKind || !!entry.icon);
-    this.previewCaption.setText(entry.icon === "icosahedron" ? isZhLabel("预览阶段", j("Preview phase")) : isZhLabel("预览等级", j("Preview level")));
+    this.previewCaption.setText(entry.icon === "icosahedron" ? t("encyclopedia.previewPhase") : t("encyclopedia.previewLevel"));
     this.levelLabel.setText(`${entry.icon === "icosahedron" ? "P" : "Lv."} ${this.previewLevel}`);
     if (entry.enemyKind) entry = { ...entry, enemyKind: enemyKindAtRank(enemyFamily(entry.enemyKind), this.previewLevel) };
     let y = 18;
@@ -707,27 +707,27 @@ export class EncyclopediaPanel {
     this.detail.add(title);
     let headerHeight = Math.max(124, title.height + 54);
     if (entry.card) {
-      this.detailText(94, y + title.height + 10, isZhLabel("等级面板（未计光环及临时增益）", j("Level stats (before auras and temporary buffs)")), 14, uiTextColors.secondary, 490);
+      this.detailText(94, y + title.height + 10, t("encyclopedia.levelStatsBeforeAurasAndTemporaryBuffs"), 14, uiTextColors.secondary, 490);
       headerHeight = Math.max(headerHeight, this.drawRange(entry, 602, y));
     } else if (entry.enemyKind || entry.icon) {
-      this.detailText(94, y + title.height + 10, isZhLabel("基础面板（未计状态、光环及难度修正）", j("Base stats (before effects, auras and difficulty modifiers)")), 14, uiTextColors.secondary, 490);
+      this.detailText(94, y + title.height + 10, t("encyclopedia.baseStatsBeforeEffectsAurasAndDifficulty"), 14, uiTextColors.secondary, 490);
     }
     y += headerHeight;
     if (!entry.mechanicId && !entry.word) y += this.drawDetailTable(entry, y) + 24;
     if (entry.card) {
       for (const section of towerDetailSections(entry.card, this.previewLevel, entry.description)) y = this.drawSection(section, y);
-      y = this.drawSection({ title: t("label.upgrade"), tag: isZhLabel("成长规则", j("Progression")), tone: "passive", fields: [], description: towerUpgradeText(entry.card.id) }, y);
+      y = this.drawSection({ title: t("label.upgrade"), tag: t("encyclopedia.progression"), tone: "passive", fields: [], description: towerUpgradeText(entry.card.id) }, y);
     } else if (entry.enemyKind) {
       for (const section of enemyDetailSections(entry.enemyKind, entry.description)) y = this.drawSection(section, y);
     } else if (entry.icon) {
       for (const section of bossDetailSections(entry.icon, this.previewLevel)) y = this.drawSection(section, y);
     } else if (entry.word) {
-      y = this.drawSection({ title: isZhLabel("组成规则", j("Formation")), tag: "", tone: "passive", fields: [], description: entry.lines.join("\n") }, y);
-      y = this.drawSection({ title: isZhLabel("组合效果", j("Word effect")), tag: "", tone: "passive", fields: [], description: entry.description }, y);
+      y = this.drawSection({ title: t("encyclopedia.formation"), tag: "", tone: "passive", fields: [], description: entry.lines.join("\n") }, y);
+      y = this.drawSection({ title: t("encyclopedia.wordEffect"), tag: "", tone: "passive", fields: [], description: entry.description }, y);
     } else {
       const notes = this.detailNotes(entry);
-      if (notes.length) y = this.drawSection({ title: isZhLabel("等级与机制", j("Ranks & mechanics")), tag: "", tone: "passive", fields: [], description: notes.join("\n\n") }, y);
-      y = this.drawSection({ title: isZhLabel("详细说明", j("Description")), tag: "", tone: "passive", fields: [], description: entry.description }, y);
+      if (notes.length) y = this.drawSection({ title: t("encyclopedia.ranksMechanics"), tag: "", tone: "passive", fields: [], description: notes.join("\n\n") }, y);
+      y = this.drawSection({ title: t("encyclopedia.description"), tag: "", tone: "passive", fields: [], description: entry.description }, y);
     }
     y = this.drawMechanicLinks(entry, y);
 
@@ -784,7 +784,7 @@ export class EncyclopediaPanel {
         const caption = this.detailText(textX, y + 10, range.caption, 13, uiTextColors.secondary, textWidth);
         const label = this.detailText(textX, y + 34, range.labelText, 14, color, textWidth);
         const origin = spatial ? this.detailText(textX, y + 40 + label.height,
-          range.origin === "impact" ? isZhLabel("中心：命中点", j("Center: impact")) : isZhLabel("基准：自身", j("Origin: self")), 12, uiTextColors.secondary, textWidth) : undefined;
+          range.origin === "impact" ? t("encyclopedia.centerImpact") : t("encyclopedia.originSelf"), 12, uiTextColors.secondary, textWidth) : undefined;
         rowHeight = Math.max(rowHeight, 112, caption.height + 20, 48 + label.height + (origin?.height ?? 0));
       }
       y += rowHeight + 12;
@@ -994,11 +994,11 @@ export class EncyclopediaPanel {
         row(t("label.armor"), card.category === "special" ? EMPTY_TABLE_VALUE : this.statValue(card.armor ?? 0, "armor")),
         row(t("label.mr"), card.category === "special" ? EMPTY_TABLE_VALUE : this.statValue(card.magicResistance ?? 0, "mr")),
         row(t("label.atk"), card.category === "special" ? EMPTY_TABLE_VALUE : this.damageValue(stats.attackPower, card.damageType)),
-        row(isZhLabel("攻速", j("AS")), this.statValue(card.attackSpeed, "attackSpeed")),
+        row(t("encyclopedia.as"), this.statValue(card.attackSpeed, "attackSpeed")),
         row(t("label.speed"), EMPTY_TABLE_VALUE),
-        row(isZhLabel("范围", j("RANGE")), this.statValue(card.rangeCells, "range")),
-        row(t("label.cost"), card.id === "?" ? isZhLabel("同目标", j("As target")) : this.statValue(card.cost, "cost")),
-        row(t("label.cd"), card.id === "?" ? isZhLabel("目标 ×2", j("Target x2")) : this.cooldownValue(card.cooldown)),
+        row(t("encyclopedia.range2"), this.statValue(card.rangeCells, "range")),
+        row(t("label.cost"), card.id === "?" ? t("encyclopedia.asTarget") : this.statValue(card.cost, "cost")),
+        row(t("label.cd"), card.id === "?" ? t("encyclopedia.targetX2") : this.cooldownValue(card.cooldown)),
         row(t("label.weight"), EMPTY_TABLE_VALUE)
       ];
     }
@@ -1011,9 +1011,9 @@ export class EncyclopediaPanel {
         row(t("label.armor"), this.statValue(enemy.armor, "armor")),
         row(t("label.mr"), this.statValue(enemy.magicResistance, "mr")),
         row(t("label.atk"), this.damageValue(enemy.attackPower, enemy.damageType)),
-        row(isZhLabel("攻速", j("AS")), this.statValue(enemyPreviewAttackSpeed(entry.enemyKind), "attackSpeed")),
+        row(t("encyclopedia.as"), this.statValue(enemyPreviewAttackSpeed(entry.enemyKind), "attackSpeed")),
         row(t("label.speed"), this.statValue(speed, "moveSpeed")),
-        row(isZhLabel("范围", j("RANGE")), EMPTY_TABLE_VALUE),
+        row(t("encyclopedia.range2"), EMPTY_TABLE_VALUE),
         row(t("label.cost"), EMPTY_TABLE_VALUE),
         row(t("label.cd"), EMPTY_TABLE_VALUE),
         row(t("label.weight"), this.statValue(enemy.weight, "weight"))
@@ -1027,9 +1027,9 @@ export class EncyclopediaPanel {
         row(t("label.armor"), this.statValue(bossStats.armor, "armor")),
         row(t("label.mr"), this.statValue(bossStats.magicResistance, "mr")),
         row(t("label.atk"), this.damageValue(CUBE_BOSS_CONTACT_DAMAGE, "physical")),
-        row(isZhLabel("攻速", j("AS")), EMPTY_TABLE_VALUE),
+        row(t("encyclopedia.as"), EMPTY_TABLE_VALUE),
         row(t("label.speed"), this.statValue(bossStats.speed, "moveSpeed")),
-        row(isZhLabel("范围", j("RANGE")), EMPTY_TABLE_VALUE),
+        row(t("encyclopedia.range2"), EMPTY_TABLE_VALUE),
         row(t("label.cost"), EMPTY_TABLE_VALUE),
         row(t("label.cd"), EMPTY_TABLE_VALUE),
         row(t("label.weight"), EMPTY_TABLE_VALUE)
@@ -1041,9 +1041,9 @@ export class EncyclopediaPanel {
       row(t("label.armor"), EMPTY_TABLE_VALUE),
       row(t("label.mr"), EMPTY_TABLE_VALUE),
       row(t("label.atk"), EMPTY_TABLE_VALUE),
-      row(isZhLabel("攻速", j("AS")), EMPTY_TABLE_VALUE),
+      row(t("encyclopedia.as"), EMPTY_TABLE_VALUE),
       row(t("label.speed"), EMPTY_TABLE_VALUE),
-      row(isZhLabel("范围", j("RANGE")), EMPTY_TABLE_VALUE),
+      row(t("encyclopedia.range2"), EMPTY_TABLE_VALUE),
       row(t("label.cost"), EMPTY_TABLE_VALUE),
       row(t("label.cd"), EMPTY_TABLE_VALUE),
       row(t("label.weight"), EMPTY_TABLE_VALUE)
