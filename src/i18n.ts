@@ -21,6 +21,7 @@ export function toggleLanguage() {
 export function setLanguage(language: Language) {
   if (!isLanguage(language)) throw new Error("Invalid language");
   gameStorage().setItem(STORAGE_KEY, language);
+  if (typeof document !== "undefined") document.documentElement.lang = language;
   void syncDesktopLanguage();
   return language;
 }

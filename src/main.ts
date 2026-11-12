@@ -15,8 +15,10 @@ import { installHighDpiRenderer } from "./render/highDpiRenderer";
 import { recoverSaveImport } from "./saveArchive";
 import { installAudio } from "./audio/player";
 import { flushGameStorage } from "./storage";
+import { getLanguage } from "./i18n";
 
 try { recoverSaveImport(); } catch (error) { console.error("Save recovery is pending", error); }
+document.documentElement.lang = getLanguage();
 const disposeAudio = installAudio();
 
 const game = new Phaser.Game({

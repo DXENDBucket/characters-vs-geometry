@@ -50,7 +50,8 @@ export class GuidedTutorialView {
       color: "#f5f5f5",
       fontFamily: "monospace",
       fontSize: "19px",
-      fontStyle: "700"
+      fontStyle: "700",
+      wordWrap: { width: PANEL_WIDTH - 24, useAdvancedWrap: true }
     });
     const divider = scene.add.rectangle(PANEL_X + 12, PANEL_Y + 76, PANEL_WIDTH - 24, 1, palette.dim, 1).setOrigin(0, 0.5);
     this.bodyText = scene.add.text(PANEL_X + 12, PANEL_Y + 94, "", {
@@ -134,9 +135,10 @@ export class GuidedTutorialView {
 
   private setCopy(copy: GuidedTutorialCopy, totalLessons: number, progressKey: string) {
     this.progressText.setText(tDynamic(progressKey, { current: copy.lesson, total: totalLessons }));
-    this.titleText.setFontSize(19).setText(tDynamic(copy.titleKey));
-    if (this.titleText.width > PANEL_WIDTH - 24) {
-      this.titleText.setFontSize(16);
+    this.titleText.setText(tDynamic(copy.titleKey));
+    for (const size of [19, 16, 14, 12]) {
+      this.titleText.setFontSize(size);
+      if (this.titleText.width <= PANEL_WIDTH - 24 && this.titleText.height <= 33) break;
     }
 
     this.bodyText.setFontSize(14).setText(tDynamic(copy.bodyKey));

@@ -23,7 +23,7 @@
     "validate": "node scripts/validate-data.mjs",
     "test:audio": "node --test scripts/test-audio.mjs",
     "test:debug-tools": "node --test scripts/test-debug-tools.mjs",
-    "test:localization": "node --test scripts/test-localization.mjs scripts/test-japanese-encyclopedia.mjs",
+    "test:localization": "node --test scripts/test-localization.mjs scripts/test-japanese-encyclopedia.mjs scripts/test-text-typography.mjs",
     "locales:generate": "node scripts/build-localization-catalogs.mjs",
     "test:words": "node --test scripts/test-tower-words.mjs",
     "test:math": "node --test scripts/test-battle-math.mjs",

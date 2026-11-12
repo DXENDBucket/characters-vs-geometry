@@ -37,6 +37,8 @@ try {
       assert.equal(await page.locator("#charset-language").count(), 1);
       assert.equal(await page.locator("#charset-language").inputValue(), choice);
       assert.equal(await page.evaluate(() => localStorage.getItem("characters-vs-geometry-language")), choice);
+      assert.equal(await page.locator("html").getAttribute("lang"), choice);
+      if (choice === "ru") assert.match(await page.locator("#charset-language").evaluate(el => getComputedStyle(el).fontFamily), /Arial/);
     }
     await page.locator("#charset-language").focus();
     await page.keyboard.press("Escape");
@@ -93,6 +95,15 @@ try {
     }
     if (["ja", "ru"].includes(language)) {
       await start("MainMenuScene");
+      if (language === "ru") {
+        const fonts = await page.evaluate(() => {
+          const scene = window.__testGame.scene.getScene("MainMenuScene");
+          return { menu: scene.items[0].label.style.fontFamily,
+            glyph: scene.root.list.find(o => o.type === "Container").list.find(o => o.type === "Container").list[0].list.find(o => o.type === "Text").style.fontFamily };
+        });
+        assert.match(fonts.menu, /Arial/);
+        assert.equal(fonts.glyph, "monospace");
+      }
       await page.screenshot({ path: `logs/localization-main-${language}.png` });
       await start("EncyclopediaScene");
       for (const id of ["y", "@", "="]) {

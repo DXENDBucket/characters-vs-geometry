@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { MAX_RENDER_SCALE } from "./renderResolution";
+import { installContentFont } from "./textTypography";
 
 const TEXT_RESOLUTION = MAX_RENDER_SCALE;
 
@@ -11,8 +12,9 @@ export class TextQualityPlugin extends Phaser.Plugins.ScenePlugin {
   }
 
   private onAdded(object: Phaser.GameObjects.GameObject) {
-    if (object instanceof Phaser.GameObjects.Text && object.style.resolution < TEXT_RESOLUTION) {
-      object.setResolution(TEXT_RESOLUTION);
+    if (object instanceof Phaser.GameObjects.Text) {
+      installContentFont(object);
+      if (object.style.resolution < TEXT_RESOLUTION) object.setResolution(TEXT_RESOLUTION);
     }
   }
 

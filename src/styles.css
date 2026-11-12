@@ -180,6 +180,16 @@ canvas {
   display: flex; align-items: center; gap: 16px; padding: 12px; background: #111; border: 1px solid #888; max-width: 90%; }
 .coop-connection[hidden] { display: none; }
 .coop-connection button { color: #eee; background: #222; border: 1px solid #888; padding: 8px; cursor: pointer; white-space: nowrap; }
+html:lang(ru) .pause-menu button,
+html:lang(ru) .replay-controls span,
+html:lang(ru) .language-select,
+html:lang(ru) .coop-content,
+html:lang(ru) .coop-content input,
+html:lang(ru) .coop-content select,
+html:lang(ru) .coop-content button {
+  font-family: Arial, sans-serif;
+  letter-spacing: 0;
+}
 @media (max-width: 560px) {
   .coop-screen { inset-block-start: 0; }
   .coop-players { grid-template-columns: 1fr; gap: 8px; }
