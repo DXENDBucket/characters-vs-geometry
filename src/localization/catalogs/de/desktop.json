@@ -1,0 +1,19 @@
+{
+  "desktop.ok": "OK",
+  "desktop.recovered": "Der Spielstand war beschädigt. Die letzte gültige Sicherung wurde geladen.",
+  "desktop.saveFailed": "Fortschritt konnte nicht gespeichert werden. Bitte vor dem Schließen Speicherplatz freigeben.",
+  "desktop.exportSave": "Charset-Spielstand exportieren",
+  "desktop.exportReplay": "Charset-Wiederholung exportieren",
+  "desktop.importSave": "Charset-Spielstand importieren",
+  "desktop.importReplay": "Charset-Wiederholung importieren",
+  "desktop.saveFile": "Charset-Spielstand",
+  "desktop.replayFile": "Charset-Wiederholung",
+  "desktop.battleSaveFailed": "Kampf konnte nicht gespeichert werden.",
+  "desktop.stayOpen": "Das Fenster bleibt geöffnet. Bitte Speicherplatz freigeben und erneut versuchen.",
+  "desktop.stillSaving": "Der Speichervorgang ist noch nicht abgeschlossen.",
+  "desktop.loseBattle": "Beim Schließen kann der aktuelle Kampf verloren gehen.",
+  "desktop.keepOpen": "Geöffnet lassen",
+  "desktop.closeWithoutSaving": "Ohne Speichern schließen",
+  "desktop.startupFailed": "Charset konnte nicht starten",
+  "desktop.startupAdvice": "Prüfe, ob Steam läuft, dein Konto das Spiel besitzt und Spielstand sowie Datenträger zugänglich sind. Technische Details:"
+}

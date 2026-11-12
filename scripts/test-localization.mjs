@@ -185,7 +185,7 @@ test("Chinese system locales choose a script while an explicit saved choice wins
   const { createDesktopLocale } = createRequire(import.meta.url)("../electron/locale.cjs");
   for (const [locale, expected] of [["zh", "zh-CN"], ["zh-CN", "zh-CN"], ["zh-SG", "zh-CN"],
     ["zh-TW", "zh-TW"], ["zh-HK", "zh-TW"], ["zh_MO", "zh-TW"], ["zh-Hant", "zh-TW"],
-    ["zh-Hans-TW", "zh-CN"], ["zh-Hant-CN", "zh-TW"], ["en-US", "en"], ["de", "en"], ["ja-JP", "ja"], ["ja", "ja"]]) {
+    ["zh-Hans-TW", "zh-CN"], ["zh-Hant-CN", "zh-TW"], ["en-US", "en"], ["fr", "en"], ["ja-JP", "ja"], ["ja", "ja"]]) {
     assert.equal(languageForLocale(locale), expected);
     assert.equal(createDesktopLocale(locale).text("ok"), ["en", "ja"].includes(expected) ? "OK" : expected === "zh-TW" ? "確定" : "确定");
   }
@@ -263,7 +263,7 @@ test("non-English language choices round-trip save archives", () => {
       getItem: k => values.get(k) ?? null, setItem: (k, v) => values.set(k, v), removeItem: k => values.delete(k) };
   };
   const from = storage(), to = storage();
-  for (const language of ["zh-TW", "ja", "ru", "es-ES", "pt-BR"]) {
+  for (const language of ["zh-TW", "ja", "ru", "es-ES", "pt-BR", "de", "ko"]) {
     from.setItem("characters-vs-geometry-language", language);
     archive.importSaveArchive(archive.exportSaveArchive(from), to);
     assert.equal(to.getItem("characters-vs-geometry-language"), language);
@@ -339,10 +339,15 @@ test("Russian covers every module, keeps terminology, symbols and localized nati
 
 for (const config of [
   { id: "es-ES", name: "Spanish (Spain)", locales: ["es", "es-ES", "es_ES"], singlePlayer: "UN JUGADOR",
-    sp: "Puntos de habilidad (PH)", incitement: "Orden: Incitación", support: "Orden: Apoyo", exportSave: "Exportar partida de Charset", shared: [] },
+    hp: "PV", atk: "ATQ", mr: "RM", sp: "Puntos de habilidad (PH)", incitement: "Orden: Incitación", support: "Orden: Apoyo", exportSave: "Exportar partida de Charset", shared: [] },
   { id: "pt-BR", name: "Portuguese (Brazil)", locales: ["pt", "pt-BR", "pt_BR"], singlePlayer: "UM JOGADOR",
-    sp: "Pontos de habilidade (PH)", incitement: "Comando: Incitação", support: "Comando: Suporte", exportSave: "Exportar salvamento do Charset",
-    shared: ["desktop.ok", "menu.replays", "button.menu", "button.superDebugDamage", "settings.audioUi", "difficulty.9", "connection.idle"] }
+    hp: "PV", atk: "ATQ", mr: "RM", sp: "Pontos de habilidade (PH)", incitement: "Comando: Incitação", support: "Comando: Suporte", exportSave: "Exportar salvamento do Charset",
+    shared: ["desktop.ok", "menu.replays", "button.menu", "button.superDebugDamage", "settings.audioUi", "difficulty.9", "connection.idle"] },
+  { id: "de", name: "German", locales: ["de", "de-DE", "de_AT", "de-CH"], singlePlayer: "EINZELSPIELER",
+    hp: "LP", atk: "ANG", mr: "MR", sp: "Fähigkeitspunkte (FP)", incitement: "Befehl: Aufwiegelung", support: "Befehl: Unterstützung", exportSave: "Charset-Spielstand exportieren",
+    shared: ["desktop.ok", "encyclopedia.formation", "enemies.mr", "towers.imitation", "towers.absorption", "coop.host", "button.start", "button.debug", "button.superDebugDamage", "settings.audio", "settings.audioPreview", "control.pause", "label.mr", "encyclopedia.details", "difficulty.9", "overlay.cardDetails", "connection.idle"] },
+  { id: "ko", name: "Korean", locales: ["ko", "ko-KR", "ko_KR"], singlePlayer: "싱글 플레이",
+    hp: "체력", atk: "공격력", mr: "마저", sp: "스킬 포인트 (SP)", incitement: "명령: 선동", support: "명령: 지원", exportSave: "Charset 저장 내보내기", shared: [] }
 ]) test(`${config.name} keeps complete translations, terminology, values, locale detection and native dialogs`, () => {
   const catalog = dictionaries[config.id];
   const shared = new Set(["common.autoRecovery", "format.supplement", "format.listSeparator", "format.laneSeparator",
@@ -356,7 +361,7 @@ for (const config of [
   }
   setLanguage(config.id);
   assert.equal(t("menu.singlePlayer"), config.singlePlayer);
-  assert.equal(t("label.hp"), "PV"); assert.equal(t("label.atk"), "ATQ"); assert.equal(t("label.mr"), "RM");
+  assert.equal(t("label.hp"), config.hp); assert.equal(t("label.atk"), config.atk); assert.equal(t("label.mr"), config.mr);
   assert.equal(t("mechanic.sp.title"), config.sp);
   assert.equal(t("skill.enemy.incitement.name"), config.incitement);
   assert.equal(t("skill.enemy.support.name"), config.support);

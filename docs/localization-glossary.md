@@ -128,6 +128,41 @@
 | 移位器 / 橡皮擦 | Deslocador / Borracha | |
 | 图鉴 | Enciclopédia | |
 
+## 德语与韩语
+
+德语使用 `du` 和德语常用合成词；韩语正文采用礼貌说明体。面板允许缩写，机制名保持以下译法。
+
+| 中文 | 德语 | 韩语 |
+| --- | --- | --- |
+| 塔 / 字符 | Turm / Zeichen | 타워 / 문자 |
+| 生命值 | Lebenspunkte (LP) | 체력 |
+| 攻击力 / 攻速 | Angriff (ANG) / Angriffstempo | 공격력 / 공격 속도 |
+| 护甲 / 法抗 | Rüstung / Magieresistenz (MR) | 방어력 / 마법 저항 |
+| 技力 | Fähigkeitspunkte (FP) | 스킬 포인트 (SP) |
+| 冷却 | Abklingzeit (AZ) | 쿨타임 |
+| 有效等级 / 等级软上限 | Effektive Stufe / Softcap | 유효 레벨 / 소프트캡 |
+| 敌怪等级 | Rang | 등급 |
+| 原始伤害 | Schaden vor Abwehr | 방어 계산 전 피해 |
+| 物理/法术/真实伤害 | Physischer / magischer / wahrer Schaden | 물리 / 마법 / 고정 피해 |
+| 全伤害减免 | Gesamtschadensreduktion | 전체 피해 감소 |
+| 常规攻击 / 连射 | Normaler Angriff / Salve | 일반 공격 / 연사 |
+| 独立判定 | Unabhängiger Treffer | 독립 판정 |
+| 领袖 / Boss / 眷属 | Anführer / Boss / Begleiter | 리더 / 보스 / 권속 |
+| 旗帜波 | Flaggenwelle | 깃발 웨이브 |
+| 凝滞 / 冻结 | Stase / Frost | 정체 / 빙결 |
+| 燃烧 / 反转 / 碎甲 | Brennen / Umkehr / Rüstungsbruch | 화상 / 반전 / 파갑 |
+| 不屈 / 热忱 | Unbeugsam / Eifer | 불굴 / 열정 |
+| 力量 / 加速 | Kraft / Eile | 힘 / 가속 |
+| 飞行 / 高空飞行 | Flug / Höhenflug | 비행 / 고공 비행 |
+| 无敌 | Unverwundbar | 무적 |
+| 镜像 / 共享生命 | Spiegel / Geteilte LP | 거울 / 공유 체력 |
+| 管道 / 缓存 / 输出组件 | Rohrleitung / Puffer / Ausgang | 파이프라인 / 버퍼 / 출력기 |
+| 拓扑交换 | Topologietausch | 논리 칸 교환 |
+| 自动升级 | Auto-Aufwertung | 자동 업그레이드 |
+| 移位器 / 橡皮擦 | Schieber / Radierer | 이동기 / 지우개 |
+| 图鉴 | Lexikon | 도감 |
+| 指令：煽动 / 指令：支援 | Befehl: Aufwiegelung / Befehl: Unterstützung | 명령: 선동 / 명령: 지원 |
+
 ## 保持原样
 
 - 品牌 `Charset`、中文副标题、单词 `AXE` / `FIRE` / `Charset` 等不翻译拼写。

@@ -99,7 +99,7 @@ try {
       for (const m of measurements) assert(m.width <= 92.1 && m.height <= 40.1, JSON.stringify(m));
       await page.screenshot({ path: `logs/localization-cards-${language}-${category}.png` });
     }
-    if (["ja", "ru", "es-ES", "pt-BR"].includes(language)) {
+    if (["ja", "ru", "es-ES", "pt-BR", "de", "ko"].includes(language)) {
       await start("MainMenuScene");
       if (language === "ru") {
         const fonts = await page.evaluate(() => {

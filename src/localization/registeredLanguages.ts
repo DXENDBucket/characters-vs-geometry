@@ -88,6 +88,28 @@ export const languageRegistry = {
           "priority": 0
         }
       ]
+    },
+    {
+      "id": "de",
+      "label": "Deutsch",
+      "locale": "de-DE",
+      "matches": [
+        {
+          "pattern": "^de(?:-|$)",
+          "priority": 0
+        }
+      ]
+    },
+    {
+      "id": "ko",
+      "label": "한국어",
+      "locale": "ko-KR",
+      "matches": [
+        {
+          "pattern": "^ko(?:-|$)",
+          "priority": 0
+        }
+      ]
     }
   ]
 } as const;

@@ -1,0 +1,19 @@
+{
+  "desktop.ok": "확인",
+  "desktop.recovered": "저장 데이터가 손상되어 마지막 정상 백업을 불러왔습니다.",
+  "desktop.saveFailed": "진행 상황을 저장할 수 없습니다. 게임을 종료하기 전에 디스크 공간을 확보해 주세요.",
+  "desktop.exportSave": "Charset 저장 내보내기",
+  "desktop.exportReplay": "Charset 리플레이 내보내기",
+  "desktop.importSave": "Charset 저장 가져오기",
+  "desktop.importReplay": "Charset 리플레이 가져오기",
+  "desktop.saveFile": "Charset 저장 파일",
+  "desktop.replayFile": "Charset 리플레이 파일",
+  "desktop.battleSaveFailed": "전투를 저장할 수 없습니다.",
+  "desktop.stayOpen": "창을 열린 상태로 유지합니다. 디스크 공간을 확보한 뒤 다시 시도해 주세요.",
+  "desktop.stillSaving": "아직 저장이 완료되지 않았습니다.",
+  "desktop.loseBattle": "지금 종료하면 현재 전투가 유실될 수 있습니다.",
+  "desktop.keepOpen": "열어 두기",
+  "desktop.closeWithoutSaving": "저장하지 않고 종료",
+  "desktop.startupFailed": "Charset을 시작할 수 없습니다",
+  "desktop.startupAdvice": "Steam 실행 여부, 계정의 게임 소유 여부, 저장 파일과 디스크 접근 가능 여부를 확인해 주세요. 기술 정보:"
+}
