@@ -35,7 +35,8 @@ test("both dictionaries have matching keys and placeholders", () => {
   const params = text => [...text.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
   for (const key of Object.keys(en)) {
     assert.deepEqual(params(en[key]), params(zh[key]), key);
-    if (!key.endsWith(".keywords") && !["menu.subtitle", "button.language", "language.zh"].includes(key)) assert.doesNotMatch(en[key], /\p{Script=Han}/u, key);
+    assert(!key.endsWith(".keywords"), "Mechanic links must not depend on translated keywords");
+    if (!["menu.subtitle", "button.language", "language.zh"].includes(key)) assert.doesNotMatch(en[key], /\p{Script=Han}/u, key);
   }
 });
 
@@ -193,6 +194,52 @@ test("Chinese system locales choose a script while an explicit saved choice wins
     localStorage: { getItem: () => "zh-CN" }
   } });
   assert.equal(fresh("src/i18n.ts").getLanguage(), "zh-CN");
+});
+
+test("one language registry drives web registration, native dialogs and locale detection", () => {
+  const registry = JSON.parse(readFileSync("src/localization/languageRegistry.json", "utf8"));
+  const { LANGUAGES, DEFAULT_LANGUAGE } = load("src/localization/languages.ts");
+  assert.deepEqual(LANGUAGES, registry.languages);
+  assert.equal(DEFAULT_LANGUAGE, registry.defaultLanguage);
+  assert.deepEqual(Object.keys(dictionaries).sort(), LANGUAGES.map(language => language.id).sort());
+  const { createDesktopLocale } = createRequire(import.meta.url)("../electron/locale.cjs");
+  for (const language of LANGUAGES) {
+    const native = createDesktopLocale("unknown"); native.setLanguage(language.id);
+    assert.equal(native.text("ok"), dictionaries[language.id]["desktop.ok"]);
+    assert(Intl.DateTimeFormat.supportedLocalesOf(language.locale).length > 0);
+  }
+  const extended = { ...registry, languages: [...registry.languages, {
+    id: "fr", label: "Français", locale: "fr-FR", matches: [{ pattern: "^fr(?:-|$)", priority: 0 }]
+  }] };
+  const web = createTypeScriptLoader({ "src/localization/registeredLanguages.ts": { languageRegistry: extended } })("src/localization/languages.ts");
+  assert.equal(web.languageForLocale("fr_CA"), "fr");
+  assert.equal(web.isLanguage("fr"), true);
+  const nativeModule = { exports: {} }, nativeRequire = createRequire(new URL("../electron/locale.cjs", import.meta.url));
+  new Function("require", "module", readFileSync("electron/locale.cjs", "utf8"))(specifier => {
+    if (specifier.endsWith("/languageRegistry.json")) return extended;
+    if (specifier.endsWith("/fr/desktop.json")) return { "desktop.ok": "D’accord" };
+    return nativeRequire(specifier);
+  }, nativeModule);
+  assert.equal(nativeModule.exports.createDesktopLocale("fr-CA").text("ok"), "D’accord");
+  const builder = JSON.parse(readFileSync("electron-builder.json", "utf8"));
+  assert(builder.files.includes("src/localization/languageRegistry.json"));
+  assert(builder.files.includes("src/localization/catalogs/*/desktop.json"));
+});
+
+test("save and replay dates use the selected game locale without modifying timestamps", () => {
+  const { formatDateTime } = load("src/localization/dateTime.ts");
+  const { LANGUAGES } = load("src/localization/languages.ts");
+  const date = new Date("2026-11-12T07:08:09Z"), timestamp = date.getTime();
+  for (const { id, locale } of LANGUAGES) {
+    setLanguage(id);
+    const expected = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "medium" }).format(date);
+    assert.equal(formatDateTime(date), expected);
+    assert.equal(formatDateTime(timestamp), expected);
+    assert.equal(formatDateTime(date.toISOString()), expected);
+    assert.equal(date.getTime(), timestamp);
+  }
+  assert.equal(formatDateTime("not a date"), "/");
+  assert.equal(formatDateTime(NaN), "/");
 });
 
 test("traditional UI conversion preserves placeholders, user text, symbols and word spelling", () => {

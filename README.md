@@ -42,7 +42,11 @@ npm run desktop:dist
 
 简体中文、英文、日文保持相同键和参数；繁体中文默认由简体转换，可在 `zh-TW` 对应模块中逐项覆盖，覆盖文案不会再次转换。`desktop.json` 同时供 Electron 使用，随桌面包发布。
 
-新增模块或语言目录后运行 `npm run locales:generate` 更新词典索引；新语言还需在 `src/localization/languages.ts` 注册名称，并在 `electron/locale.cjs` 注册桌面词典。不要手工修改生成的 `catalogs.ts`。运行 `npm run test:localization` 检查重复键、漏译、参数和索引；`npm run build` 会检查业务代码里的固定键拼写。
+语言只在 `src/localization/languageRegistry.json` 注册：包含显示名、日期区域、系统语言匹配规则，以及可选的词典继承和转换方式。网页和 Electron 共用该注册表；存档与回放的显示日期跟随游戏语言，原始时间戳和导出文件名不变。
+
+新增模块或语言目录后运行 `npm run locales:generate` 更新词典索引和注册类型。新语言应有对应词典目录和 `desktop.json`；不再修改网页或 Electron 的语言列表。不要手工修改生成的 `catalogs.ts`、`registeredLanguages.ts`。运行 `npm run test:localization` 检查重复键、漏译、参数和索引；`npm run build` 会检查业务代码里的固定键拼写。
+
+图鉴的相关机制由 `src/data/encyclopediaMechanics.ts` 中的明确 ID 列表决定，与译文无关。新增塔、敌怪或单词时同步填写关联；没有关联也显式写空数组，避免关键词误判。
 
 ## 参考资料
 

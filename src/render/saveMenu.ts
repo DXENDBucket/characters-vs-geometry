@@ -1,4 +1,5 @@
 import { t, syncDesktopLanguage } from "../i18n";
+import { formatDateTime } from "../localization/dateTime";
 import { flushGameStorage } from "../storage";
 import { getProgressSummary, reloadProgress } from "../progress";
 import { reloadPreferences } from "../settings/preferences";
@@ -91,7 +92,7 @@ export class SaveMenu {
         if (text === null || this.destroyed) return;
         const archive = parseSaveArchive(text);
         this.pending = text;
-        this.status.textContent = t("archive.confirm", { date: new Date(archive.exportedAt).toLocaleString() });
+        this.status.textContent = t("archive.confirm", { date: formatDateTime(archive.exportedAt) });
       }
     } catch { this.pending = null; this.status.textContent = t("archive.failed"); }
     finally { this.busy = false; if (!this.destroyed) this.refresh(); }

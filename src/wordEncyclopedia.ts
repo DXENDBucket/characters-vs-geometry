@@ -1,6 +1,7 @@
 import { t } from "./i18n";
 import type { EncyclopediaEntry } from "./encyclopedia";
 import { wordDefinitions, type WordDefinition } from "./data/words";
+import { wordMechanicLinks } from "./data/encyclopediaMechanics";
 import type { MessageKey } from "./i18n";
 import { isCardUnlocked } from "./progress";
 import type { CardId } from "./types";
@@ -36,6 +37,7 @@ function wordEffectDescription(definition: WordDefinition) {
 export function wordEncyclopediaEntries(): EncyclopediaEntry[] {
   return [...wordDefinitions].sort((a, b) => a.word < b.word ? -1 : a.word > b.word ? 1 : 0).map(definition => ({
     id: `word:${definition.word}`, word: definition.word, title: definition.word,
+    relatedMechanics: wordMechanicLinks[definition.word] ?? [],
     lines: [t("words.consecutiveLettersRowColumnDiagonal"),
       definition.caseSensitive ? (t("words.caseSensitive")) : (t("words.caseInsensitive")),
       definition.maxActive === undefined ? (t("words.multipleFormationsCanBeActiveEachTower"))

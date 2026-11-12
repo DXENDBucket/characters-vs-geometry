@@ -115,6 +115,35 @@ test("every combat effect has a mechanism entry and relevant units link to newly
   }
 });
 
+test("related mechanics are explicit, complete and independent of language or prose", () => {
+  const encyclopedia = load("src/encyclopedia.ts");
+  const { wordEncyclopediaEntries } = load("src/wordEncyclopedia.ts");
+  const { encyclopediaMechanicIds, towerMechanicLinks, enemyMechanicLinks, bossMechanicLinks, wordMechanicLinks } = load("src/data/encyclopediaMechanics.ts");
+  const known = new Set(encyclopediaMechanicIds);
+  const all = () => [...encyclopedia.towerEncyclopediaEntries(), ...encyclopedia.enemyEncyclopediaEntries(), ...wordEncyclopediaEntries()];
+  let baseline;
+  for (const language of ["zh-CN", "zh-TW", "en", "ja"]) {
+    setLanguage(language);
+    const entries = all();
+    const actual = entries.map(entry => {
+      const id = entry.card?.id ?? entry.enemyKind ?? entry.icon ?? entry.word;
+      const table = entry.card ? towerMechanicLinks : entry.enemyKind ? enemyMechanicLinks : entry.icon ? bossMechanicLinks : wordMechanicLinks;
+      assert(Object.hasOwn(table, id), `Missing explicit links for ${id}`);
+      assert(Array.isArray(entry.relatedMechanics), id);
+      const links = encyclopedia.mechanicLinksForEntry(entry);
+      assert.equal(new Set(links).size, links.length, id);
+      for (const link of links) assert(known.has(link), `${id}: ${link}`);
+      assert.deepEqual(encyclopedia.mechanicLinksForEntry({ ...entry, title: "", lines: [], description: "flying freeze invincible pipeline SP" }), links);
+      return [id, links];
+    });
+    if (baseline) assert.deepEqual(actual, baseline); else baseline = actual;
+  }
+  assert.deepEqual(encyclopedia.mechanicLinksForEntry({ title: "Frozen", lines: [], description: "pipeline" }), []);
+  assert.deepEqual(wordMechanicLinks.Charset, [], "A description saying SP is unaffected must not link SP");
+  assert(!enemyMechanicLinks.minus.includes("sp"), "Having no SP skill must not link SP");
+  assert.deepEqual(new Set(encyclopedia.mechanicEncyclopediaEntries().map(entry => entry.mechanicId)), known);
+});
+
 test("imitator aliases preserve panels, double independent cooldowns and never enter the catalog", () => {
   const { allCardDefinitions, canImitateCard, getCardDefinition, hasCardDefinition } = load("src/registry/cards.ts");
   const { isLoadoutCardId } = load("src/game/cardEligibility.ts");

@@ -6,7 +6,9 @@ import {
 } from "./config";
 import { attackIntervalMs } from "./game/attackSpeed";
 import { isTowerOverlayType } from "./game/towerOccupancy";
-import { DAMAGE_SYMBOLS, EFFECT_SYMBOLS, t, tDynamic } from "./i18n";
+import { DAMAGE_SYMBOLS, EFFECT_SYMBOLS, t } from "./i18n";
+import { deploymentCardId } from "./game/cardIdentity";
+import { bossMechanicLinks, enemyMechanicLinks, towerMechanicLinks, type EncyclopediaMechanicId } from "./data/encyclopediaMechanics";
 import { allCardDefinitions, getCardDefinition } from "./registry/cardDefinitions";
 import { cardSummary } from "./cardSummary";
 import { enemyFamily, getEnemyDefinition } from "./registry/enemies";
@@ -15,30 +17,7 @@ import { sortEnemyEncyclopediaEntries } from "./enemyEncyclopediaCatalog";
 import type { CardDefinition, CardId, DamageType, EnemyKind, UnitCategory } from "./types";
 
 export type EncyclopediaTab = "enemies" | "towers" | "mechanics" | "words";
-export type EncyclopediaMechanicId =
-  | "haste"
-  | "power"
-  | "armorBoost"
-  | "magicResistanceBoost"
-  | "slowField"
-  | "healthLink"
-  | "transport"
-  | "pipeline"
-  | "topology"
-  | "continuousFire"
-  | "flying"
-  | "highFlying"
-  | "stasis"
-  | "freeze"
-  | "reversal"
-  | "sunder"
-  | "burning"
-  | "zeal"
-  | "unyielding"
-  | "trueDamage"
-  | "mirror"
-  | "sp"
-  | "invincible";
+export type { EncyclopediaMechanicId } from "./data/encyclopediaMechanics";
 
 export interface EncyclopediaEntry {
   word?: string;
@@ -51,11 +30,16 @@ export interface EncyclopediaEntry {
   card?: CardDefinition;
   mechanicId?: EncyclopediaMechanicId;
   mechanicIcon?: string;
+  relatedMechanics?: readonly EncyclopediaMechanicId[];
   icon?: "cube" | "tetrahedron" | "dodecahedron" | "smallStellatedDodecahedron" | "octahedron" | "icosahedron" | "del";
 }
 
 export function enemyEncyclopediaEntries(): EncyclopediaEntry[] {
-  return buildEnemyEncyclopediaEntries();
+  return buildEnemyEncyclopediaEntries().map(entry => ({
+    ...entry,
+    relatedMechanics: entry.enemyKind ? enemyMechanicLinks[enemyFamily(entry.enemyKind)]
+      : entry.icon ? bossMechanicLinks[entry.icon] : []
+  }));
 }
 
 function buildEnemyEncyclopediaEntries(): EncyclopediaEntry[] {
@@ -657,6 +641,7 @@ function buildTowerEncyclopediaEntry(id: CardId): EncyclopediaEntry {
   return {
     title: `${card.id}  ${categoryName(card.category)}${isTowerOverlayType(card.id) ? (t("encyclopedia.special")) : ""}`,
     card,
+    relatedMechanics: towerMechanicLinks[deploymentCardId(card.id)] ?? [],
     lines: towerLines(card),
     description: towerDescription(card.id)
   };
@@ -1033,48 +1018,5 @@ function buildMechanicEncyclopediaEntries(): EncyclopediaEntry[] {
 
 
 export function mechanicLinksForEntry(entry: EncyclopediaEntry): EncyclopediaMechanicId[] {
-  if (entry.mechanicId) {
-    return [];
-  }
-
-  const text = [entry.title, ...entry.lines, entry.description].join("\n").toLowerCase();
-  const links: EncyclopediaMechanicId[] = [];
-  const addIfMatched = (id: EncyclopediaMechanicId) => {
-    const terms = tDynamic(`mechanic.${id}.keywords`).split("|");
-    if (terms.some(term => text.includes(term.toLowerCase()))) {
-      links.push(id);
-    }
-  };
-
-  addIfMatched("highFlying");
-  addIfMatched("flying");
-  addIfMatched("stasis");
-  addIfMatched("freeze");
-  addIfMatched("reversal");
-  addIfMatched("sunder");
-  addIfMatched("burning");
-  addIfMatched("zeal");
-  addIfMatched("unyielding");
-  addIfMatched("trueDamage");
-  addIfMatched("mirror");
-  addIfMatched("sp");
-  addIfMatched("invincible");
-  addIfMatched("haste");
-  addIfMatched("power");
-  addIfMatched("armorBoost");
-  addIfMatched("magicResistanceBoost");
-  addIfMatched("slowField");
-  addIfMatched("healthLink");
-  addIfMatched("transport");
-  addIfMatched("pipeline");
-  addIfMatched("topology");
-  addIfMatched("continuousFire");
-  const family = entry.enemyKind && enemyFamily(entry.enemyKind);
-  if (family === "heart" || family === "chargingHexagon") links.push("haste");
-  if (family === "hexagon") links.push("armorBoost");
-  if (family === "hexSpellBulwark") links.push("magicResistanceBoost");
-  if (family === "equals" || entry.card?.id === "u") links.push("healthLink");
-  if (entry.card?.id === "T") links.push("slowField");
-  if (entry.icon === "tetrahedron" || entry.icon === "icosahedron") links.push("haste", "power");
-  return [...new Set(links)];
+  return entry.mechanicId ? [] : [...new Set(entry.relatedMechanics ?? [])];
 }

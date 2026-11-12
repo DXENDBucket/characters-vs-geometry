@@ -1,6 +1,6 @@
 import { gameStorage } from "./storage";
-import { LANGUAGES, isLanguage, languageForLocale, type Language } from "./localization/languages";
-import { messageCatalogs, traditionalOverrides, type MessageKey } from "./localization/catalogs";
+import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, languageDefinition, languageForLocale, type Language } from "./localization/languages";
+import { messageCatalogs, catalogOverrides, type MessageKey } from "./localization/catalogs";
 import { traditionalChinese } from "./localization/traditionalChinese";
 export type { Language } from "./localization/languages";
 export type { MessageKey } from "./localization/catalogs";
@@ -32,9 +32,10 @@ export async function syncDesktopLanguage() {
 
 export function t(key: MessageKey, params: Record<string, string | number> = {}) {
   const language = getLanguage();
-  const source = messageCatalogs[language][key] ?? messageCatalogs.en[key] ?? key;
+  const source = messageCatalogs[language][key] ?? messageCatalogs[DEFAULT_LANGUAGE][key] ?? key;
   // Convert before interpolation and substitute once, keeping user input untouched.
-  const template = language === "zh-TW" && !Object.hasOwn(traditionalOverrides, key) ? traditionalChinese(source) : source;
+  const template = languageDefinition(language).conversion === "traditionalChinese" && !Object.hasOwn(catalogOverrides[language], key)
+    ? traditionalChinese(source) : source;
   return template.replace(/\{(\w+)\}/g, (placeholder, name: string) =>
     Object.hasOwn(params, name) ? String(params[name]) : placeholder);
 }

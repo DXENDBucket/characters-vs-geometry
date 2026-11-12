@@ -1,5 +1,6 @@
 import { playUiClick } from "../audio/player";
 import { t } from "../i18n";
+import { formatDateTime } from "../localization/dateTime";
 import { exportReplayFile, MAX_REPLAY_BYTES, parseReplayFile, replayLibrary, replayStartTick, validateReplayEntry, type ReplayEntry } from "../replays";
 
 export function replayTime(tick: number) {
@@ -51,7 +52,7 @@ export class ReplayMenu {
     const label = document.createElement("strong"); label.textContent = `${entry.replay.levelId} · ${t("replay.difficulty", { value: entry.replay.difficulty })}`;
     const details = document.createElement("p");
     let start = 0; try { start = replayStartTick(entry.replay); } catch { /* Invalid files remain exportable for diagnosis. */ }
-    details.textContent = `${new Date(entry.savedAt).toLocaleString()} · ${t(`replay.${entry.outcome}`)} · ${replayTime(start)}–${replayTime(entry.replay.endTick)}`;
+    details.textContent = `${formatDateTime(entry.savedAt)} · ${t(`replay.${entry.outcome}`)} · ${replayTime(start)}–${replayTime(entry.replay.endTick)}`;
     row.append(label, details);
     const actions = document.createElement("div"); actions.className = "replay-actions";
     this.button(actions, t("replay.watch"), () => { try { validateReplayEntry(entry); this.onWatch(entry); } catch { this.status.textContent = t("replay.invalid"); } });
