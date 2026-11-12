@@ -37,6 +37,18 @@ import jaTowers from "./catalogs/ja/towers.json";
 import jaTutorial from "./catalogs/ja/tutorial.json";
 import jaUi from "./catalogs/ja/ui.json";
 import jaWords from "./catalogs/ja/words.json";
+import ruBosses from "./catalogs/ru/bosses.json";
+import ruCards from "./catalogs/ru/cards.json";
+import ruCommon from "./catalogs/ru/common.json";
+import ruDesktop from "./catalogs/ru/desktop.json";
+import ruEncyclopedia from "./catalogs/ru/encyclopedia.json";
+import ruEnemies from "./catalogs/ru/enemies.json";
+import ruMechanics from "./catalogs/ru/mechanics.json";
+import ruRanges from "./catalogs/ru/ranges.json";
+import ruTowers from "./catalogs/ru/towers.json";
+import ruTutorial from "./catalogs/ru/tutorial.json";
+import ruUi from "./catalogs/ru/ui.json";
+import ruWords from "./catalogs/ru/words.json";
 
 const zhCN = { ...zhCNBosses, ...zhCNCards, ...zhCNCommon, ...zhCNDesktop, ...zhCNEncyclopedia, ...zhCNEnemies, ...zhCNMechanics, ...zhCNRanges, ...zhCNTowers, ...zhCNTutorial, ...zhCNUi, ...zhCNWords };
 
@@ -46,7 +58,9 @@ const en = { ...enBosses, ...enCards, ...enCommon, ...enDesktop, ...enEncycloped
 
 const ja = { ...jaBosses, ...jaCards, ...jaCommon, ...jaDesktop, ...jaEncyclopedia, ...jaEnemies, ...jaMechanics, ...jaRanges, ...jaTowers, ...jaTutorial, ...jaUi, ...jaWords };
 
+const ru = { ...ruBosses, ...ruCards, ...ruCommon, ...ruDesktop, ...ruEncyclopedia, ...ruEnemies, ...ruMechanics, ...ruRanges, ...ruTowers, ...ruTutorial, ...ruUi, ...ruWords };
+
 export type MessageKey = keyof typeof en;
 export type MessageCatalog = Readonly<Record<MessageKey, string>>;
-export const catalogOverrides: Readonly<Record<Language, Partial<MessageCatalog>>> = { "zh-CN": zhCN, "zh-TW": zhTW, "en": en, "ja": ja };
-export const messageCatalogs: Readonly<Record<Language, MessageCatalog>> = { "zh-CN": { ...zhCN }, "zh-TW": { ...zhCN, ...zhTW }, "en": { ...en }, "ja": { ...ja } };
+export const catalogOverrides: Readonly<Record<Language, Partial<MessageCatalog>>> = { "zh-CN": zhCN, "zh-TW": zhTW, "en": en, "ja": ja, "ru": ru };
+export const messageCatalogs: Readonly<Record<Language, MessageCatalog>> = { "zh-CN": { ...zhCN }, "zh-TW": { ...zhCN, ...zhTW }, "en": { ...en }, "ja": { ...ja }, "ru": { ...ru } };

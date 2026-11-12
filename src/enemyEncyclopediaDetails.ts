@@ -39,7 +39,7 @@ export function enemyDetailSections(kind: EnemyKind, description: string): Detai
   const { definition: stats, family, rank, attackMode: mode, blockedDetonation, leader } = getEnemyRegistration(kind);
   const damageType = t(`towers.${stats.damageType}`);
   const attackMultiplier = family === "minus" ? MINUS_ATTACK.multiplier : 1;
-  const damage = detailSupplement(`${n(stats.damage * attackMultiplier)} ${damageType}`, `${n(stats.attackMultiplier * attackMultiplier * 100)}% ATK`);
+  const damage = detailSupplement(`${n(stats.damage * attackMultiplier)} ${damageType}`, `${n(stats.attackMultiplier * attackMultiplier * 100)}% ${t("label.atk")}`);
   const speed = enemyPreviewAttackSpeed(kind);
   const ranged = ["ranged", "laser", "mortar"].includes(mode);
   const hits = ranged ? rank : 1, shots = volleyTimingCount(hits);
@@ -50,7 +50,7 @@ export function enemyDetailSections(kind: EnemyKind, description: string): Detai
     attack.ranges = [detailRange(enemyForwardRange, t("enemies.firingDirection")),
       detailRange({ shape: { kind: "circle", radius: CHEVRON_LEADER.radiusCells }, origin: "impact" }, t("enemies.blastArea"))];
     attack.fields = [f("enemies.chargeTime", s(CHEVRON_LEADER.chargeMs)),
-      f("enemies.centerDamage", detailSupplement(`${n(stats.damage * CHEVRON_LEADER.attackMultiplier)} ${damageType}`, "1000% ATK")),
+      f("enemies.centerDamage", detailSupplement(`${n(stats.damage * CHEVRON_LEADER.attackMultiplier)} ${damageType}`, `1000% ${t("label.atk")}`)),
       f("towers.resolution", t("enemies.straightShotAlongFacingExplodesAtThe")),
       f("enemies.trigger", t("enemies.noTargetRequiredFrozenAndHighFlight"))];
   } else if (speed === undefined) {
@@ -151,7 +151,7 @@ export function enemyDetailSections(kind: EnemyKind, description: string): Detai
   ];
   const growth = enemyArchetypes[family].growth;
   const changes = Object.entries(growth).map(([key, value]) => key === "damage"
-    ? `${t("enemies.attackMultiplier")} +${n(value! / stats.attackPower * 100)}% ATK`
+    ? `${t("enemies.attackMultiplier")} +${n(value! / stats.attackPower * 100)}% ${t("label.atk")}`
     : `${growthLabels[key] ? t(growthLabels[key]) : key} +${n(value!)}`);
   sections.push({ title: t("enemies.rankSpawn"), tag: t("enemies.baseRules"), tone: "passive", fields: [
     f("enemies.panelGrowthPerRank", changes.join("\n") || t("enemies.noPanelGrowth")),

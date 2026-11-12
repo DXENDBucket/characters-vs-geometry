@@ -190,7 +190,7 @@ test("enemy rank previews read actual combat stats, SP growth, volley hits and r
   }
   const detail = kind => enemyDetailSections(kind, "");
   const minus = detail("minus6");
-  assert.match(values(minus[0]), /200.*25% ATK/);
+  assert.match(values(minus[0]), /200.*25% 攻击/);
   assert.match(values(minus[0]), /2\/1\/1\/1\/1/);
   assert.equal(minus[0].ranges[0].shape.kind, "global");
   assert.equal(minus.some(section => section.tone === "skill"), false);
@@ -257,11 +257,11 @@ test("every tower has structured, localized regular-action details at base and h
 test("attack previews retain actual multipliers, simultaneous shots, volley hit counts and upgrade rules", () => {
   setLanguage("zh-CN");
   assert.equal(towerPreviewStats(card("V"), 2).attackPower, 680);
-  assert.match(values(sections("V", 2)[0]), /3060.*450% ATK/);
+  assert.match(values(sections("V", 2)[0]), /3060.*450% 攻击/);
   assert.match(values(sections("E", 6)[0]), /5 连发 × 3 发／次（各发判定 2\/1\/1\/1\/1）/);
   assert.match(values(sections("x")[0]), /4 发／次/);
   assert.match(values(sections("x")[0]), /130/);
-  assert.match(values(sections("r")[1]), /1000.*250% ATK/);
+  assert.match(values(sections("r")[1]), /1000.*250% 攻击/);
   assert.match(values(sections("r", 3)[1]), /15s/);
   assert.match(values(sections("X", 2)[0]), /45 字符/);
   assert.equal(towerPreviewStats(card("B"), 2).maxHp, 5400);
@@ -281,7 +281,7 @@ test("SP skills distinguish initial charge, cost, duration, regeneration and hea
   assert.match(values(push), /30 \/ 30/);
   const heal = sections("h", 2).find(section => section.tone === "skill");
   const { GUARDIAN_TOWER_HEAL_RATIO } = load("src/config.ts");
-  assert.match(values(heal), new RegExp(`${Math.round(5400 * GUARDIAN_TOWER_HEAL_RATIO)} HP`));
+  assert.match(values(heal), new RegExp(`${Math.round(5400 * GUARDIAN_TOWER_HEAL_RATIO)} 生命`));
   assert.match(values(heal), /小 h 生命上限/);
 });
 
@@ -291,7 +291,7 @@ test("encyclopedia supplements use parentheses and independent growth facts use 
   const { bossDetailSections } = load("src/bossEncyclopediaDetails.ts");
   const { wordEncyclopediaEntries } = load("src/wordEncyclopedia.ts");
   const { detailAttackSpeed } = load("src/encyclopediaSections.ts");
-  for (const language of ["zh-CN", "zh-TW", "en", "ja"]) {
+  for (const language of ["zh-CN", "zh-TW", "en", "ja", "ru"]) {
     setLanguage(language);
     for (const definition of cardDefinitions) assert.doesNotMatch(JSON.stringify(sections(definition.id, 6)), /·/);
     for (const entry of enemyEncyclopediaEntries()) {
@@ -302,7 +302,7 @@ test("encyclopedia supplements use parentheses and independent growth facts use 
   }
   setLanguage("zh-CN");
   assert.equal(detailAttackSpeed(60, 1000), "60（1s / 次）");
-  assert.equal(sections("A")[0].fields.find(field => field.label === "单次效果").value, "400 物理（100% ATK）");
+  assert.equal(sections("A")[0].fields.find(field => field.label === "单次效果").value, "400 物理（100% 攻击）");
   assert.equal(sections("Q")[0].fields.find(field => field.label === "附加状态").value, "凝滞（1s）");
   assert.equal(sections("h").find(section => section.tone === "skill").tag, "技力技能（自动触发）");
   const growth = enemyDetailSections("triangle", "").find(section => section.title === "等级与出场").fields[0].value;

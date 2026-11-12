@@ -55,6 +55,17 @@ export const languageRegistry = {
           "priority": 0
         }
       ]
+    },
+    {
+      "id": "ru",
+      "label": "Русский",
+      "locale": "ru-RU",
+      "matches": [
+        {
+          "pattern": "^ru(?:-|$)",
+          "priority": 0
+        }
+      ]
     }
   ]
 } as const;

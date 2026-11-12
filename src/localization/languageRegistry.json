@@ -32,6 +32,12 @@
       "label": "日本語",
       "locale": "ja-JP",
       "matches": [{ "pattern": "^ja(?:-|$)", "priority": 0 }]
+    },
+    {
+      "id": "ru",
+      "label": "Русский",
+      "locale": "ru-RU",
+      "matches": [{ "pattern": "^ru(?:-|$)", "priority": 0 }]
     }
   ]
 }

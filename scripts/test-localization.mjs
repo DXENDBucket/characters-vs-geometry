@@ -143,7 +143,7 @@ test("card summaries preserve English values, translate prose and keep imitation
 test("cooperative UI parameters and wire errors translate without leaking raw errors", () => {
   const { coopErrorMessage } = load("src/multiplayer/coopErrorMessage.ts");
   const { coopAddress } = load("src/multiplayer/coopClient.ts");
-  for (const lang of ["en", "zh-CN", "zh-TW", "ja"]) {
+  for (const lang of Object.keys(dictionaries)) {
     setLanguage(lang);
     assert.doesNotMatch(t("coop.room", { code: "123", count: 2, max: 4 }), /\{\w+\}/);
     assert.equal(coopErrorMessage(new Error("Room is full or already started")), t("coop.error.full"));
@@ -255,7 +255,7 @@ test("traditional UI conversion preserves placeholders, user text, symbols and w
   for (const key of Object.keys(dictionaries["zh-CN"])) assert.doesNotMatch(t(key), /undefined/);
 });
 
-test("traditional and Japanese languages round-trip save archives", () => {
+test("non-English language choices round-trip save archives", () => {
   const archive = load("src/saveArchive.ts");
   const storage = () => {
     const values = new Map();
@@ -263,11 +263,78 @@ test("traditional and Japanese languages round-trip save archives", () => {
       getItem: k => values.get(k) ?? null, setItem: (k, v) => values.set(k, v), removeItem: k => values.delete(k) };
   };
   const from = storage(), to = storage();
-  for (const language of ["zh-TW", "ja"]) {
+  for (const language of ["zh-TW", "ja", "ru"]) {
     from.setItem("characters-vs-geometry-language", language);
     archive.importSaveArchive(archive.exportSaveArchive(from), to);
     assert.equal(to.getItem("characters-vs-geometry-language"), language);
   }
+});
+
+test("Russian covers every module, keeps terminology, symbols and localized native dialogs", () => {
+  const ru = dictionaries.ru;
+  const unchanged = new Set(["app.title", "menu.subtitle", "format.supplement", "format.listSeparator",
+    "format.laneSeparator", "enemy.rankedName", "enemy.dollar", "enemy.dollar2", "enemy.dollar3"]);
+  for (const [key, value] of Object.entries(ru)) {
+    assert(value.trim() || key.startsWith("format."), key);
+    if (!unchanged.has(key)) assert.match(value, /\p{Script=Cyrillic}/u, key);
+  }
+  setLanguage("ru");
+  assert.equal(t("menu.singlePlayer"), "ОДИНОЧНАЯ ИГРА");
+  assert.equal(t("label.hp"), "ОЗ");
+  assert.equal(t("label.atk"), "АТК");
+  assert.equal(t("label.mr"), "СМ");
+  assert.equal(t("mechanic.sp.title"), "Очки навыка (ОН)");
+  assert.equal(t("common.autoRecovery", { regen: 1.2 }), "Авто (1.2/с)");
+  assert.match(t("coop.room", { code: "{count}", count: 2, max: 4 }), /\{count\}/);
+  const { languageForLocale } = load("src/localization/languages.ts");
+  const { createDesktopLocale } = createRequire(import.meta.url)("../electron/locale.cjs");
+  for (const locale of ["ru", "ru-RU", "ru_BY"]) {
+    assert.equal(languageForLocale(locale), "ru");
+    assert.equal(createDesktopLocale(locale).text("exportSave"), "Экспорт сохранения Charset");
+  }
+  const before = JSON.stringify(allCardDefinitions);
+  for (const card of allCardDefinitions) {
+    const summary = cardSummary(card);
+    assert.deepEqual(summary.match(/\d+(?:\.\d+)?/g), card.stats.match(/\d+(?:\.\d+)?/g), card.id);
+  }
+  assert.equal(JSON.stringify(allCardDefinitions), before);
+  const entryLoad = createTypeScriptLoader({ phaser: { default: {} }, "src/render/unitShapes.ts": {} }, {
+    window: { localStorage: { getItem: () => "ru", setItem() {} } }
+  });
+  const encyclopedia = entryLoad("src/encyclopedia.ts");
+  assert(encyclopedia.mechanicLinksForEntry(encyclopedia.towerEncyclopediaEntry("d")).includes("sunder"));
+  assert.match(encyclopedia.towerEncyclopediaEntry("i").description, /замораживает/);
+  const words = entryLoad("src/wordEncyclopedia.ts").wordEncyclopediaEntries();
+  assert.equal(words.find(entry => entry.word === "FIRE").title, "FIRE");
+  const { towerDetailSections } = entryLoad("src/encyclopediaDetails.ts");
+  const { enemyDetailSections } = entryLoad("src/enemyEncyclopediaDetails.ts");
+  const { bossDetailSections, bossPreviewLimit } = entryLoad("src/bossEncyclopediaDetails.ts");
+  const { enemyKindAtRank, enemyFamily } = entryLoad("src/registry/enemies.ts");
+  const untranslated = [];
+  const check = value => {
+    const prose = value.replace(/\b(?:ASCII|DEL|NUL|CHARSET|Charset|Words|FIRE|CHAIN|ICE|CARE|CAST|LINK|WALL|RISK|AXE|Shift|Ctrl|[IVXLCDM]+)\b/g, "");
+    if (/[A-Za-z]{3,}/.test(prose)) untranslated.push(value);
+  };
+  const checkSections = sections => {
+    for (const section of sections) {
+      check(section.title); check(section.tag); if (section.description) check(section.description);
+      for (const field of section.fields) { check(field.label); check(field.value); }
+      for (const range of section.ranges ?? []) { check(range.caption); check(range.labelText); }
+    }
+  };
+  for (const entry of [...encyclopedia.towerEncyclopediaEntries(), ...encyclopedia.enemyEncyclopediaEntries(),
+    ...encyclopedia.mechanicEncyclopediaEntries(), ...words]) {
+    check(entry.title); entry.lines.forEach(check); check(entry.description);
+    if (entry.card) {
+      check(encyclopedia.towerUpgradeText(entry.card.id));
+      for (const level of [1, 2, 30]) checkSections(towerDetailSections(entry.card, level, entry.description));
+    }
+    if (entry.enemyKind) for (const rank of [1, 2, 3, 99]) checkSections(enemyDetailSections(enemyKindAtRank(enemyFamily(entry.enemyKind), rank), entry.description));
+    if (entry.icon) for (let rank = 1; rank <= Math.min(4, bossPreviewLimit(entry.icon)); rank++) checkSections(bossDetailSections(entry.icon, rank));
+  }
+  assert.deepEqual(untranslated, [], "Russian encyclopedia must not fall back to English prose");
+  setLanguage("en");
+  assert.equal(t("menu.singlePlayer"), "SINGLE PLAYER");
 });
 
 test("traditional encyclopedias preserve entries, mechanics links and combat definitions", () => {

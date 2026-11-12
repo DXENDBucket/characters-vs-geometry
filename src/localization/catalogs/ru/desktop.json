@@ -1,0 +1,19 @@
+{
+  "desktop.ok": "ОК",
+  "desktop.recovered": "Сохранение повреждено. Загружена последняя исправная резервная копия.",
+  "desktop.saveFailed": "Не удалось сохранить прогресс. Освободите место на диске перед закрытием игры.",
+  "desktop.exportSave": "Экспорт сохранения Charset",
+  "desktop.exportReplay": "Экспорт повтора Charset",
+  "desktop.importSave": "Импорт сохранения Charset",
+  "desktop.importReplay": "Импорт повтора Charset",
+  "desktop.saveFile": "Сохранение Charset",
+  "desktop.replayFile": "Повтор Charset",
+  "desktop.battleSaveFailed": "Не удалось сохранить бой.",
+  "desktop.stayOpen": "Окно останется открытым. Освободите место на диске и повторите попытку.",
+  "desktop.stillSaving": "Игра ещё сохраняется.",
+  "desktop.loseBattle": "При закрытии текущий бой может быть потерян.",
+  "desktop.keepOpen": "Не закрывать",
+  "desktop.closeWithoutSaving": "Закрыть без сохранения",
+  "desktop.startupFailed": "Не удалось запустить Charset",
+  "desktop.startupAdvice": "Убедитесь, что Steam запущен, игра есть на вашем аккаунте, а диск и сохранения доступны. Технические сведения:"
+}

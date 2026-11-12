@@ -39,7 +39,7 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
   const id = card.id, stats = towerPreviewStats(card, level);
   const damage = stats.attackPower * stats.attackMultiplier;
   const damageType = card.damageType === "physical" ? t("towers.physical") : card.damageType === "true" ? t("towers.true") : t("towers.magic");
-  const damageValue = detailSupplement(`${n(damage)} ${damageType}`, `${n(stats.attackMultiplier * 100)}% ATK`);
+  const damageValue = detailSupplement(`${n(damage)} ${damageType}`, `${n(stats.attackMultiplier * 100)}% ${t("label.atk")}`);
   const ranges = towerRanges(card);
   const regular: DetailSection = { title: t("towers.regularAttack"), tag: t("towers.automatic"), tone: "attack", fields: [] };
   const sections: DetailSection[] = [regular];
@@ -59,7 +59,7 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
     if (production || id === "T") targeting = t("towers.noTargetRequired");
     if (id === "s") targeting = t("towers.nearestDeployableEmptyCellAhead");
     if (id === "N" || id === "q") targeting = t("towers.enemiesBlockedByThisTower");
-    let effect = healing ? detailSupplement(`${n(damage)} HP`, `${n(stats.attackMultiplier * 100)}% ATK`) : damageValue;
+    let effect = healing ? detailSupplement(`${n(damage)} ${t("label.hp")}`, `${n(stats.attackMultiplier * 100)}% ${t("label.atk")}`) : damageValue;
     if (production) effect = `${scaledByEffectiveUpgrades(card.produceAmount ?? 0, level)} ` + t("towers.characters");
     if (utility) effect = id === "s" ? t("towers.createLevel0A", { level: level }) : id === "T" ? t("towers.0TrueSelfDamage", { selfDamage: card.selfDamage ?? 0 }) : t("towers.displacementStorageNoAttackDamage");
     let hitMode = card.splashRadius ? t("towers.0CellRadiusDistanceFalloff", { CELL_WIDTH: n(card.splashRadius / CELL_WIDTH) }) : t("towers.singleTarget");
@@ -104,10 +104,10 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
     const fields = [...skillChargeFields(towerSkillCharge(skill, level)),
       field("towers.targetSelection", skill.requiresTarget ? t("towers.manualTargeting") : t("towers.noManualTargeting"))];
     if (skill.maxCharges) fields.push(field("towers.storedCharges", `${skill.maxCharges}`));
-    if (id === "y") fields.push(field("towers.burnStrength", detailSupplement(`${n(damage)} / s`, `${n(stats.attackMultiplier * 100)}% ATK`)),
+    if (id === "y") fields.push(field("towers.burnStrength", detailSupplement(`${n(damage)} / s`, `${n(stats.attackMultiplier * 100)}% ${t("label.atk")}`)),
       field("towers.burnDuration", "5s"), field("towers.perBallTargetInterval", "0.75s"));
     if (id === "S") fields.push(field("towers.perShell", damageValue), field("towers.volley", detailSupplement(`${SPELL_MORTAR_SHOT_COUNT}`, t("towers.interval0", { SPELL_MORTAR_SHOT_INTERVAL: seconds(SPELL_MORTAR_SHOT_INTERVAL) }))));
-    if (id === "h") fields.push(field("towers.healingPerTarget", detailSupplement(`${Math.round(stats.maxHp * GUARDIAN_TOWER_HEAL_RATIO)} HP`, t("towers.0OfHSMaxHp", { value: GUARDIAN_TOWER_HEAL_RATIO * 100 }))));
+    if (id === "h") fields.push(field("towers.healingPerTarget", detailSupplement(`${Math.round(stats.maxHp * GUARDIAN_TOWER_HEAL_RATIO)} ${t("label.hp")}`, t("towers.0OfHSMaxHp", { value: GUARDIAN_TOWER_HEAL_RATIO * 100 }))));
     const effects: Partial<Record<typeof id, string>> = {
       w: t("towers.storesUpToTwoChargesEachClick"),
       "y": t("towers.every5SpStoresOneChargeUp"),
@@ -147,6 +147,6 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
     sections.push({ title: t("towers.mechanicsPassives"), tag: t("towers.specialBehavior"), tone: "passive", fields: [], ranges: ranges.passive ? [detailRange(ranges.passive)] : [], description });
   }
   if (card.reflectAttackMultiplier) sections.push({ title: t("towers.meleeRetaliation"), tag: t("towers.onHitPassive"), tone: "passive",
-    fields: [field("towers.trigger2", t("towers.hitByMeleeAttack")), field("towers.retaliation", detailSupplement(`${n(stats.attackPower * card.reflectAttackMultiplier)} ${damageType}`, `${n(card.reflectAttackMultiplier * 100)}% ATK`))] });
+    fields: [field("towers.trigger2", t("towers.hitByMeleeAttack")), field("towers.retaliation", detailSupplement(`${n(stats.attackPower * card.reflectAttackMultiplier)} ${damageType}`, `${n(card.reflectAttackMultiplier * 100)}% ${t("label.atk")}`))] });
   return sortDetailSections(sections);
 }

@@ -20,7 +20,7 @@ try {
     dialog.showSaveDialog = async (_window, options) => { globalThis.localeDialogs.push(options); return { canceled: true }; };
     dialog.showOpenDialog = async (_window, options) => { globalThis.localeDialogs.push(options); return { canceled: true, filePaths: [] }; };
   });
-  for (const language of ["zh-CN", "en", "zh-TW", "ja"]) {
+  for (const language of ["zh-CN", "en", "zh-TW", "ja", "ru"]) {
     await page.evaluate(async language => {
       const bridge = window.charsetDesktop;
       await bridge.setLanguage(language);
@@ -32,7 +32,8 @@ try {
   assert.deepEqual(dialogs.map(d => d.title), ["导出 Charset 存档", "导入 Charset 存档", "导出 Charset 回放", "导入 Charset 回放",
     "Export Charset Save", "Import Charset Save", "Export Charset Replay", "Import Charset Replay",
     "匯出 Charset 存檔", "匯入 Charset 存檔", "匯出 Charset 回放", "匯入 Charset 回放",
-    "Charsetのセーブを書き出す", "Charsetのセーブを読み込む", "Charsetのリプレイを書き出す", "Charsetのリプレイを読み込む"]);
+    "Charsetのセーブを書き出す", "Charsetのセーブを読み込む", "Charsetのリプレイを書き出す", "Charsetのリプレイを読み込む",
+    "Экспорт сохранения Charset", "Импорт сохранения Charset", "Экспорт повтора Charset", "Импорт повтора Charset"]);
   assert.equal(dialogs[0].filters[0].name, "Charset 存档");
   await page.evaluate(async () => {
     await window.charsetDesktop.writeProfile({ "characters-vs-geometry-language": "zh-CN" });

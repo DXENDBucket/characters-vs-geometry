@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 const option = name => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
+const { languages } = JSON.parse(await readFile("src/localization/languageRegistry.json", "utf8"));
+const catalog = {};
+for (const { id } of languages) catalog[id] = JSON.parse(await readFile(`src/localization/catalogs/${id === "zh-TW" ? "zh-CN" : id}/ui.json`, "utf8"));
 const { chromium } = await import(option("playwright") ? pathToFileURL(option("playwright")).href : "playwright");
 const browser = await chromium.launch({ executablePath: option("browser"), headless: true });
 try {
   await mkdir("logs", { recursive: true });
-  for (const language of ["en", "zh-CN", "zh-TW", "ja"]) {
+  for (const language of languages.map(language => language.id).filter(id => !option("language") || option("language") === id)) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 760 } });
     const errors = []; page.on("pageerror", error => errors.push(error.message));
     await page.addInitScript(language => {
@@ -27,8 +30,8 @@ try {
       await page.waitForTimeout(300);
     };
     await start("SettingsScene");
-    assert.deepEqual(await page.locator("#charset-language option").allTextContents(), ["简体中文", "繁體中文", "English", "日本語"]);
-    for (const choice of ["en", "zh-CN", "zh-TW", "ja", language]) {
+    assert.deepEqual(await page.locator("#charset-language option").allTextContents(), languages.map(language => language.label));
+    for (const choice of [...languages.map(language => language.id), language]) {
       await page.locator("#charset-language").selectOption(choice);
       await page.waitForTimeout(100);
       assert.equal(await page.locator("#charset-language").count(), 1);
@@ -51,11 +54,13 @@ try {
     await start("CoopScene");
     assert.equal(await page.locator("#charset-language").count(), 0);
     const title = await page.locator(".coop-content h1").innerText();
-    assert.equal(title, language === "ja" ? "協力プレイ" : language === "en" ? "Co-op" : language === "zh-TW" ? "同場合作" : "同场合作");
+    assert.equal(title, language === "zh-TW" ? "同場合作" : catalog[language]["coop.title"]);
     await page.locator("#coop-address").fill("http://[");
     await page.locator(".coop-actions button").first().click();
     await page.waitForFunction(() => document.querySelector(".coop-error")?.textContent.length > 0);
-    assert.match(await page.locator(".coop-error").innerText(), language === "ja" ? /サーバーアドレスを入力/ : language === "en" ? /Enter a server address/ : language === "zh-TW" ? /請輸入伺服器地址/ : /请输入服务器地址/);
+    const addressError = await page.locator(".coop-error").innerText();
+    if (language === "zh-TW") assert.match(addressError, /請輸入伺服器地址/);
+    else assert.equal(addressError, catalog[language]["coop.error.address"]);
     const state = { code: "ABCD", phase: "lobby", levelId: "1-1", levels: ["1-1"], difficulty: 3, maxPlayers: 4,
       players: [{ id: "host", name: "Host", cards: ["A", "X"], ready: false }, { id: "guest", name: "Guest", cards: ["B"], ready: true }] };
     await page.route("**/api/coop/**", route => route.fulfill({ json: route.request().url().endsWith("/create") ? { token: "test", actorId: "host", state } : state }));
@@ -86,9 +91,9 @@ try {
       for (const m of measurements) assert(m.width <= 92.1 && m.height <= 40.1, JSON.stringify(m));
       await page.screenshot({ path: `logs/localization-cards-${language}-${category}.png` });
     }
-    if (language === "ja") {
+    if (["ja", "ru"].includes(language)) {
       await start("MainMenuScene");
-      await page.screenshot({ path: "logs/localization-main-ja.png" });
+      await page.screenshot({ path: `logs/localization-main-${language}.png` });
       await start("EncyclopediaScene");
       for (const id of ["y", "@", "="]) {
         const overflow = await page.evaluate(id => {
@@ -97,25 +102,29 @@ try {
           return panel.detail.list.filter(o => o.type === "Text" && o.x + o.displayWidth > panel.detailViewport.width + 1).map(o => o.text);
         }, id);
         assert.deepEqual(overflow, []);
-        await page.screenshot({ path: `logs/localization-encyclopedia-ja-${id === "@" ? "copy" : id === "=" ? "pipe" : id}.png` });
+        await page.screenshot({ path: `logs/localization-encyclopedia-${language}-${id === "@" ? "copy" : id === "=" ? "pipe" : id}.png` });
       }
       await page.evaluate(() => window.__testGame.scene.getScene("EncyclopediaScene").panel.openEnemy("chevronLeader"));
-      await page.screenshot({ path: "logs/localization-enemy-ja.png" });
+      await page.screenshot({ path: `logs/localization-enemy-${language}.png` });
       await start("GameScene", { levelId: "0-1", persistProgress: false, seed: 1 });
-      const tutorialOverflow = await page.evaluate(async () => {
+      const tutorialOverflow = await page.evaluate(async language => {
         const { messageCatalogs } = await import("/src/localization/catalogs.ts");
         const view = window.__testGame.scene.getScene("GameScene").tutorialView;
         const problems = [];
-        for (const [key, value] of Object.entries(messageCatalogs.ja)) {
+        for (const [key, value] of Object.entries(messageCatalogs[language])) {
           if (!key.startsWith("tutorial.") || value.length < 35) continue;
           view.setCopy({ lesson: 1, titleKey: "tutorial.welcome.title", bodyKey: key, buttonKey: "tutorial.continue" }, 10, "tutorial.progress");
           if (view.bodyText.height > 224 || view.bodyText.width > 177) problems.push({ key, height: view.bodyText.height, width: view.bodyText.width });
         }
+        for (const key of Object.keys(messageCatalogs[language]).filter(key => key.startsWith("tutorial.") && key.endsWith(".title"))) {
+          view.setCopy({ lesson: 1, titleKey: key, bodyKey: "tutorial.welcome.body", buttonKey: "tutorial.continue" }, 10, "tutorial.progress");
+          if (view.titleText.width > 177 || view.titleText.height > 33) problems.push({ key, titleWidth: view.titleText.width, titleHeight: view.titleText.height });
+        }
         view.setCopy({ lesson: 1, titleKey: "tutorial.welcome.title", bodyKey: "tutorial.welcome.body", buttonKey: "tutorial.continue" }, 10, "tutorial.progress");
         return problems;
-      });
+      }, language);
       assert.deepEqual(tutorialOverflow, []);
-      await page.screenshot({ path: "logs/localization-tutorial-ja.png" });
+      await page.screenshot({ path: `logs/localization-tutorial-${language}.png` });
     }
     await start("GameScene", { levelId: "1-1", selectedCards: ["b", "x", "@"], persistProgress: false, seed: 1 });
     const changed = await page.evaluate(async language => {
