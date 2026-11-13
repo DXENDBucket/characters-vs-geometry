@@ -1,3 +1,4 @@
+import { towerText, textSeconds } from "./towerText";
 import { t } from "./i18n";
 import type { CardDefinition } from "./types";
 import type { MessageKey } from "./i18n";
@@ -12,7 +13,9 @@ import { detailAttackSpeed, detailSupplement, skillChargeFields, sortDetailSecti
 export type { DetailField, DetailSection } from "./encyclopediaSections";
 import { isMaxHpUpgradeable, scaledByEffectiveUpgrades, upgradedAttackMultiplier, volleyShotCount, effectiveLevelForLevel } from "./game/upgrades";
 import { volleyHitsAt, volleyTimingCount } from "./game/volley";
-import { towerSkillData } from "./data/towerAbilities";
+import { FIRE_RING_CONFIG, towerSkillData } from "./data/towerAbilities";
+import { PROJECTILE_BANK_CAPACITY } from "./game/projectileBank";
+import { HOMING_GROUND_DAMAGE_MULTIPLIER } from "./game/cardAttackConfigs";
 import { towerSkillCharge } from "./game/towerSkillRules";
 import { UNYIELDING_PERCENT_PER_LEVEL, ZEAL_ATTACK_SPEED_MULTIPLIER } from "./game/towerAuras";
 
@@ -78,9 +81,9 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
       field("towers.resolution", utility || production ? "/" : hitMode)];
     regular.description = description;
     if (id === "e" || id === "g") regular.description = t("towers.eachPulseHealsAllInjuredTowersIn");
-    if (id === "z") regular.description = t("towers.piercesThroughTheFirstMagicResistantEnemy");
+    if (id === "z") regular.description = towerText("towers.piercesThroughTheFirstMagicResistantEnemy");
     if (id === "T") regular.description = t("towers.onRemovalForAnyReasonClearsAll");
-    if (id === "x") regular.fields.push(field("towers.groundModifier", t("towers.35VsNonFlyingTargets0Per", { value: n(damage * .65) })));
+    if (id === "x") regular.fields.push(field("towers.groundModifier", towerText("towers.35VsNonFlyingTargets0Per", { value: n(damage * HOMING_GROUND_DAMAGE_MULTIPLIER) })));
     if (card.projectileDebuff) regular.fields.push(field("towers.onHitStatus", detailSupplement(card.projectileDebuff === "sunder" ? t("mechanic.sunder.title") : t("mechanic.stasis.title"), seconds(card.projectileDebuffDuration ?? 0))));
     if (card.skillDrainOnHit) regular.fields.push(field("towers.spDrain", `${card.skillDrainOnHit} / ` + t("towers.skillExcludingBosses")));
   } else {
@@ -105,12 +108,13 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
       field("towers.targetSelection", skill.requiresTarget ? t("towers.manualTargeting") : t("towers.noManualTargeting"))];
     if (skill.maxCharges) fields.push(field("towers.storedCharges", `${skill.maxCharges}`));
     if (id === "y") fields.push(field("towers.burnStrength", detailSupplement(`${n(damage)} / s`, `${n(stats.attackMultiplier * 100)}% ${t("label.atk")}`)),
-      field("towers.burnDuration", "5s"), field("towers.perBallTargetInterval", "0.75s"));
+      field("towers.burnDuration", `${textSeconds(FIRE_RING_CONFIG.burnDuration)}s`),
+      field("towers.perBallTargetInterval", `${textSeconds(FIRE_RING_CONFIG.hitInterval)}s`));
     if (id === "S") fields.push(field("towers.perShell", damageValue), field("towers.volley", detailSupplement(`${SPELL_MORTAR_SHOT_COUNT}`, t("towers.interval0", { SPELL_MORTAR_SHOT_INTERVAL: seconds(SPELL_MORTAR_SHOT_INTERVAL) }))));
     if (id === "h") fields.push(field("towers.healingPerTarget", detailSupplement(`${Math.round(stats.maxHp * GUARDIAN_TOWER_HEAL_RATIO)} ${t("label.hp")}`, t("towers.0OfHSMaxHp", { value: GUARDIAN_TOWER_HEAL_RATIO * 100 }))));
     const effects: Partial<Record<typeof id, string>> = {
       w: t("towers.storesUpToTwoChargesEachClick"),
-      "y": t("towers.every5SpStoresOneChargeUp"),
+      "y": towerText("towers.every5SpStoresOneChargeUp"),
       o: t("towers.protectsFriendlyTowersInACentered5x5"),
       c: t("towers.otherCardSlotsCosting999RecoverAt"),
       h: t("towers.activatesWhenSelfOrATowerIn"),
@@ -139,9 +143,9 @@ export function towerDetailSections(card: CardDefinition, level: number, descrip
     sections.push({ title: physical ? t("towers.physicalShield") : t("towers.magicShield"), tag: t("towers.pipelineOutputOnHit"), tone: "passive",
       ranges: ranges.passive ? [detailRange(ranges.passive)] : [], fields: [
         field("towers.recipients2", t("towers.friendlyTowersInRangeIncludingSelf")),
-        field("towers.absorption", physical ? t("towers.3StoredDamage1PhysicalDamage") : t("towers.3StoredDamage1MagicDamage")),
+        field("towers.absorption", physical ? towerText("towers.3StoredDamage1PhysicalDamage") : towerText("towers.3StoredDamage1MagicDamage")),
         field("towers.resolution2", physical ? t("towers.afterTargetArmorNotMagicOrTrue") : t("towers.afterTargetMrNotPhysicalOrTrue")),
-        field("towers.capacity", `${128 * level}`),
+        field("towers.capacity", `${PROJECTILE_BANK_CAPACITY * level}`),
         field("towers.shortageOverlap", t("towers.partialAbsorptionOutletsContributeInOrder"))], description });
   } else if (card.attackSpeed === undefined) {
     sections.push({ title: t("towers.mechanicsPassives"), tag: t("towers.specialBehavior"), tone: "passive", fields: [], ranges: ranges.passive ? [detailRange(ranges.passive)] : [], description });

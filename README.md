@@ -42,6 +42,8 @@ npm run desktop:dist
 
 简体中文、英文、日文、俄文、西班牙语（西班牙）、葡萄牙语（巴西）、德语、韩语保持相同键和参数；繁体中文默认由简体转换，可在 `zh-TW` 对应模块中逐项覆盖，覆盖文案不会再次转换。`desktop.json` 同时供 Electron 使用，随桌面包发布。固定译名见 [本地化术语表](docs/localization-glossary.md)。
 
+塔图鉴长说明、升级说明及相关技能字段中的平衡数值通过 `src/towerText.ts` 从卡牌、技能和结算规则读取。翻译只保留 `{damage}`、`{maxSp}`、`{durationSeconds}` 等参数，不重复录入数值。新增参数时同步添加绑定并运行 `npm run test:localization`，其中包含修改配置后验证各语言实时更新的测试。敌怪、Boss、教学示例和卡牌短摘要尚未全部迁移，不代表所有文案已经数据化。
+
 语言只在 `src/localization/languageRegistry.json` 注册：包含显示名、日期区域、系统语言匹配规则，以及可选的词典继承和转换方式。网页和 Electron 共用该注册表；存档与回放的显示日期跟随游戏语言，原始时间戳和导出文件名不变。
 
 新增模块或语言目录后运行 `npm run locales:generate` 更新词典索引和注册类型。新语言应有对应词典目录和 `desktop.json`；不再修改网页或 Electron 的语言列表。不要手工修改生成的 `catalogs.ts`、`registeredLanguages.ts`。运行 `npm run test:localization` 检查重复键、漏译、参数和索引；`npm run build` 会检查业务代码里的固定键拼写。

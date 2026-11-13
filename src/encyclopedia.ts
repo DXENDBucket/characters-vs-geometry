@@ -1,3 +1,4 @@
+import { towerText } from "./towerText";
 import {
   CUBE_BOSS_CONTACT_DAMAGE,
   CUBE_BOSS_CONTACT_INTERVAL,
@@ -676,72 +677,72 @@ function towerDescription(id: CardId) {
   const shellDescription = t("tower.shell.description");
   const descriptions: Record<CardId, string> = {
     "^": t("tower.caret.description"),
-    "y": t("tower.y.description"),
-    "/": t("tower.slash.description"),
-    "*": t("tower.asterisk.description"),
+    "y": towerText("tower.y.description"),
+    "/": towerText("tower.slash.description"),
+    "*": towerText("tower.asterisk.description"),
     "?": t("tower.question.description"),
     "()": shellDescription,
     "[]": shellDescription,
-    "!": t("tower.exclamation.description"),
-    "0": t("tower.0.description"),
-    "-": t("tower.minus.description"),
-    "+": t("tower.plus.description"),
+    "!": towerText("tower.exclamation.description"),
+    "0": towerText("tower.0.description"),
+    "-": towerText("tower.minus.description"),
+    "+": towerText("tower.plus.description"),
     "&": t("tower.ampersand.description"),
-    "=": t("tower.equals.description"),
+    "=": towerText("tower.equals.description"),
     "1": t("tower.1.description"),
     "@": t("tower.at.description"),
-    "#": t("tower.hash.description"),
+    "#": towerText("tower.hash.description"),
     u: t("tower.u.description"),
     "~": t("tower.tilde.description"),
     A: t("tower.A.description"),
     a: t("tower.a.description"),
-    B: t("tower.B.description"),
+    B: towerText("tower.B.description"),
     b: t("tower.b.description"),
     t: t("tower.t.description"),
-    C: t("tower.C.description"),
-    c: t("tower.c.description"),
+    C: towerText("tower.C.description"),
+    c: towerText("tower.c.description"),
     D: t("tower.D.description"),
     O: t("tower.O.description"),
-    o: t("tower.o.description"),
+    o: towerText("tower.o.description"),
     R: t("tower.R.description"),
-    X: t("tower.X.description", { chars: EFFECT_SYMBOLS.chars }),
-    x: t("tower.x.description"),
-    Y: t("tower.Y.description", { chars: EFFECT_SYMBOLS.chars }),
-    d: t("tower.d.description"),
-    z: t("tower.z.description"),
-    E: t("tower.E.description"),
-    e: t("tower.e.description"),
-    g: t("tower.g.description"),
+    X: towerText("tower.X.description", { chars: EFFECT_SYMBOLS.chars }),
+    x: towerText("tower.x.description"),
+    Y: towerText("tower.Y.description", { chars: EFFECT_SYMBOLS.chars }),
+    d: towerText("tower.d.description"),
+    z: towerText("tower.z.description"),
+    E: towerText("tower.E.description"),
+    e: towerText("tower.e.description"),
+    g: towerText("tower.g.description"),
     M: t("tower.M.description"),
     m: t("tower.m.description"),
     V: t("tower.V.description"),
-    v: t("tower.v.description"),
+    v: towerText("tower.v.description"),
     W: t("tower.W.description"),
-    w: t("tower.w.description"),
+    w: towerText("tower.w.description"),
     F: t("tower.F.description"),
     f: t("tower.f.description"),
-    i: t("tower.i.description"),
-    l: t("tower.l.description"),
-    r: t("tower.r.description"),
-    G: t("tower.G.description"),
+    i: towerText("tower.i.description"),
+    l: towerText("tower.l.description"),
+    r: towerText("tower.r.description"),
+    G: towerText("tower.G.description"),
     H: t("tower.H.description"),
-    h: t("tower.h.description"),
+    h: towerText("tower.h.description"),
     P: t("tower.P.description"),
     p: t("tower.p.description"),
     I: t("tower.I.description"),
-    Q: t("tower.Q.description"),
-    J: t("tower.J.description"),
+    Q: towerText("tower.Q.description"),
+    J: towerText("tower.J.description"),
     K: t("tower.K.description"),
     k: t("tower.k.description"),
-    S: t("tower.S.description"),
-    s: t("tower.s.description"),
-    Z: t("tower.Z.description", { chars: EFFECT_SYMBOLS.chars }),
-    L: t("tower.L.description"),
-    j: t("tower.j.description"),
-    N: t("tower.N.description"),
-    q: t("tower.q.description"),
-    n: t("tower.n.description"),
-    T: t("tower.T.description"),
+    S: towerText("tower.S.description"),
+    s: towerText("tower.s.description"),
+    Z: towerText("tower.Z.description", { chars: EFFECT_SYMBOLS.chars }),
+    L: towerText("tower.L.description"),
+    j: towerText("tower.j.description"),
+    N: towerText("tower.N.description"),
+    q: towerText("tower.q.description"),
+    n: towerText("tower.n.description"),
+    T: towerText("tower.T.description"),
     U: t("tower.U.description")
   };
   return descriptions[id];
@@ -753,26 +754,26 @@ export function towerUpgradeText(id: CardId) {
 
 function buildTowerUpgradeText(id: CardId) {
   if (id === "^") return t("tower.caret.upgrade");
-  if (id === "y") return t("tower.y.upgrade");
+  if (id === "y") return towerText("tower.y.upgrade");
   if (id === "?") return t("tower.question.upgrade");
-  if (id === "!") return t("tower.exclamation.upgrade");
-  if (id === "0") return t("tower.0.upgrade");
+  if (id === "!") return towerText("tower.exclamation.upgrade");
+  if (id === "0") return towerText("tower.0.upgrade");
   if (id === "1") return t("tower.1.upgrade");
-  if (id === "=") return t("tower.equals.upgrade");
-  if (id === "*" || id === "/") return t("tower.asterisk.upgrade");
-  if (id === "+") return t("tower.plus.upgrade");
-  if (id === "-") return t("tower.minus.upgrade");
+  if (id === "=") return towerText("tower.equals.upgrade");
+  if (id === "*" || id === "/") return towerText("tower.asterisk.upgrade");
+  if (id === "+") return towerText("tower.plus.upgrade");
+  if (id === "-") return towerText("tower.minus.upgrade");
   if (id === "@") {
     return t("tower.at.upgrade");
   }
   if (id === "#") {
-    return t("tower.hash.upgrade");
+    return towerText("tower.hash.upgrade");
   }
   if (id === "u") {
-    return t("tower.u.upgrade");
+    return towerText("tower.u.upgrade");
   }
   if (id === "~") {
-    return t("tower.tilde.upgrade");
+    return towerText("tower.tilde.upgrade");
   }
   if (id === "U") {
     return t("tower.U.upgrade");
@@ -781,69 +782,69 @@ function buildTowerUpgradeText(id: CardId) {
     return t("tower.b.upgrade");
   }
   if (id === "t") {
-    return t("tower.t.upgrade");
+    return towerText("tower.t.upgrade");
   }
   if (id === "x") {
-    return t("tower.x.upgrade");
+    return towerText("tower.x.upgrade");
   }
   if (id === "m") {
     return t("tower.m.upgrade");
   }
   if (id === "g") {
-    return t("tower.g.upgrade");
+    return towerText("tower.g.upgrade");
   }
   if (id === "A" || id === "a" || id === "C" || id === "E" || id === "e" || id === "M" || id === "W" || id === "I" || id === "J" || id === "H" || id === "P" || id === "p" || id === "K" || id === "Z") {
     return t("tower.A.upgrade");
   }
   if (id === "X" || id === "Y") {
-    return t("tower.X.upgrade");
+    return towerText("tower.X.upgrade");
   }
   if (id === "c") {
     return t("tower.c.upgrade");
   }
   if (id === "S") {
-    return t("tower.S.upgrade");
+    return towerText("tower.S.upgrade");
   }
   if (id === "s") {
     return t("tower.s.upgrade");
   }
   if (id === "F") {
-    return t("tower.F.upgrade");
+    return towerText("tower.F.upgrade");
   }
   if (id === "f") {
-    return t("tower.f.upgrade");
+    return towerText("tower.f.upgrade");
   }
   if (id === "i") {
-    return t("tower.i.upgrade");
+    return towerText("tower.i.upgrade");
   }
   if (id === "r") {
-    return t("tower.r.upgrade");
+    return towerText("tower.r.upgrade");
   }
   if (id === "l") {
-    return t("tower.l.upgrade");
+    return towerText("tower.l.upgrade");
   }
   if (id === "Q" || id === "v") {
-    return t("tower.l.upgrade");
+    return towerText("tower.l.upgrade");
   }
   if (id === "d" || id === "k" || id === "V") {
-    return t("tower.l.upgrade");
+    return towerText("tower.l.upgrade");
   }
   if (id === "z") {
-    return t("tower.z.upgrade");
+    return towerText("tower.z.upgrade");
   }
   if (id === "G") {
-    return t("tower.G.upgrade");
+    return towerText("tower.G.upgrade");
   }
   if (id === "w") {
-    return t("tower.w.upgrade");
+    return towerText("tower.w.upgrade");
   }
   if (id === "o") {
-    return t("tower.o.upgrade");
+    return towerText("tower.o.upgrade");
   }
   if (id === "j") {
-    return t("tower.j.upgrade");
+    return towerText("tower.j.upgrade");
   }
-  return t("tower.default.upgrade");
+  return towerText("tower.default.upgrade");
 }
 
 function categoryName(category: UnitCategory) {

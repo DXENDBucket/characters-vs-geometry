@@ -1,4 +1,5 @@
 import * as battleMath from "./battleMath";
+import { HOMING_GROUND_DAMAGE_MULTIPLIER } from "./cardAttackConfigs";
 import type { DamageHitOptions } from "./damage";
 import { enemyHomingHit, steerEnemyHomingProjectile } from "./enemyHomingProjectiles";
 import { CHEVRON_LEADER } from "../data/chevronLeader";
@@ -347,7 +348,7 @@ function enemyProjectileHitRadius(enemy: Enemy) {
 
 function directImpactDamage(projectile: Projectile, target: Enemy | CubeBoss, damage: number) {
   const groundPenalty = (projectile.sourceBehaviorType ?? projectile.sourceTower?.type) === "x" && !target.statusEffects.some(effect => effect.name === "flying");
-  return damage * (groundPenalty ? 0.65 : 1);
+  return damage * (groundPenalty ? HOMING_GROUND_DAMAGE_MULTIPLIER : 1);
 }
 
 function canEnemyBeDirectlyHit(enemy: Enemy) {

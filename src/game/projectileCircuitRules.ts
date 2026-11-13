@@ -7,7 +7,7 @@ import { isLiteralNumberType, numberTowerValue, towerFormType, towerActionContex
 import type { TowerActionDataEvent } from "./towerActions";
 import { storeTowerAction } from "./pipelineActionPayload";
 import { projectileBankCapacity } from "./projectileBank";
-import { HEALING_RATE, isDamageOutlet, nodeOccupancy, pipelineShieldDamageType } from "./pipelineRules";
+import { HEALING_RATE, PIPELINE_HEALING_DAMAGE_COST, isDamageOutlet, nodeOccupancy, pipelineShieldDamageType } from "./pipelineRules";
 import { PipelineRouting } from "./pipelineRouting";
 import { inFriendlyRange } from "./towerTopology";
 
@@ -231,7 +231,7 @@ export class ProjectileCircuitSimulation {
         tower.healingUpdatedAt = time;
         let changed = false;
         while (node.input.length && tower.healingCredit >= 1) {
-          const amount = projectileDamageBudget(node.input[0]) / 5;
+          const amount = projectileDamageBudget(node.input[0]) / PIPELINE_HEALING_DAMAGE_COST;
           if (amount <= 0 || !runtime.heal?.(tower, amount)) break;
           node.input.shift(); tower.healingCredit -= 1; changed = true;
         }

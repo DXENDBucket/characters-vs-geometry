@@ -23,13 +23,17 @@ export interface TowerSkillData {
 
 const mortarVolley = { shotCount: 3, shotInterval: 500 };
 
+export const FIRE_RING_CONFIG = {
+  duration: 9_000, phaseDuration: 3_000, radius: 2.5, burnDuration: 5_000, hitInterval: 750
+} as const;
+
 // Durations are battle milliseconds. State keys also identify skills in saved battles.
 export const TOWER_SKILLS = {
   "y": {
     stateKey: "fireRing", nameKey: "skill.tower.fireRing.name",
-    initialSp: 0, maxSp: 5, maxCharges: 7, cost: 5, regen: 1, duration: 9_000,
+    initialSp: 0, maxSp: 5, maxCharges: 7, cost: 5, regen: 1, duration: FIRE_RING_CONFIG.duration,
     pauseWhileActive: false, recovery: "wholeTick", resetOnUpgrade: "charge", activation: "manual",
-    range: { shape: { kind: "circle", radius: 2.5 } }
+    range: { shape: { kind: "circle", radius: FIRE_RING_CONFIG.radius } }
   },
   w: {
     stateKey: "airPatrol", nameKey: "skill.tower.airPatrol.name",

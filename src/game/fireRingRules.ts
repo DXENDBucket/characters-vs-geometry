@@ -1,4 +1,5 @@
 import { CELL_WIDTH } from "../config";
+import { FIRE_RING_CONFIG } from "../data/towerAbilities";
 import * as battleMath from "./battleMath";
 import type { TowerState } from "./towerState";
 import type { EnemyState } from "./enemyState";
@@ -9,9 +10,9 @@ import { hasStatusEffect } from "./statusEffects";
 import { enemyIsBossCompanion } from "../registry/enemies";
 import { forEachSnapshot } from "./iteration";
 
-export const FIRE_RING_DURATION = 9000;
-export const FIRE_RING_HIT_INTERVAL = 750;
-export const FIRE_RING_BURN_DURATION = 5000;
+export const FIRE_RING_DURATION = FIRE_RING_CONFIG.duration;
+export const FIRE_RING_HIT_INTERVAL = FIRE_RING_CONFIG.hitInterval;
+export const FIRE_RING_BURN_DURATION = FIRE_RING_CONFIG.burnDuration;
 export const FIRE_BALL_RADIUS = 9;
 
 export interface FireRingState {
@@ -23,7 +24,8 @@ export interface FireRingState {
 
 export function fireRingPoint(ring: FireRingState, index: number, time: number) {
   const age = Math.max(0, time - ring.startedAt);
-  const radius = 2.5 * CELL_WIDTH * Math.max(0, Math.min(1, age / 3000, (FIRE_RING_DURATION - age) / 3000));
+  const radius = FIRE_RING_CONFIG.radius * CELL_WIDTH * Math.max(0, Math.min(1,
+    age / FIRE_RING_CONFIG.phaseDuration, (FIRE_RING_DURATION - age) / FIRE_RING_CONFIG.phaseDuration));
   const angle = age / 1000 * Math.PI + index * Math.PI * 2 / ring.count;
   return { x: battleMath.cos(angle) * radius, y: battleMath.sin(angle) * radius };
 }

@@ -64,6 +64,8 @@ export const cardAttackAreas: Partial<Record<CardId, AttackAreaConfig>> = {
   Z: { kind: "laneRectangle", rangeCells: 3 }
 };
 
+export const HOMING_GROUND_DAMAGE_MULTIPLIER = 0.65;
+
 export const projectilePatterns: Partial<Record<CardId, ProjectilePatternConfig>> = {
   A: {
     projectileKind: "bolt",

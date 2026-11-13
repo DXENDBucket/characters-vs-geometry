@@ -3,6 +3,7 @@ import type { TowerState as Tower } from "./towerState";
 
 export const PIPELINE_RATE = 25;
 export const HEALING_RATE = 25;
+export const PIPELINE_HEALING_DAMAGE_COST = 5;
 export const BUNDLE_SHOTS = 5;
 
 const shieldDamageTypes: Partial<Record<CardId, DamageType>> = { "*": "magic", "/": "physical" };
