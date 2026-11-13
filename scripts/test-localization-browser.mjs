@@ -49,6 +49,20 @@ try {
     await page.locator("#charset-language").focus();
     await page.keyboard.press("Escape");
     assert.equal(await page.locator("#charset-language").count(), 1);
+    if (["fr", "it"].includes(language)) {
+      const debugLabelBounds = await page.evaluate(copy => {
+        const scene = window.__testGame.scene.getScene("SettingsScene");
+        const texts = [];
+        const visit = object => {
+          if (object.type === "Text") texts.push(object);
+          if (Array.isArray(object.list)) object.list.forEach(visit);
+        };
+        scene.children.list.forEach(visit);
+        const label = texts.find(object => object.text === copy);
+        return label?.getBounds().right;
+      }, catalog[language]["settings.debugModeEnabled"]);
+      assert(debugLabelBounds <= 550, `${language} debug label overlaps character tabs: ${debugLabelBounds}`);
+    }
     await page.screenshot({ path: `logs/localization-settings-${language}.png` });
     await page.reload();
     await page.waitForFunction(() => window.__testGame?.scene.getScenes(true).length);
@@ -99,7 +113,7 @@ try {
       for (const m of measurements) assert(m.width <= 92.1 && m.height <= 40.1, JSON.stringify(m));
       await page.screenshot({ path: `logs/localization-cards-${language}-${category}.png` });
     }
-    if (["ja", "ru", "es-ES", "pt-BR", "de", "ko"].includes(language)) {
+    if (["ja", "ru", "es-ES", "pt-BR", "de", "ko", "fr", "it"].includes(language)) {
       await start("MainMenuScene");
       if (language === "ru") {
         const fonts = await page.evaluate(() => {

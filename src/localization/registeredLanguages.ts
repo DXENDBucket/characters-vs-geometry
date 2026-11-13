@@ -110,6 +110,28 @@ export const languageRegistry = {
           "priority": 0
         }
       ]
+    },
+    {
+      "id": "fr",
+      "label": "Français",
+      "locale": "fr-FR",
+      "matches": [
+        {
+          "pattern": "^fr(?:-|$)",
+          "priority": 0
+        }
+      ]
+    },
+    {
+      "id": "it",
+      "label": "Italiano",
+      "locale": "it-IT",
+      "matches": [
+        {
+          "pattern": "^it(?:-|$)",
+          "priority": 0
+        }
+      ]
     }
   ]
 } as const;

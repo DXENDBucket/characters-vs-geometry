@@ -97,6 +97,30 @@ import koTowers from "./catalogs/ko/towers.json";
 import koTutorial from "./catalogs/ko/tutorial.json";
 import koUi from "./catalogs/ko/ui.json";
 import koWords from "./catalogs/ko/words.json";
+import frBosses from "./catalogs/fr/bosses.json";
+import frCards from "./catalogs/fr/cards.json";
+import frCommon from "./catalogs/fr/common.json";
+import frDesktop from "./catalogs/fr/desktop.json";
+import frEncyclopedia from "./catalogs/fr/encyclopedia.json";
+import frEnemies from "./catalogs/fr/enemies.json";
+import frMechanics from "./catalogs/fr/mechanics.json";
+import frRanges from "./catalogs/fr/ranges.json";
+import frTowers from "./catalogs/fr/towers.json";
+import frTutorial from "./catalogs/fr/tutorial.json";
+import frUi from "./catalogs/fr/ui.json";
+import frWords from "./catalogs/fr/words.json";
+import itBosses from "./catalogs/it/bosses.json";
+import itCards from "./catalogs/it/cards.json";
+import itCommon from "./catalogs/it/common.json";
+import itDesktop from "./catalogs/it/desktop.json";
+import itEncyclopedia from "./catalogs/it/encyclopedia.json";
+import itEnemies from "./catalogs/it/enemies.json";
+import itMechanics from "./catalogs/it/mechanics.json";
+import itRanges from "./catalogs/it/ranges.json";
+import itTowers from "./catalogs/it/towers.json";
+import itTutorial from "./catalogs/it/tutorial.json";
+import itUi from "./catalogs/it/ui.json";
+import itWords from "./catalogs/it/words.json";
 
 const zhCN = { ...zhCNBosses, ...zhCNCards, ...zhCNCommon, ...zhCNDesktop, ...zhCNEncyclopedia, ...zhCNEnemies, ...zhCNMechanics, ...zhCNRanges, ...zhCNTowers, ...zhCNTutorial, ...zhCNUi, ...zhCNWords };
 
@@ -116,7 +140,11 @@ const de = { ...deBosses, ...deCards, ...deCommon, ...deDesktop, ...deEncycloped
 
 const ko = { ...koBosses, ...koCards, ...koCommon, ...koDesktop, ...koEncyclopedia, ...koEnemies, ...koMechanics, ...koRanges, ...koTowers, ...koTutorial, ...koUi, ...koWords };
 
+const fr = { ...frBosses, ...frCards, ...frCommon, ...frDesktop, ...frEncyclopedia, ...frEnemies, ...frMechanics, ...frRanges, ...frTowers, ...frTutorial, ...frUi, ...frWords };
+
+const it = { ...itBosses, ...itCards, ...itCommon, ...itDesktop, ...itEncyclopedia, ...itEnemies, ...itMechanics, ...itRanges, ...itTowers, ...itTutorial, ...itUi, ...itWords };
+
 export type MessageKey = keyof typeof en;
 export type MessageCatalog = Readonly<Record<MessageKey, string>>;
-export const catalogOverrides: Readonly<Record<Language, Partial<MessageCatalog>>> = { "zh-CN": zhCN, "zh-TW": zhTW, "en": en, "ja": ja, "ru": ru, "es-ES": esES, "pt-BR": ptBR, "de": de, "ko": ko };
-export const messageCatalogs: Readonly<Record<Language, MessageCatalog>> = { "zh-CN": { ...zhCN }, "zh-TW": { ...zhCN, ...zhTW }, "en": { ...en }, "ja": { ...ja }, "ru": { ...ru }, "es-ES": { ...esES }, "pt-BR": { ...ptBR }, "de": { ...de }, "ko": { ...ko } };
+export const catalogOverrides: Readonly<Record<Language, Partial<MessageCatalog>>> = { "zh-CN": zhCN, "zh-TW": zhTW, "en": en, "ja": ja, "ru": ru, "es-ES": esES, "pt-BR": ptBR, "de": de, "ko": ko, "fr": fr, "it": it };
+export const messageCatalogs: Readonly<Record<Language, MessageCatalog>> = { "zh-CN": { ...zhCN }, "zh-TW": { ...zhCN, ...zhTW }, "en": { ...en }, "ja": { ...ja }, "ru": { ...ru }, "es-ES": { ...esES }, "pt-BR": { ...ptBR }, "de": { ...de }, "ko": { ...ko }, "fr": { ...fr }, "it": { ...it } };

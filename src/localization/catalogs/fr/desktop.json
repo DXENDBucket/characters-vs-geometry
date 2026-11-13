@@ -1,0 +1,19 @@
+{
+  "desktop.ok": "OK",
+  "desktop.recovered": "Sauvegarde endommagée. La dernière copie valide a été chargée.",
+  "desktop.saveFailed": "Impossible d'enregistrer la progression. Libérez de l'espace disque avant de fermer le jeu.",
+  "desktop.exportSave": "Exporter une sauvegarde Charset",
+  "desktop.exportReplay": "Exporter un replay Charset",
+  "desktop.importSave": "Importer une sauvegarde Charset",
+  "desktop.importReplay": "Importer un replay Charset",
+  "desktop.saveFile": "Sauvegarde Charset",
+  "desktop.replayFile": "Replay Charset",
+  "desktop.battleSaveFailed": "Impossible de sauvegarder le combat.",
+  "desktop.stayOpen": "La fenêtre reste ouverte. Libérez de l'espace disque et réessayez.",
+  "desktop.stillSaving": "L'enregistrement n'est pas terminé.",
+  "desktop.loseBattle": "Fermer maintenant risque de perdre le combat en cours.",
+  "desktop.keepOpen": "Garder ouvert",
+  "desktop.closeWithoutSaving": "Fermer sans enregistrer",
+  "desktop.startupFailed": "Impossible de lancer Charset",
+  "desktop.startupAdvice": "Vérifiez que Steam est lancé, que votre compte possède le jeu et que le disque et la sauvegarde sont accessibles. Détails techniques :"
+}

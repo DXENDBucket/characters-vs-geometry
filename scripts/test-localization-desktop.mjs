@@ -20,7 +20,7 @@ try {
     dialog.showSaveDialog = async (_window, options) => { globalThis.localeDialogs.push(options); return { canceled: true }; };
     dialog.showOpenDialog = async (_window, options) => { globalThis.localeDialogs.push(options); return { canceled: true, filePaths: [] }; };
   });
-  for (const language of ["zh-CN", "en", "zh-TW", "ja", "ru", "es-ES", "pt-BR", "de", "ko"]) {
+  for (const language of ["zh-CN", "en", "zh-TW", "ja", "ru", "es-ES", "pt-BR", "de", "ko", "fr", "it"]) {
     await page.evaluate(async language => {
       const bridge = window.charsetDesktop;
       await bridge.setLanguage(language);
@@ -37,7 +37,9 @@ try {
     "Exportar partida de Charset", "Importar partida de Charset", "Exportar repetición de Charset", "Importar repetición de Charset",
     "Exportar salvamento do Charset", "Importar salvamento do Charset", "Exportar replay do Charset", "Importar replay do Charset",
     "Charset-Spielstand exportieren", "Charset-Spielstand importieren", "Charset-Wiederholung exportieren", "Charset-Wiederholung importieren",
-    "Charset 저장 내보내기", "Charset 저장 가져오기", "Charset 리플레이 내보내기", "Charset 리플레이 가져오기"]);
+    "Charset 저장 내보내기", "Charset 저장 가져오기", "Charset 리플레이 내보내기", "Charset 리플레이 가져오기",
+    "Exporter une sauvegarde Charset", "Importer une sauvegarde Charset", "Exporter un replay Charset", "Importer un replay Charset",
+    "Esporta salvataggio Charset", "Importa salvataggio Charset", "Esporta replay Charset", "Importa replay Charset"]);
   assert.equal(dialogs[0].filters[0].name, "Charset 存档");
   await page.evaluate(async () => {
     await window.charsetDesktop.writeProfile({ "characters-vs-geometry-language": "zh-CN" });

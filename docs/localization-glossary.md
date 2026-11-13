@@ -163,6 +163,41 @@
 | 图鉴 | Lexikon | 도감 |
 | 指令：煽动 / 指令：支援 | Befehl: Aufwiegelung / Befehl: Unterstützung | 명령: 선동 / 명령: 지원 |
 
+## 法语与意大利语
+
+法语以 `vous` 指代玩家，意大利语以 `tu` 指代玩家。塔说明沿用数值参数，单词拼写和字符符号不变。
+
+| 中文 | 法语 | 意大利语 |
+| --- | --- | --- |
+| 塔 / 字符 | Tour / Caractère | Torre / Carattere |
+| 生命值 | Points de vie (PV) | Punti vita (PV) |
+| 攻击力 / 攻速 | Attaque (ATQ) / Vitesse d'attaque | Attacco (ATT) / Velocità d'attacco |
+| 护甲 / 法抗 | Armure / Résistance magique (RM) | Armatura / Resistenza magica (RM) |
+| 技力 | Points de compétence (PC) | Punti abilità (PA) |
+| 冷却 | Recharge | Ricarica |
+| 有效等级 / 等级软上限 | Niveau effectif / Rendements décroissants | Livello effettivo / Rendimenti decrescenti |
+| 敌怪等级 | Rang | Grado |
+| 原始伤害 | Dégâts avant défenses | Danni prima delle difese |
+| 物理/法术/真实伤害 | Dégâts physiques / magiques / vrais | Danni fisici / magici / puri |
+| 全伤害减免 | Réduction de tous dégâts | Riduzione totale dei danni |
+| 常规攻击 / 连射 | Attaque normale / Salve | Attacco normale / Raffica |
+| 独立判定 | Impact indépendant | Impatto indipendente |
+| 领袖 / Boss / 眷属 | Meneur / Boss / Compagnon | Leader / Boss / Seguace |
+| 旗帜波 | Vague à drapeau | Ondata bandiera |
+| 凝滞 / 冻结 | Stase / Gel | Stasi / Gelo |
+| 燃烧 / 反转 / 碎甲 | Brûlure / Inversion / Fracture | Ustione / Inversione / Frattura |
+| 不屈 / 热忱 | Ténacité / Ferveur | Tenacia / Fervore |
+| 力量 / 加速 | Puissance / Hâte | Potenza / Rapidità |
+| 飞行 / 高空飞行 | Vol / Haut vol | Volo / Alto volo |
+| 无敌 | Invincible | Invincibile |
+| 镜像 / 共享生命 | Miroir / PV partagés | Specchio / PV condivisi |
+| 管道 / 缓存 / 输出组件 | Conduites / Tampon / Sortie | Condotte / Buffer / Uscita |
+| 拓扑交换 | Échange topologique | Scambio topologico |
+| 自动升级 | Amélioration automatique | Miglioramento automatico |
+| 移位器 / 橡皮擦 | Déplaceur / Gomme | Spostatore / Gomma |
+| 图鉴 | Encyclopédie | Enciclopedia |
+| 指令：煽动 / 指令：支援 | Ordre : Incitation / Ordre : Soutien | Comando: Incitamento / Comando: Supporto |
+
 ## 保持原样
 
 - 品牌 `Charset`、中文副标题、单词 `AXE` / `FIRE` / `Charset` 等不翻译拼写。

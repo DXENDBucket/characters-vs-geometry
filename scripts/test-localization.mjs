@@ -174,10 +174,10 @@ test("native dialogs follow stored/current language and validate IPC language va
   assert.equal(locale.text("exportSave"), "Export Charset Save");
   locale.setLanguage("zh-CN"); assert.equal(locale.text("importReplay"), "导入 Charset 回放");
   locale.setLanguage("ja"); assert.equal(locale.text("importReplay"), "Charsetのリプレイを読み込む");
-  assert.throws(() => locale.setLanguage("fr"), /Invalid language/);
+  assert.throws(() => locale.setLanguage("invalid"), /Invalid language/);
   assert.throws(() => locale.setLanguage({}), /Invalid language/);
   locale.fromProfile({}); assert.equal(locale.text("ok"), "確定");
-  assert.equal(createDesktopLocale("fr").text("ok"), "OK");
+  assert.equal(createDesktopLocale("und").text("ok"), "OK");
 });
 
 test("Chinese system locales choose a script while an explicit saved choice wins", () => {
@@ -185,7 +185,7 @@ test("Chinese system locales choose a script while an explicit saved choice wins
   const { createDesktopLocale } = createRequire(import.meta.url)("../electron/locale.cjs");
   for (const [locale, expected] of [["zh", "zh-CN"], ["zh-CN", "zh-CN"], ["zh-SG", "zh-CN"],
     ["zh-TW", "zh-TW"], ["zh-HK", "zh-TW"], ["zh_MO", "zh-TW"], ["zh-Hant", "zh-TW"],
-    ["zh-Hans-TW", "zh-CN"], ["zh-Hant-CN", "zh-TW"], ["en-US", "en"], ["fr", "en"], ["ja-JP", "ja"], ["ja", "ja"]]) {
+    ["zh-Hans-TW", "zh-CN"], ["zh-Hant-CN", "zh-TW"], ["en-US", "en"], ["und", "en"], ["ja-JP", "ja"], ["ja", "ja"]]) {
     assert.equal(languageForLocale(locale), expected);
     assert.equal(createDesktopLocale(locale).text("ok"), ["en", "ja"].includes(expected) ? "OK" : expected === "zh-TW" ? "確定" : "确定");
   }
@@ -209,18 +209,18 @@ test("one language registry drives web registration, native dialogs and locale d
     assert(Intl.DateTimeFormat.supportedLocalesOf(language.locale).length > 0);
   }
   const extended = { ...registry, languages: [...registry.languages, {
-    id: "fr", label: "Français", locale: "fr-FR", matches: [{ pattern: "^fr(?:-|$)", priority: 0 }]
+    id: "nl", label: "Nederlands", locale: "nl-NL", matches: [{ pattern: "^nl(?:-|$)", priority: 0 }]
   }] };
   const web = createTypeScriptLoader({ "src/localization/registeredLanguages.ts": { languageRegistry: extended } })("src/localization/languages.ts");
-  assert.equal(web.languageForLocale("fr_CA"), "fr");
-  assert.equal(web.isLanguage("fr"), true);
+  assert.equal(web.languageForLocale("nl_NL"), "nl");
+  assert.equal(web.isLanguage("nl"), true);
   const nativeModule = { exports: {} }, nativeRequire = createRequire(new URL("../electron/locale.cjs", import.meta.url));
   new Function("require", "module", readFileSync("electron/locale.cjs", "utf8"))(specifier => {
     if (specifier.endsWith("/languageRegistry.json")) return extended;
-    if (specifier.endsWith("/fr/desktop.json")) return { "desktop.ok": "D’accord" };
+    if (specifier.endsWith("/nl/desktop.json")) return { "desktop.ok": "Akkoord" };
     return nativeRequire(specifier);
   }, nativeModule);
-  assert.equal(nativeModule.exports.createDesktopLocale("fr-CA").text("ok"), "D’accord");
+  assert.equal(nativeModule.exports.createDesktopLocale("nl-NL").text("ok"), "Akkoord");
   const builder = JSON.parse(readFileSync("electron-builder.json", "utf8"));
   assert(builder.files.includes("src/localization/languageRegistry.json"));
   assert(builder.files.includes("src/localization/catalogs/*/desktop.json"));
@@ -263,7 +263,7 @@ test("non-English language choices round-trip save archives", () => {
       getItem: k => values.get(k) ?? null, setItem: (k, v) => values.set(k, v), removeItem: k => values.delete(k) };
   };
   const from = storage(), to = storage();
-  for (const language of ["zh-TW", "ja", "ru", "es-ES", "pt-BR", "de", "ko"]) {
+  for (const language of ["zh-TW", "ja", "ru", "es-ES", "pt-BR", "de", "ko", "fr", "it"]) {
     from.setItem("characters-vs-geometry-language", language);
     archive.importSaveArchive(archive.exportSaveArchive(from), to);
     assert.equal(to.getItem("characters-vs-geometry-language"), language);
@@ -347,7 +347,13 @@ for (const config of [
     hp: "LP", atk: "ANG", mr: "MR", sp: "Fähigkeitspunkte (FP)", incitement: "Befehl: Aufwiegelung", support: "Befehl: Unterstützung", exportSave: "Charset-Spielstand exportieren",
     shared: ["desktop.ok", "encyclopedia.formation", "enemies.mr", "towers.imitation", "towers.absorption", "coop.host", "button.start", "button.debug", "button.superDebugDamage", "settings.audio", "settings.audioPreview", "control.pause", "label.mr", "encyclopedia.details", "difficulty.9", "overlay.cardDetails", "connection.idle"] },
   { id: "ko", name: "Korean", locales: ["ko", "ko-KR", "ko_KR"], singlePlayer: "싱글 플레이",
-    hp: "체력", atk: "공격력", mr: "마저", sp: "스킬 포인트 (SP)", incitement: "명령: 선동", support: "명령: 지원", exportSave: "Charset 저장 내보내기", shared: [] }
+    hp: "체력", atk: "공격력", mr: "마저", sp: "스킬 포인트 (SP)", incitement: "명령: 선동", support: "명령: 지원", exportSave: "Charset 저장 내보내기", shared: [] },
+  { id: "fr", name: "French", locales: ["fr", "fr-FR", "fr_CA", "fr-BE"], singlePlayer: "SOLO",
+    hp: "PV", atk: "ATQ", mr: "RM", sp: "Points de compétence (PC)", incitement: "Ordre : Incitation", support: "Ordre : Soutien", exportSave: "Exporter une sauvegarde Charset",
+    shared: ["skill.boss.promotion.name", "skill.boss.charge.name", "skill.boss.impact.name", "skill.boss.suppression.name", "desktop.ok", "encyclopedia.production", "encyclopedia.progression", "encyclopedia.formation", "encyclopedia.description", "enemies.cycle", "enemies.condition", "skill.enemy.ascension.name", "mechanic.invincible.title", "towers.imitation", "towers.absorption", "tutorial.producer.title", "menu.replays", "button.menu", "button.superDebugDamage", "settings.audio", "settings.audioUi", "control.pause", "label.ko", "encyclopedia.exact", "difficulty.7", "difficulty.9"] },
+  { id: "it", name: "Italian", locales: ["it", "it-IT", "it_IT", "it-CH"], singlePlayer: "GIOCATORE SINGOLO",
+    hp: "PV", atk: "ATT", mr: "RM", sp: "Punti abilità (PA)", incitement: "Comando: Incitamento", support: "Comando: Supporto", exportSave: "Esporta salvataggio Charset",
+    shared: ["desktop.ok", "coop.host", "button.menu", "button.debug", "button.superDebugDamage", "settings.audio", "control.slot", "label.ko"] }
 ]) test(`${config.name} keeps complete translations, terminology, values, locale detection and native dialogs`, () => {
   const catalog = dictionaries[config.id];
   const shared = new Set(["common.autoRecovery", "format.supplement", "format.listSeparator", "format.laneSeparator",
