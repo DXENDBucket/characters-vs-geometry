@@ -26,6 +26,7 @@ import { bossRank, isDodecahedronBossKind, isIcosahedronBossKind, isOctahedronBo
 import { defaultChapterId, getChapterDefinition, levelNodesForChapter } from "../data/chapters";
 import { groupForChapter } from "../data/chapterGroups";
 import { getLevelConfig } from "../data/levels";
+import { hasCampaignOpening } from "../data/story";
 import { toRomanNumeral } from "../format";
 import { isTutorialMechanic } from "../game/tutorial";
 import { t } from "../i18n";
@@ -763,13 +764,15 @@ export class LevelSelectScene extends Phaser.Scene {
         return;
       }
       const sceneKey = isTutorialMechanic(getLevelConfig(selected.id).specialMechanic) ? "GameScene" : "CardSelectScene";
-      navigateToScene(this, sceneKey, {
+      const nextData = {
         levelId: selected.id,
         chapterId: this.selectedChapterId,
         mapOffset: { x: this.mapContainer.x, y: this.mapContainer.y },
         difficulty: this.difficulty,
         unlimitedFirepower: sceneKey === "GameScene" ? false : this.unlimitedFirepower
-      });
+      };
+      navigateToScene(this, hasCampaignOpening(selected.id) ? "StoryScene" : sceneKey,
+        hasCampaignOpening(selected.id) ? { nextScene: sceneKey, nextData } : nextData);
     }
   }
 }

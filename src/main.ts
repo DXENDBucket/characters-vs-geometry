@@ -10,6 +10,7 @@ import { SettingsScene } from "./scenes/SettingsScene";
 import { MainMenuScene } from "./scenes/MainMenuScene";
 import { CoopScene } from "./scenes/CoopScene";
 import { EncyclopediaScene } from "./scenes/EncyclopediaScene";
+import { StoryScene } from "./scenes/StoryScene";
 import { TextQualityPlugin } from "./render/textQuality";
 import { installHighDpiRenderer } from "./render/highDpiRenderer";
 import { recoverSaveImport } from "./saveArchive";
@@ -32,7 +33,7 @@ const game = new Phaser.Game({
   plugins: {
     scene: [{ key: "TextQuality", plugin: TextQualityPlugin, start: true }]
   },
-  scene: [MainMenuScene, CoopScene, ChapterGroupSelectScene, ChapterSelectScene, LevelSelectScene, SettingsScene, EncyclopediaScene, CardSelectScene, GameScene],
+  scene: [MainMenuScene, CoopScene, ChapterGroupSelectScene, ChapterSelectScene, LevelSelectScene, SettingsScene, EncyclopediaScene, CardSelectScene, StoryScene, GameScene],
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,

@@ -8,6 +8,7 @@ import zhCNEncyclopedia from "./catalogs/zh-CN/encyclopedia.json";
 import zhCNEnemies from "./catalogs/zh-CN/enemies.json";
 import zhCNMechanics from "./catalogs/zh-CN/mechanics.json";
 import zhCNRanges from "./catalogs/zh-CN/ranges.json";
+import zhCNStory from "./catalogs/zh-CN/story.json";
 import zhCNTowers from "./catalogs/zh-CN/towers.json";
 import zhCNTutorial from "./catalogs/zh-CN/tutorial.json";
 import zhCNUi from "./catalogs/zh-CN/ui.json";
@@ -21,6 +22,7 @@ import enEncyclopedia from "./catalogs/en/encyclopedia.json";
 import enEnemies from "./catalogs/en/enemies.json";
 import enMechanics from "./catalogs/en/mechanics.json";
 import enRanges from "./catalogs/en/ranges.json";
+import enStory from "./catalogs/en/story.json";
 import enTowers from "./catalogs/en/towers.json";
 import enTutorial from "./catalogs/en/tutorial.json";
 import enUi from "./catalogs/en/ui.json";
@@ -33,6 +35,7 @@ import jaEncyclopedia from "./catalogs/ja/encyclopedia.json";
 import jaEnemies from "./catalogs/ja/enemies.json";
 import jaMechanics from "./catalogs/ja/mechanics.json";
 import jaRanges from "./catalogs/ja/ranges.json";
+import jaStory from "./catalogs/ja/story.json";
 import jaTowers from "./catalogs/ja/towers.json";
 import jaTutorial from "./catalogs/ja/tutorial.json";
 import jaUi from "./catalogs/ja/ui.json";
@@ -45,6 +48,7 @@ import ruEncyclopedia from "./catalogs/ru/encyclopedia.json";
 import ruEnemies from "./catalogs/ru/enemies.json";
 import ruMechanics from "./catalogs/ru/mechanics.json";
 import ruRanges from "./catalogs/ru/ranges.json";
+import ruStory from "./catalogs/ru/story.json";
 import ruTowers from "./catalogs/ru/towers.json";
 import ruTutorial from "./catalogs/ru/tutorial.json";
 import ruUi from "./catalogs/ru/ui.json";
@@ -57,6 +61,7 @@ import esESEncyclopedia from "./catalogs/es-ES/encyclopedia.json";
 import esESEnemies from "./catalogs/es-ES/enemies.json";
 import esESMechanics from "./catalogs/es-ES/mechanics.json";
 import esESRanges from "./catalogs/es-ES/ranges.json";
+import esESStory from "./catalogs/es-ES/story.json";
 import esESTowers from "./catalogs/es-ES/towers.json";
 import esESTutorial from "./catalogs/es-ES/tutorial.json";
 import esESUi from "./catalogs/es-ES/ui.json";
@@ -69,6 +74,7 @@ import ptBREncyclopedia from "./catalogs/pt-BR/encyclopedia.json";
 import ptBREnemies from "./catalogs/pt-BR/enemies.json";
 import ptBRMechanics from "./catalogs/pt-BR/mechanics.json";
 import ptBRRanges from "./catalogs/pt-BR/ranges.json";
+import ptBRStory from "./catalogs/pt-BR/story.json";
 import ptBRTowers from "./catalogs/pt-BR/towers.json";
 import ptBRTutorial from "./catalogs/pt-BR/tutorial.json";
 import ptBRUi from "./catalogs/pt-BR/ui.json";
@@ -81,6 +87,7 @@ import deEncyclopedia from "./catalogs/de/encyclopedia.json";
 import deEnemies from "./catalogs/de/enemies.json";
 import deMechanics from "./catalogs/de/mechanics.json";
 import deRanges from "./catalogs/de/ranges.json";
+import deStory from "./catalogs/de/story.json";
 import deTowers from "./catalogs/de/towers.json";
 import deTutorial from "./catalogs/de/tutorial.json";
 import deUi from "./catalogs/de/ui.json";
@@ -93,6 +100,7 @@ import koEncyclopedia from "./catalogs/ko/encyclopedia.json";
 import koEnemies from "./catalogs/ko/enemies.json";
 import koMechanics from "./catalogs/ko/mechanics.json";
 import koRanges from "./catalogs/ko/ranges.json";
+import koStory from "./catalogs/ko/story.json";
 import koTowers from "./catalogs/ko/towers.json";
 import koTutorial from "./catalogs/ko/tutorial.json";
 import koUi from "./catalogs/ko/ui.json";
@@ -105,6 +113,7 @@ import frEncyclopedia from "./catalogs/fr/encyclopedia.json";
 import frEnemies from "./catalogs/fr/enemies.json";
 import frMechanics from "./catalogs/fr/mechanics.json";
 import frRanges from "./catalogs/fr/ranges.json";
+import frStory from "./catalogs/fr/story.json";
 import frTowers from "./catalogs/fr/towers.json";
 import frTutorial from "./catalogs/fr/tutorial.json";
 import frUi from "./catalogs/fr/ui.json";
@@ -117,32 +126,33 @@ import itEncyclopedia from "./catalogs/it/encyclopedia.json";
 import itEnemies from "./catalogs/it/enemies.json";
 import itMechanics from "./catalogs/it/mechanics.json";
 import itRanges from "./catalogs/it/ranges.json";
+import itStory from "./catalogs/it/story.json";
 import itTowers from "./catalogs/it/towers.json";
 import itTutorial from "./catalogs/it/tutorial.json";
 import itUi from "./catalogs/it/ui.json";
 import itWords from "./catalogs/it/words.json";
 
-const zhCN = { ...zhCNBosses, ...zhCNCards, ...zhCNCommon, ...zhCNDesktop, ...zhCNEncyclopedia, ...zhCNEnemies, ...zhCNMechanics, ...zhCNRanges, ...zhCNTowers, ...zhCNTutorial, ...zhCNUi, ...zhCNWords };
+const zhCN = { ...zhCNBosses, ...zhCNCards, ...zhCNCommon, ...zhCNDesktop, ...zhCNEncyclopedia, ...zhCNEnemies, ...zhCNMechanics, ...zhCNRanges, ...zhCNStory, ...zhCNTowers, ...zhCNTutorial, ...zhCNUi, ...zhCNWords };
 
 const zhTW = { ...zhTWDesktop };
 
-const en = { ...enBosses, ...enCards, ...enCommon, ...enDesktop, ...enEncyclopedia, ...enEnemies, ...enMechanics, ...enRanges, ...enTowers, ...enTutorial, ...enUi, ...enWords };
+const en = { ...enBosses, ...enCards, ...enCommon, ...enDesktop, ...enEncyclopedia, ...enEnemies, ...enMechanics, ...enRanges, ...enStory, ...enTowers, ...enTutorial, ...enUi, ...enWords };
 
-const ja = { ...jaBosses, ...jaCards, ...jaCommon, ...jaDesktop, ...jaEncyclopedia, ...jaEnemies, ...jaMechanics, ...jaRanges, ...jaTowers, ...jaTutorial, ...jaUi, ...jaWords };
+const ja = { ...jaBosses, ...jaCards, ...jaCommon, ...jaDesktop, ...jaEncyclopedia, ...jaEnemies, ...jaMechanics, ...jaRanges, ...jaStory, ...jaTowers, ...jaTutorial, ...jaUi, ...jaWords };
 
-const ru = { ...ruBosses, ...ruCards, ...ruCommon, ...ruDesktop, ...ruEncyclopedia, ...ruEnemies, ...ruMechanics, ...ruRanges, ...ruTowers, ...ruTutorial, ...ruUi, ...ruWords };
+const ru = { ...ruBosses, ...ruCards, ...ruCommon, ...ruDesktop, ...ruEncyclopedia, ...ruEnemies, ...ruMechanics, ...ruRanges, ...ruStory, ...ruTowers, ...ruTutorial, ...ruUi, ...ruWords };
 
-const esES = { ...esESBosses, ...esESCards, ...esESCommon, ...esESDesktop, ...esESEncyclopedia, ...esESEnemies, ...esESMechanics, ...esESRanges, ...esESTowers, ...esESTutorial, ...esESUi, ...esESWords };
+const esES = { ...esESBosses, ...esESCards, ...esESCommon, ...esESDesktop, ...esESEncyclopedia, ...esESEnemies, ...esESMechanics, ...esESRanges, ...esESStory, ...esESTowers, ...esESTutorial, ...esESUi, ...esESWords };
 
-const ptBR = { ...ptBRBosses, ...ptBRCards, ...ptBRCommon, ...ptBRDesktop, ...ptBREncyclopedia, ...ptBREnemies, ...ptBRMechanics, ...ptBRRanges, ...ptBRTowers, ...ptBRTutorial, ...ptBRUi, ...ptBRWords };
+const ptBR = { ...ptBRBosses, ...ptBRCards, ...ptBRCommon, ...ptBRDesktop, ...ptBREncyclopedia, ...ptBREnemies, ...ptBRMechanics, ...ptBRRanges, ...ptBRStory, ...ptBRTowers, ...ptBRTutorial, ...ptBRUi, ...ptBRWords };
 
-const de = { ...deBosses, ...deCards, ...deCommon, ...deDesktop, ...deEncyclopedia, ...deEnemies, ...deMechanics, ...deRanges, ...deTowers, ...deTutorial, ...deUi, ...deWords };
+const de = { ...deBosses, ...deCards, ...deCommon, ...deDesktop, ...deEncyclopedia, ...deEnemies, ...deMechanics, ...deRanges, ...deStory, ...deTowers, ...deTutorial, ...deUi, ...deWords };
 
-const ko = { ...koBosses, ...koCards, ...koCommon, ...koDesktop, ...koEncyclopedia, ...koEnemies, ...koMechanics, ...koRanges, ...koTowers, ...koTutorial, ...koUi, ...koWords };
+const ko = { ...koBosses, ...koCards, ...koCommon, ...koDesktop, ...koEncyclopedia, ...koEnemies, ...koMechanics, ...koRanges, ...koStory, ...koTowers, ...koTutorial, ...koUi, ...koWords };
 
-const fr = { ...frBosses, ...frCards, ...frCommon, ...frDesktop, ...frEncyclopedia, ...frEnemies, ...frMechanics, ...frRanges, ...frTowers, ...frTutorial, ...frUi, ...frWords };
+const fr = { ...frBosses, ...frCards, ...frCommon, ...frDesktop, ...frEncyclopedia, ...frEnemies, ...frMechanics, ...frRanges, ...frStory, ...frTowers, ...frTutorial, ...frUi, ...frWords };
 
-const it = { ...itBosses, ...itCards, ...itCommon, ...itDesktop, ...itEncyclopedia, ...itEnemies, ...itMechanics, ...itRanges, ...itTowers, ...itTutorial, ...itUi, ...itWords };
+const it = { ...itBosses, ...itCards, ...itCommon, ...itDesktop, ...itEncyclopedia, ...itEnemies, ...itMechanics, ...itRanges, ...itStory, ...itTowers, ...itTutorial, ...itUi, ...itWords };
 
 export type MessageKey = keyof typeof en;
 export type MessageCatalog = Readonly<Record<MessageKey, string>>;

@@ -1,0 +1,93 @@
+import Phaser from "phaser";
+import { palette } from "../config";
+import type { StoryPanel } from "../data/story";
+import { t } from "../i18n";
+import { getCardDefinition } from "../registry/cardDefinitions";
+import { createUnitBorder } from "./unitShapes";
+
+function letter(scene: Phaser.Scene, parent: Phaser.GameObjects.Container, id: "A" | "B" | "D" | "X", x: number, y: number, size = 27) {
+  const root = scene.add.container(x, y);
+  const border = createUnitBorder(scene, getCardDefinition(id).category, size, 2);
+  const glyph = scene.add.text(0, 0, id, { fontFamily: "monospace", fontSize: `${size * 1.2}px`, color: "#f5f5f5" }).setOrigin(0.5);
+  root.add([border, glyph]);
+  parent.add(root);
+  return root;
+}
+
+function geometry(g: Phaser.GameObjects.Graphics, x: number, y: number, radius: number, sides: number) {
+  if (sides === 0) { g.strokeCircle(x, y, radius); return; }
+  g.beginPath();
+  for (let i = 0; i < sides; i++) {
+    const angle = i * Math.PI * 2 / sides - Math.PI / 2;
+    const px = x + Math.cos(angle) * radius;
+    const py = y + Math.sin(angle) * radius;
+    if (i === 0) g.moveTo(px, py);
+    else g.lineTo(px, py);
+  }
+  g.closePath().strokePath();
+}
+
+export function createStoryPanel(scene: Phaser.Scene, panel: StoryPanel, index: number) {
+  const root = scene.add.container(panel.x, panel.y).setName(`story-panel-${index}`);
+  const frame = scene.add.rectangle(0, 0, panel.width, panel.height, palette.black)
+    .setOrigin(0).setStrokeStyle(1, palette.mid);
+  const content = scene.add.container(0, 0).setName("story-content");
+  const caption = scene.add.text(22, 20, t(panel.caption), {
+    fontFamily: "Arial, sans-serif", fontSize: "20px", color: "#f5f5f5",
+    lineSpacing: 6, wordWrap: { width: panel.width - 44, useAdvancedWrap: true }
+  }).setName("story-caption");
+  for (let fontSize = 20; caption.height > 96 && fontSize > 14;) caption.setFontSize(--fontSize);
+  const art = scene.add.container(0, panel.height - 70);
+  content.add([caption, art]);
+  root.add([frame, content]);
+  const g = scene.add.graphics().lineStyle(1, palette.dim, 1);
+  art.add(g);
+
+  if (panel.illustration === "briefing") {
+    const alpha = scene.add.text(82, -6, "α", { fontFamily: "serif", fontSize: "82px", color: "#f5f5f5" }).setOrigin(0.5);
+    art.add(alpha);
+    g.lineBetween(140, 22, 206, 22);
+    g.strokeRect(220, -38, 220, 76);
+    for (let x = 250; x < 440; x += 38) g.lineBetween(x, -38, x, 38);
+    g.lineBetween(220, 0, 440, 0);
+    g.lineStyle(2, 0xb5dfed);
+    geometry(g, 401, -18, 10, 3);
+    g.strokeCircle(401, -18, 20);
+    letter(scene, art, "A", 504, 4, 23);
+    letter(scene, art, "B", 575, 4, 23);
+  } else if (panel.illustration === "incursion") {
+    g.lineBetween(26, 38, panel.width - 26, 38);
+    g.lineStyle(2, palette.white);
+    geometry(g, 82, -4, 25, 0);
+    geometry(g, 185, -4, 31, 3);
+    geometry(g, 292, -4, 30, 4);
+    g.lineStyle(1, palette.mid);
+    geometry(g, 386, -20, 20, 3);
+    geometry(g, 433, 12, 16, 0);
+  } else if (panel.illustration === "will") {
+    // A broken boundary suggests an unseen command, without assigning the deity a body.
+    g.lineStyle(1, palette.mid);
+    g.lineBetween(35, -40, 160, -40);
+    g.lineBetween(260, -40, 385, -40);
+    g.lineBetween(160, -40, 177, -31);
+    g.lineBetween(260, -40, 242, -49);
+    g.lineStyle(1, 0xb5dfed, 0.7);
+    for (const x of [120, 210, 300]) g.lineBetween(210, -27, x, 1);
+    g.lineStyle(2, palette.white);
+    geometry(g, 120, 20, 18, 3);
+    geometry(g, 210, 20, 18, 4);
+    geometry(g, 300, 20, 18, 0);
+  } else {
+    g.lineBetween(26, 38, panel.width - 26, 38);
+    g.lineBetween(400, 38, 540, -24);
+    g.lineBetween(500, 38, 602, -24);
+    letter(scene, art, "X", 90, 3);
+    letter(scene, art, "B", 179, 3);
+    letter(scene, art, "D", 268, 3);
+    letter(scene, art, "A", 357, 3);
+    g.lineStyle(1, palette.mid);
+    geometry(g, 605, -11, 13, 3);
+    geometry(g, 655, 6, 10, 0);
+  }
+  return { root, frame, content, caption };
+}
