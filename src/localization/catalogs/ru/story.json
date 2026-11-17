@@ -7,5 +7,7 @@
   "story.skip": "Пропустить",
   "story.previous": "Назад",
   "story.next": "Продолжить",
-  "story.start": "Выбрать символы"
+  "story.start": "К выбору этапа",
+  "story.label": "Сюжет",
+  "story.read": "Читать сюжет"
 }

@@ -7,6 +7,7 @@ import { createPageHeading } from "../render/pageHeader";
 import { GAME_HEIGHT, GAME_WIDTH, palette, uiTextColors } from "../config";
 import { chapterGroups, type ChapterGroupDefinition } from "../data/chapterGroups";
 import { levelNodesForChapter } from "../data/chapters";
+import { getLevelConfig } from "../data/levels";
 import { t } from "../i18n";
 import { completedLevelCountForChapter, flawlessSummaryForChapters, isChapterGroupUnlocked } from "../progress";
 import { createCompletionMarks } from "../render/completionMarks";
@@ -151,7 +152,7 @@ export class ChapterGroupSelectScene extends Phaser.Scene {
     card.add(this.add.text(0, 132, tDynamic(group.labelKey), {
       fontFamily: "monospace", fontSize: "28px", fontStyle: "700", color: uiTextColors.primary
     }).setOrigin(0.5));
-    const count = group.chapterIds.reduce((total, id) => total + levelNodesForChapter(id).length, 0);
+    const count = group.chapterIds.reduce((total, id) => total + levelNodesForChapter(id).filter(node => !getLevelConfig(node.id).story).length, 0);
     const completed = group.chapterIds.reduce((total, id) => total + completedLevelCountForChapter(id), 0);
     const allCompleted = !group.survival && count > 0 && completed === count;
     const frameColor = flawless.difficulty !== undefined ? palette.gold : allCompleted ? palette.completed : palette.mid;

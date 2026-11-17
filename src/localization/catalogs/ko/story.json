@@ -7,5 +7,7 @@
   "story.skip": "이야기 건너뛰기",
   "story.previous": "이전 칸",
   "story.next": "계속",
-  "story.start": "문자 선택"
+  "story.start": "스테이지 선택으로",
+  "story.label": "이야기",
+  "story.read": "이야기 읽기"
 }

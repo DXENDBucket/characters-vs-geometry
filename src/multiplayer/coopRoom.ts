@@ -25,7 +25,7 @@ interface PushLink { send(text: string): void; close(): void }
 interface Link { id: string; peer?: BattleSyncPeer; queue: string[]; bytes: number; push?: PushLink }
 
 export function coopLevels(completed: readonly string[]) {
-  return levelNodes.filter(node => completed.includes(node.id) && !getLevelConfig(node.id).survival).map(node => node.id);
+  return levelNodes.filter(node => completed.includes(node.id) && !getLevelConfig(node.id).survival && !getLevelConfig(node.id).story).map(node => node.id);
 }
 
 export function validateCoopProfile(value: unknown): asserts value is CoopProfile {

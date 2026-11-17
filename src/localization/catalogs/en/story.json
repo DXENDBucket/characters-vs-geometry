@@ -7,5 +7,7 @@
   "story.skip": "Skip Story",
   "story.previous": "Previous Panel",
   "story.next": "Continue",
-  "story.start": "Select Characters"
+  "story.start": "Back to Operations",
+  "story.label": "Story",
+  "story.read": "Read Story"
 }

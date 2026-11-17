@@ -10,6 +10,7 @@ export interface StoryPanel {
 }
 
 export const campaignOpening = {
+  id: "1-ST1",
   title: "story.opening.title" as MessageKey,
   panels: [
     { illustration: "briefing", caption: "story.opening.order", x: 64, y: 132, width: 650, height: 230 },
@@ -18,7 +19,3 @@ export const campaignOpening = {
     { illustration: "departure", caption: "story.opening.departure", x: 500, y: 378, width: 716, height: 250 }
   ] satisfies StoryPanel[]
 };
-
-export function hasCampaignOpening(levelId: string) {
-  return levelId === "1-1";
-}

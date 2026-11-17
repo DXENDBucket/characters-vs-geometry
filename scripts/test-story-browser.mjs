@@ -5,9 +5,9 @@ import { pathToFileURL } from "node:url";
 const option = name => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 const { chromium } = await import(option("playwright") ? pathToFileURL(option("playwright")).href : "playwright");
 const browser = await chromium.launch({ executablePath: option("browser"), headless: true });
-const destination = { nextScene: "CardSelectScene", nextData: {
-  levelId: "1-1", chapterId: "1", difficulty: 3, unlimitedFirepower: false, mapOffset: { x: 12, y: -24 }
-} };
+const destination = {
+  levelId: "1-ST1", chapterId: "1", difficulty: 3, unlimitedFirepower: false, mapOffset: { x: 0, y: 0 }
+};
 try {
   await mkdir("logs", { recursive: true });
   const page = await browser.newPage({ viewport: { width: 1280, height: 760 } });
@@ -20,7 +20,9 @@ try {
   await page.goto(option("url") ?? "http://127.0.0.1:5173");
   await page.waitForFunction(() => window.__testGame?.scene.getScenes(true).length);
   await page.evaluate(async () => {
-    const progress = await import("/src/progress.ts");
+    const url = performance.getEntriesByType("resource").map(entry => entry.name)
+      .find(url => new URL(url).pathname === "/src/progress.ts");
+    const progress = await import(url ?? "/src/progress.ts");
     progress.completeAllLevels();
   });
   const start = async (language = "zh-CN") => {
@@ -41,6 +43,8 @@ try {
   for (const language of languages) {
     await start(language.id);
     assert.deepEqual(await state(), { current: 0, visible: [true, false, false, false] });
+    assert.deepEqual(await page.evaluate(() => window.__testGame.scene.getScene("StoryScene").panels[0].content.list[1].list
+      .filter(object => object.type === "Text").map(object => object.text)), ["Α", "α"]);
     await page.keyboard.press("ArrowLeft");
     await page.waitForTimeout(80);
     assert.equal((await state()).current, 0);
@@ -61,23 +65,24 @@ try {
     await page.waitForTimeout(40);
     assert.deepEqual(await state(), { current: 2, visible: [true, true, true, false] });
     await page.keyboard.press("Escape");
-    await page.waitForFunction(() => window.__testGame.scene.isActive("CardSelectScene"));
-    assert.equal(await page.evaluate(() => window.__testGame.scene.getScene("CardSelectScene").difficulty), 3);
+    await page.waitForFunction(() => window.__testGame.scene.isActive("LevelSelectScene"));
+    assert.equal(await page.evaluate(() => window.__testGame.scene.getScene("LevelSelectScene").difficulty), 3);
   }
   await start();
   for (let i = 0; i < 4; i++) {
     await page.keyboard.press("Enter");
     await page.waitForTimeout(80);
   }
-  await page.waitForFunction(() => window.__testGame.scene.isActive("CardSelectScene"));
+  await page.waitForFunction(() => window.__testGame.scene.isActive("LevelSelectScene"));
   await start();
   await page.mouse.click(1116, 62);
-  await page.waitForFunction(() => window.__testGame.scene.isActive("CardSelectScene"));
+  await page.waitForFunction(() => window.__testGame.scene.isActive("LevelSelectScene"));
   await start();
   await page.mouse.click(154, 700);
   await page.waitForFunction(() => window.__testGame.scene.isActive("LevelSelectScene"));
   await page.waitForFunction(() => !document.querySelector(".scene-transition"));
-  assert.equal(await page.evaluate(() => window.__testGame.scene.getScene("LevelSelectScene").selectedLevelId), "1-1");
+  assert.equal(await page.evaluate(() => window.__testGame.scene.getScene("LevelSelectScene").selectedLevelId), "1-ST1");
+  await page.screenshot({ path: "logs/story-level-node.png" });
   await page.evaluate(() => window.__testGame.scene.getScene("LevelSelectScene").startSelectedLevel());
   await page.waitForFunction(() => window.__testGame.scene.isActive("StoryScene"));
   await page.waitForFunction(() => !document.querySelector(".scene-transition"));
@@ -98,7 +103,15 @@ try {
   await page.screenshot({ path: "logs/story-small.png" });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.keyboard.press("Escape");
+  await page.waitForFunction(() => window.__testGame.scene.isActive("LevelSelectScene"));
+  await page.waitForFunction(() => !document.querySelector(".scene-transition"));
+  await page.evaluate(() => {
+    const scene = window.__testGame.scene.getScene("LevelSelectScene");
+    scene.selectedLevelId = "1-1";
+    scene.startSelectedLevel();
+  });
   await page.waitForFunction(() => window.__testGame.scene.isActive("CardSelectScene"));
+  assert.equal(await page.evaluate(() => window.__testGame.scene.isActive("StoryScene")), false);
   assert.deepEqual(errors, []);
   console.log("Story: all 11 languages, navigation, skip, level entry, small viewport and reduced motion passed.");
 } finally {

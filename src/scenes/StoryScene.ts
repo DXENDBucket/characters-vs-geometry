@@ -5,10 +5,14 @@ import { t, type MessageKey } from "../i18n";
 import { bindButtonHover } from "../render/buttonHover";
 import { navigateToScene } from "../render/sceneNavigation";
 import { createStoryPanel } from "../render/storyPanel";
+import { completeLevel } from "../progress";
 
 export interface StorySceneData {
-  nextScene: string;
-  nextData: { levelId: string; chapterId: string; mapOffset?: { x: number; y: number }; difficulty: number; unlimitedFirepower: boolean };
+  levelId: string;
+  chapterId: string;
+  mapOffset?: { x: number; y: number };
+  difficulty: number;
+  unlimitedFirepower: boolean;
 }
 
 export class StoryScene extends Phaser.Scene {
@@ -32,22 +36,12 @@ export class StoryScene extends Phaser.Scene {
 
   create() {
     this.cameras.main.setBackgroundColor(palette.black);
-    this.add.text(64, 44, t(campaignOpening.title), {
+    this.add.text(64, 44, `${campaignOpening.id}  ${t(campaignOpening.title)}`, {
       fontFamily: "Arial, sans-serif", fontSize: "28px", color: "#f5f5f5"
     });
     this.button(1116, 62, 200, "story.skip", () => this.finish());
     this.panels = campaignOpening.panels.map((panel, index) => createStoryPanel(this, panel, index));
-    this.button(154, 700, 180, "button.back", () => {
-      if (this.leaving) return;
-      this.leaving = true;
-      navigateToScene(this, "LevelSelectScene", {
-        chapterId: this.destination.nextData.chapterId,
-        selectedLevelId: this.destination.nextData.levelId,
-        mapOffset: this.destination.nextData.mapOffset,
-        difficulty: this.destination.nextData.difficulty,
-        unlimitedFirepower: this.destination.nextData.unlimitedFirepower
-      });
-    });
+    this.button(154, 700, 180, "button.back", () => this.returnToMap());
     const previous = this.button(792, 700, 180, "story.previous", () => this.advance(-1), () => !this.leaving && this.currentPanel > 0);
     this.previous = previous.frame;
     this.previousLabel = previous.label;
@@ -103,7 +97,13 @@ export class StoryScene extends Phaser.Scene {
 
   private finish() {
     if (this.leaving) return;
+    completeLevel(this.destination.levelId);
+    this.returnToMap();
+  }
+
+  private returnToMap() {
+    if (this.leaving) return;
     this.leaving = true;
-    navigateToScene(this, this.destination.nextScene, this.destination.nextData);
+    navigateToScene(this, "LevelSelectScene", { ...this.destination, selectedLevelId: this.destination.levelId });
   }
 }

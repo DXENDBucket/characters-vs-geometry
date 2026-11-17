@@ -26,7 +26,6 @@ import { bossRank, isDodecahedronBossKind, isIcosahedronBossKind, isOctahedronBo
 import { defaultChapterId, getChapterDefinition, levelNodesForChapter } from "../data/chapters";
 import { groupForChapter } from "../data/chapterGroups";
 import { getLevelConfig } from "../data/levels";
-import { hasCampaignOpening } from "../data/story";
 import { toRomanNumeral } from "../format";
 import { isTutorialMechanic } from "../game/tutorial";
 import { t } from "../i18n";
@@ -319,6 +318,11 @@ export class LevelSelectScene extends Phaser.Scene {
       .setAlpha(alpha);
 
     this.mapContainer.add([frame, label]);
+    if (level.story) {
+      this.mapContainer.add(this.add.text(node.x, node.y + 21, t("story.label"), {
+        fontFamily: "Arial, sans-serif", fontSize: "12px", color: uiTextColors.secondary
+      }).setOrigin(0.5).setAlpha(alpha));
+    }
     if (level.survival) {
       const recordLabel = this.add.text(node.x, node.y + LEVEL_NODE_HEIGHT / 2 + 28,
         unlocked ? "" : t("label.unlockAfter", { level: level.unlockAfter ?? "" }), {
@@ -716,7 +720,7 @@ export class LevelSelectScene extends Phaser.Scene {
     const nodes = this.chapterNodes();
     const selected = nodes.find((node) => node.id === this.selectedLevelId) ?? nodes[0];
     const saved = selected && isLevelUnlocked(selected.id) ? readSurvivalSave(selected.id) : undefined;
-    this.startText.setText(t(saved ? "button.resume" : "button.start"));
+    this.startText.setText(t(selected && getLevelConfig(selected.id).story ? "story.read" : saved ? "button.resume" : "button.start"));
     this.newRunButton.setVisible(Boolean(saved));
     this.newRunText.setVisible(Boolean(saved));
     this.lockGraphics.clear();
@@ -759,6 +763,14 @@ export class LevelSelectScene extends Phaser.Scene {
 
     const selected = this.chapterNodes().find((node) => node.id === this.selectedLevelId);
     if (selected && isLevelUnlocked(selected.id)) {
+      if (getLevelConfig(selected.id).story) {
+        navigateToScene(this, "StoryScene", {
+          levelId: selected.id, chapterId: this.selectedChapterId,
+          mapOffset: { x: this.mapContainer.x, y: this.mapContainer.y },
+          difficulty: this.difficulty, unlimitedFirepower: this.unlimitedFirepower
+        });
+        return;
+      }
       if (!newRun && readSurvivalSave(selected.id)) {
         navigateToScene(this, "GameScene", { levelId: selected.id, chapterId: this.selectedChapterId, resume: true });
         return;
@@ -771,8 +783,7 @@ export class LevelSelectScene extends Phaser.Scene {
         difficulty: this.difficulty,
         unlimitedFirepower: sceneKey === "GameScene" ? false : this.unlimitedFirepower
       };
-      navigateToScene(this, hasCampaignOpening(selected.id) ? "StoryScene" : sceneKey,
-        hasCampaignOpening(selected.id) ? { nextScene: sceneKey, nextData } : nextData);
+      navigateToScene(this, sceneKey, nextData);
     }
   }
 }

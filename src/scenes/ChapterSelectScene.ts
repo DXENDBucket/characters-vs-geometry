@@ -8,6 +8,7 @@ import { createSelectionMapViewport, drawSelectionMapFrame } from "../render/sel
 import { createCompletionMarks } from "../render/completionMarks";
 import { palette, uiTextColors } from "../config";
 import { levelNodesForChapter, type ChapterDefinition } from "../data/chapters";
+import { getLevelConfig } from "../data/levels";
 import { chaptersInGroup, getChapterGroup } from "../data/chapterGroups";
 import {
   completedLevelCountForChapter,
@@ -208,7 +209,7 @@ export class ChapterSelectScene extends Phaser.Scene {
 
   private createChapterCards() {
     for (const chapter of this.chapters) {
-      const levelCount = levelNodesForChapter(chapter.id).length;
+      const levelCount = levelNodesForChapter(chapter.id).filter(node => !getLevelConfig(node.id).story).length;
       const completedCount = completedLevelCountForChapter(chapter.id);
       const unlocked = isChapterUnlocked(chapter.id);
       const completed = isChapterCompleted(chapter.id);

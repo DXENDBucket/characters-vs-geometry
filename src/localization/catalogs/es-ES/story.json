@@ -7,5 +7,7 @@
   "story.skip": "Omitir historia",
   "story.previous": "Viñeta anterior",
   "story.next": "Continuar",
-  "story.start": "Elegir caracteres"
+  "story.start": "Volver a operaciones",
+  "story.label": "Historia",
+  "story.read": "Leer historia"
 }

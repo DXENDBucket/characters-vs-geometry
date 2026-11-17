@@ -40,8 +40,8 @@ export interface ProgressSummary {
   allCardsUnlocked: boolean;
 }
 
-const completableNodes = levelNodes.filter(node => !getLevelConfig(node.id).survival);
-const knownLevelIds = new Set(completableNodes.map((node) => node.id));
+const completableNodes = levelNodes.filter(node => !getLevelConfig(node.id).survival && !getLevelConfig(node.id).story);
+const knownLevelIds = new Set(levelNodes.filter(node => !getLevelConfig(node.id).survival).map(node => node.id));
 const allCardIds = Object.keys(cardUnlockRequirements) as CardId[];
 let cachedProgress: StoredProgress | null = null;
 let progressRevision = 0;
@@ -82,7 +82,7 @@ export function bestFlawlessDifficulty(levelId: string): number | undefined {
 }
 
 export function flawlessSummaryForChapters(chapterIds: readonly string[]) {
-  const nodes = chapterIds.flatMap(id => levelNodesForChapter(id)).filter(node => !getLevelConfig(node.id).survival);
+  const nodes = chapterIds.flatMap(id => levelNodesForChapter(id)).filter(node => !getLevelConfig(node.id).survival && !getLevelConfig(node.id).story);
   const difficulties = nodes.map(node => bestFlawlessDifficulty(node.id)).filter((value): value is number => value !== undefined);
   return {
     count: difficulties.length,
@@ -153,7 +153,7 @@ export function isChapterCompleted(chapterId: string) {
 }
 
 export function completedLevelCountForChapter(chapterId: string) {
-  return levelNodesForChapter(chapterId).filter((node) => isLevelCompleted(node.id)).length;
+  return levelNodesForChapter(chapterId).filter((node) => !getLevelConfig(node.id).story && isLevelCompleted(node.id)).length;
 }
 
 export function isCardUnlocked(id: CardId): boolean {
@@ -182,7 +182,7 @@ export function completeLevel(levelId: string, result?: { difficulty: number; fl
   }
 
   const state = progress();
-  const flawless = result?.flawless === true && Number.isInteger(result.difficulty) &&
+  const flawless = !getLevelConfig(levelId).story && result?.flawless === true && Number.isInteger(result.difficulty) &&
     result.difficulty >= DIFFICULTY_MIN && result.difficulty <= DIFFICULTY_MAX;
   const previousDifficulties = state.flawlessDifficulties[levelId] ?? [];
   const newFlawless = flawless && !previousDifficulties.includes(result!.difficulty);
@@ -209,7 +209,7 @@ export function completeLevel(levelId: string, result?: { difficulty: number; fl
 
 export function completeAllLevels() {
   const state = progress();
-  writeProgress({ ...state, completedLevelIds: completableNodes.map((node) => node.id) });
+  writeProgress({ ...state, completedLevelIds: [...knownLevelIds] });
 }
 
 export function unlockAllCards() {
@@ -262,7 +262,7 @@ export function resetProgress() {
 export function getProgressSummary(): ProgressSummary {
   const state = progress();
   return {
-    completedLevels: state.completedLevelIds.length,
+    completedLevels: completableNodes.filter(node => state.completedLevelIds.includes(node.id)).length,
     totalLevels: completableNodes.length,
     unlockedLevels: completableNodes.filter((node) => isLevelUnlocked(node.id)).length,
     unlockedCards: allCardIds.filter((id) => isCardUnlocked(id)).length,
@@ -388,7 +388,7 @@ function validStoredKinds<T extends string>(value: unknown, definitions: Record<
 }
 
 function chapterCompletedInState(state: StoredProgress, chapterId: string) {
-  const nodes = levelNodesForChapter(chapterId);
+  const nodes = levelNodesForChapter(chapterId).filter(node => !getLevelConfig(node.id).story);
   return nodes.length > 0 && nodes.every((node) => state.completedLevelIds.includes(node.id));
 }
 

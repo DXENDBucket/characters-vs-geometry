@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { navigateToScene } from "../render/sceneNavigation";
 import { DEFAULT_DIFFICULTY, DIFFICULTY_MAX, DIFFICULTY_MIN } from "../config";
 import { allCardDefinitions } from "../registry/cardDefinitions";
-import { levelNodes } from "../data/levels";
+import { levelNodes, getLevelConfig } from "../data/levels";
 import { isCardUnlocked, isLevelCompleted, unlockedCardSlotCount } from "../progress";
 import { copyBattlePolicy } from "../game/battlePolicy";
 import { RESELECT_UNLOCK_LEVEL } from "../game/loadoutReselection";
@@ -48,7 +48,7 @@ export class CoopScene extends Phaser.Scene {
     });
   }
   private capture(name: string): CoopProfile {
-    return { name: name.trim() || t("coop.player"), completed: levelNodes.filter(n => isLevelCompleted(n.id)).map(n => n.id),
+    return { name: name.trim() || t("coop.player"), completed: levelNodes.filter(n => !getLevelConfig(n.id).story && isLevelCompleted(n.id)).map(n => n.id),
       policy: copyBattlePolicy({ version: 1, slotCount: unlockedCardSlotCount(),
         allowedCards: allCardDefinitions.filter(c => isCardUnlocked(c.id)).map(c => c.id),
         reselectEnabled: isLevelCompleted(RESELECT_UNLOCK_LEVEL), pauseOnLocalModal: false }) };

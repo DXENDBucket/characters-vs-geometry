@@ -7,5 +7,7 @@
   "story.skip": "跳过剧情",
   "story.previous": "上一格",
   "story.next": "继续",
-  "story.start": "前往选卡"
+  "story.start": "返回选关",
+  "story.label": "剧情",
+  "story.read": "阅读剧情"
 }

@@ -3,11 +3,47 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createTypeScriptLoader } from "./helpers/load-typescript.mjs";
 
-const { campaignOpening, hasCampaignOpening } = createTypeScriptLoader()("src/data/story.ts");
+const { campaignOpening } = createTypeScriptLoader()("src/data/story.ts");
 
-test("the opening is only attached to the first main-story operation", () => {
-  assert(hasCampaignOpening("1-1"));
-  for (const id of ["0-1", "1-T1", "1-2", "2-1", "IF-1", "AE-1"]) assert(!hasCampaignOpening(id));
+test("the opening has its own non-combat node before 1-1", () => {
+  const { getLevelConfig, levelNodes } = createTypeScriptLoader()("src/data/levels.ts");
+  const story = getLevelConfig(campaignOpening.id);
+  assert.equal(story.id, "1-ST1");
+  assert.equal(story.story, "campaignOpening");
+  assert.deepEqual(story.enemyKinds, []);
+  assert.equal(story.totalWaves, 0);
+  const index = levelNodes.findIndex(node => node.id === story.id);
+  assert.equal(levelNodes[index + 1].id, "1-1");
+  assert.equal(getLevelConfig("1-1").story, undefined);
+});
+
+test("reading is saved but does not gate combat or affect completion ratings", () => {
+  const entries = new Map();
+  const load = createTypeScriptLoader({}, { window: { localStorage: {
+    getItem: key => entries.get(key) ?? null, setItem: (key, value) => entries.set(key, value)
+  } } });
+  const p = load("src/progress.ts");
+  const { levelNodesForChapter } = load("src/data/chapters.ts");
+  const { getLevelConfig } = load("src/data/levels.ts");
+  assert(!p.isLevelUnlocked("1-ST1"));
+  for (const node of levelNodesForChapter("0")) p.completeLevel(node.id);
+  assert(p.isLevelUnlocked("1-ST1"));
+  assert(p.isLevelUnlocked("1-1"));
+  const before = p.getProgressSummary();
+  p.completeLevel("1-ST1", { difficulty: 9, flawless: true });
+  assert(p.isLevelCompleted("1-ST1"));
+  assert.equal(p.bestFlawlessDifficulty("1-ST1"), undefined);
+  assert.deepEqual(p.getProgressSummary(), before);
+  const reload = createTypeScriptLoader({}, { window: { localStorage: { getItem: key => entries.get(key) ?? null } } });
+  assert(reload("src/progress.ts").isLevelCompleted("1-ST1"));
+  // Existing saves with every combat operation cleared need not replay the new story.
+  entries.clear(); p.reloadProgress();
+  for (const node of [...levelNodesForChapter("0"), ...levelNodesForChapter("1")]) {
+    if (!getLevelConfig(node.id).story) p.completeLevel(node.id, { difficulty: 3, flawless: true });
+  }
+  assert(p.isChapterCompleted("1"));
+  assert(p.isLevelUnlocked("2-1"));
+  assert.equal(p.flawlessSummaryForChapters(["1"]).difficulty, 3);
 });
 
 test("comic panels stay within the page and do not overlap", () => {
@@ -27,6 +63,6 @@ test("all supported languages have the full opening and navigation", () => {
   for (const language of languages.filter(language => !language.inherits)) {
     const messages = JSON.parse(readFileSync(`src/localization/catalogs/${language.id}/story.json`, "utf8"));
     for (const key of [campaignOpening.title, ...campaignOpening.panels.map(panel => panel.caption),
-      "story.skip", "story.previous", "story.next", "story.start"]) assert(messages[key]?.trim(), `${language.id}: ${key}`);
+      "story.skip", "story.previous", "story.next", "story.start", "story.label", "story.read"]) assert(messages[key]?.trim(), `${language.id}: ${key}`);
   }
 });

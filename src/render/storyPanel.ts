@@ -44,17 +44,38 @@ export function createStoryPanel(scene: Phaser.Scene, panel: StoryPanel, index: 
   art.add(g);
 
   if (panel.illustration === "briefing") {
-    const alpha = scene.add.text(82, -6, "α", { fontFamily: "serif", fontSize: "82px", color: "#f5f5f5" }).setOrigin(0.5);
-    art.add(alpha);
-    g.lineBetween(140, 22, 206, 22);
-    g.strokeRect(220, -38, 220, 76);
-    for (let x = 250; x < 440; x += 38) g.lineBetween(x, -38, x, 38);
-    g.lineBetween(220, 0, 440, 0);
+    const alphaStyle = { fontFamily: "serif", fontSize: "48px", color: "#f5f5f5" };
+    const uppercaseAlpha = scene.add.text(64, -3, "Α", alphaStyle).setOrigin(0.5);
+    const lowercaseAlpha = scene.add.text(114, -3, "α", alphaStyle).setOrigin(0.5);
+    art.add([uppercaseAlpha, lowercaseAlpha]);
+    g.lineStyle(1, palette.mid);
+    g.strokePoints([
+      { x: 182, y: -34 }, { x: 282, y: -43 }, { x: 373, y: -30 },
+      { x: 480, y: -42 }, { x: 618, y: -30 }, { x: 611, y: 35 },
+      { x: 508, y: 43 }, { x: 408, y: 32 }, { x: 296, y: 42 }, { x: 187, y: 31 }
+    ], true);
+    g.lineBetween(294, -39, 309, -6);
+    g.lineBetween(309, -6, 278, 37);
+    g.lineBetween(414, -32, 438, 4);
+    g.lineBetween(438, 4, 422, 34);
+    g.lineBetween(187, -5, 309, -6);
+    g.lineBetween(438, 4, 611, 19);
+    g.strokeRect(225, -26, 23, 13);
+    g.strokeRect(336, 16, 34, 12);
+    g.strokeRect(478, -27, 26, 12);
+    const route = [{ x: 218, y: 22 }, { x: 319, y: 7 }, { x: 429, y: -11 }, { x: 549, y: -11 }];
     g.lineStyle(2, 0xb5dfed);
-    geometry(g, 401, -18, 10, 3);
-    g.strokeCircle(401, -18, 20);
-    letter(scene, art, "A", 504, 4, 23);
-    letter(scene, art, "B", 575, 4, 23);
+    for (let i = 1; i < route.length; i++) {
+      const a = route[i - 1], b = route[i];
+      for (let step = 0; step < 6; step++) {
+        const start = step / 6, end = (step + 0.55) / 6;
+        g.lineBetween(a.x + (b.x - a.x) * start, a.y + (b.y - a.y) * start,
+          a.x + (b.x - a.x) * end, a.y + (b.y - a.y) * end);
+      }
+    }
+    g.strokeCircle(214, 23, 4);
+    geometry(g, 573, -11, 10, 3);
+    g.strokeCircle(573, -11, 22);
   } else if (panel.illustration === "incursion") {
     g.lineBetween(26, 38, panel.width - 26, 38);
     g.lineStyle(2, palette.white);

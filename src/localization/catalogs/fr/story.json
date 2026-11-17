@@ -7,5 +7,7 @@
   "story.skip": "Passer le récit",
   "story.previous": "Case précédente",
   "story.next": "Continuer",
-  "story.start": "Choisir les caractères"
+  "story.start": "Retour aux opérations",
+  "story.label": "Récit",
+  "story.read": "Lire le récit"
 }

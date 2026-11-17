@@ -7,5 +7,7 @@
   "story.skip": "スキップ",
   "story.previous": "前のコマ",
   "story.next": "続ける",
-  "story.start": "文字選択へ"
+  "story.start": "ステージ選択へ",
+  "story.label": "ストーリー",
+  "story.read": "ストーリーを読む"
 }
