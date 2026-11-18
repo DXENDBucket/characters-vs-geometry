@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createTypeScriptLoader } from "./helpers/load-typescript.mjs";
 
-const { campaignOpening, chapterTwoStory, storyDefinitions } = createTypeScriptLoader()("src/data/story.ts");
+const { campaignOpening, storyDefinitions } = createTypeScriptLoader()("src/data/story.ts");
 
 test("the opening has its own non-combat node before 1-1", () => {
   const { getLevelConfig, levelNodes } = createTypeScriptLoader()("src/data/levels.ts");
@@ -17,25 +17,27 @@ test("the opening has its own non-combat node before 1-1", () => {
   assert.equal(getLevelConfig("1-1").story, undefined);
 });
 
-test("chapter two has a separate story after the cube battle, without blocking combat", () => {
+for (const [storyName, chapter, prerequisite] of [["chapterTwo", "2", "1-10"], ["chapterThree", "3", "2-10"]])
+test(`chapter ${chapter} has a separate story without blocking combat`, () => {
   const load = createTypeScriptLoader();
   const { levelNodes, getLevelConfig } = load("src/data/levels.ts");
   const p = load("src/progress.ts");
-  const level = getLevelConfig(chapterTwoStory.id);
-  assert.equal(level.story, "chapterTwo");
+  const id = `${chapter}-ST1`;
+  const level = getLevelConfig(id);
+  assert.equal(level.story, storyName);
   assert.equal(storyDefinitions[level.story].id, level.id);
-  assert.equal(level.unlockAfter, "1-10");
+  assert.equal(level.unlockAfter, prerequisite);
   assert.deepEqual(level.enemyKinds, []);
   assert.equal(level.totalWaves, 0);
   const index = levelNodes.findIndex(node => node.id === level.id);
-  assert.equal(levelNodes[index + 1].id, "2-1");
-  assert(!p.isLevelUnlocked("2-ST1"));
-  p.completeLevel("1-10");
-  assert(p.isLevelUnlocked("2-ST1"));
-  assert(p.isLevelUnlocked("2-1"));
-  assert(!p.isLevelCompleted("2-ST1"));
+  assert.equal(levelNodes[index + 1].id, `${chapter}-1`);
+  assert(!p.isLevelUnlocked(id));
+  p.completeLevel(prerequisite);
+  assert(p.isLevelUnlocked(id));
+  assert(p.isLevelUnlocked(`${chapter}-1`));
+  assert(!p.isLevelCompleted(id));
   const before = p.getProgressSummary();
-  p.completeLevel("2-ST1");
+  p.completeLevel(id);
   assert.deepEqual(p.getProgressSummary(), before);
 });
 

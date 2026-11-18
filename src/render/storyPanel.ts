@@ -155,6 +155,66 @@ export function createStoryPanel(scene: Phaser.Scene, panel: StoryPanel, index: 
       g.lineBetween(x + 28, y + 4, x + 49, y + 4);
       g.lineStyle(2, palette.white);
     }
+  } else if (panel.illustration === "settlement") {
+    g.lineStyle(1, palette.mid);
+    g.lineBetween(24, 38, 622, 38);
+    g.lineBetween(254, 38, 326, -29);
+    g.lineBetween(410, 38, 350, -29);
+    for (const [x, y, width, height] of [[216, -27, 58, 48], [285, -40, 35, 35], [371, -35, 44, 35], [433, -43, 67, 65]]) {
+      g.strokeRect(x, y, width, height);
+      g.lineBetween(x + width * 0.35, y + height, x + width * 0.35, y + height - 16);
+    }
+    letter(scene, art, "A", 70, 6, 23);
+    letter(scene, art, "B", 143, 6, 23);
+    g.lineStyle(2, palette.white);
+    geometry(g, 557, -3, 23, 5);
+    g.lineStyle(1, 0xb5dfed, 0.85);
+    g.lineBetween(274, -8, 314, -20);
+    g.lineBetween(314, -20, 394, -17);
+    g.lineBetween(394, -17, 467, -5);
+    g.lineBetween(467, -5, 529, -3);
+    for (const [x, y] of [[274, -8], [394, -17], [467, -5]]) g.strokeCircle(x, y, 4);
+  } else if (panel.illustration === "spellAmbush") {
+    g.lineStyle(1, palette.mid);
+    g.lineBetween(26, 38, panel.width - 26, 38);
+    g.strokeRect(182, -35, 45, 73);
+    g.strokeRect(292, -42, 40, 32);
+    letter(scene, art, "A", 69, 9, 23);
+    letter(scene, art, "B", 142, 9, 23);
+    g.lineStyle(2, palette.white);
+    geometry(g, 410, 0, 24, 5);
+    g.lineStyle(5, 0xb5dfed, 0.14);
+    g.lineBetween(379, 0, 230, 0);
+    g.lineStyle(2, 0xb5dfed);
+    g.lineBetween(379, 0, 230, 0);
+    g.lineStyle(1, 0xb5dfed, 0.7);
+    g.lineBetween(236, -6, 247, -15);
+    g.lineBetween(236, 6, 247, 15);
+  } else if (panel.illustration === "sorceryReport") {
+    alphaBrothers(scene, art, 76, -1);
+    g.lineStyle(1, palette.mid);
+    g.lineBetween(167, 0, 220, 0);
+    g.lineBetween(220, 0, 235, -15);
+    g.strokeRect(235, -35, 150, 70);
+    g.lineStyle(2, palette.white);
+    geometry(g, 271, 1, 20, 5);
+    g.lineStyle(1, 0xb5dfed);
+    g.strokeCircle(271, 1, 27);
+    g.lineBetween(306, -16, 368, -16);
+    g.lineBetween(306, 0, 353, 0);
+    g.lineBetween(306, 16, 368, 16);
+  } else if (panel.illustration === "spellSites") {
+    g.lineStyle(1, palette.mid);
+    g.strokeRect(26, -43, panel.width - 52, 86);
+    g.lineBetween(27, 0, 689, 0);
+    for (const x of [129, 285, 463, 609]) g.lineBetween(x, -42, x, 42);
+    for (const [x, y] of [[60, -30], [205, 15], [326, -29], [501, 16], [637, -30]]) g.strokeRect(x, y, 28, 15);
+    g.lineStyle(1, 0xb5dfed);
+    for (const [x, y] of [[176, -19], [374, 20], [552, -18]]) {
+      g.strokeCircle(x, y, 16);
+      geometry(g, x, y, 9, 5);
+    }
+    for (let x = 53; x < 660; x += 19) g.lineBetween(x, 0, x + 9, 0);
   } else {
     g.lineBetween(26, 38, panel.width - 26, 38);
     g.lineBetween(400, 38, 540, -24);

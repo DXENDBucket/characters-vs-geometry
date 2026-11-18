@@ -45,7 +45,7 @@ try {
     assert.deepEqual(await state(), { current: 0, visible: [true, false, false, false] });
     assert.equal(await page.evaluate(() => window.__testGame.scene.getScene("StoryScene").story.id), levelId);
     assert.deepEqual(await page.evaluate(index => window.__testGame.scene.getScene("StoryScene").panels[index].content.list[1].list
-      .filter(object => object.type === "Text").map(object => object.text), levelId === "2-ST1" ? 2 : 0), ["Α", "α"]);
+      .filter(object => object.type === "Text").map(object => object.text), levelId === "1-ST1" ? 0 : 2), ["Α", "α"]);
     await page.keyboard.press("ArrowLeft");
     await page.waitForTimeout(80);
     assert.equal((await state()).current, 0);

@@ -407,7 +407,7 @@ export interface LevelNode {
 
 export interface LevelConfig {
   id: string;
-  story?: "campaignOpening" | "chapterTwo";
+  story?: "campaignOpening" | "chapterTwo" | "chapterThree";
   unlockAfter?: string;
   survival?: boolean;
   bossEndless?: boolean;

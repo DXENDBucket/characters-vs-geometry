@@ -1,7 +1,8 @@
 import type { MessageKey } from "../i18n";
 
 export interface StoryPanel {
-  illustration: "briefing" | "incursion" | "will" | "departure" | "aftermath" | "regrouping" | "brothers" | "offensive";
+  illustration: "briefing" | "incursion" | "will" | "departure" | "aftermath" | "regrouping" | "brothers" | "offensive"
+    | "settlement" | "spellAmbush" | "sorceryReport" | "spellSites";
   caption: MessageKey;
   x: number;
   y: number;
@@ -37,4 +38,15 @@ export const chapterTwoStory: StoryDefinition = {
   ]
 };
 
-export const storyDefinitions = { campaignOpening, chapterTwo: chapterTwoStory };
+export const chapterThreeStory: StoryDefinition = {
+  id: "3-ST1",
+  title: "story.chapter3.title",
+  panels: [
+    { illustration: "settlement", caption: "story.chapter3.arrival", x: 64, y: 132, width: 650, height: 230 },
+    { illustration: "spellAmbush", caption: "story.chapter3.ambush", x: 730, y: 132, width: 486, height: 230 },
+    { illustration: "sorceryReport", caption: "story.chapter3.report", x: 64, y: 378, width: 420, height: 250 },
+    { illustration: "spellSites", caption: "story.chapter3.orders", x: 500, y: 378, width: 716, height: 250 }
+  ]
+};
+
+export const storyDefinitions = { campaignOpening, chapterTwo: chapterTwoStory, chapterThree: chapterThreeStory };
