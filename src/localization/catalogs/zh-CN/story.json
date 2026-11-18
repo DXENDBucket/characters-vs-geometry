@@ -1,4 +1,9 @@
 {
+  "story.chapter2.title": "第二章 · 反攻前夕",
+  "story.chapter2.aftermath": "据点已被攻下。正方体的驻军溃散，拉丁字母小队开始清查战场。",
+  "story.chapter2.regrouping": "地图上的敌军却没有远离。散开的部队正向同一个方向集结。",
+  "story.chapter2.report": "阿尔法兄弟：「正四面体正在接管战场。它的部下更激进，进攻节奏也更快。别给它们连续推进的机会。」",
+  "story.chapter2.orders": "新的命令传来：「继续追踪，阻止它们完成部署。」远处，正四面体率领的部队已经开始前进。",
   "story.opening.title": "序幕 · 清剿命令",
   "story.opening.order": "阿尔法：「拉丁字母小队，前往目标区域，清剿盘踞在那里的几何体组织。」",
   "story.opening.history": "数百年前，几何体开始出现在这个世界。这些入侵者不断扩张，试图占领这里。",

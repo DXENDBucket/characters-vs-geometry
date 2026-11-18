@@ -27,6 +27,14 @@ function geometry(g: Phaser.GameObjects.Graphics, x: number, y: number, radius: 
   g.closePath().strokePath();
 }
 
+function alphaBrothers(scene: Phaser.Scene, art: Phaser.GameObjects.Container, x: number, y: number) {
+  const style = { fontFamily: "serif", fontSize: "48px", color: "#f5f5f5" };
+  art.add([
+    scene.add.text(x, y, "Α", style).setOrigin(0.5),
+    scene.add.text(x + 50, y, "α", style).setOrigin(0.5)
+  ]);
+}
+
 export function createStoryPanel(scene: Phaser.Scene, panel: StoryPanel, index: number) {
   const root = scene.add.container(panel.x, panel.y).setName(`story-panel-${index}`);
   const frame = scene.add.rectangle(0, 0, panel.width, panel.height, palette.black)
@@ -44,10 +52,7 @@ export function createStoryPanel(scene: Phaser.Scene, panel: StoryPanel, index: 
   art.add(g);
 
   if (panel.illustration === "briefing") {
-    const alphaStyle = { fontFamily: "serif", fontSize: "48px", color: "#f5f5f5" };
-    const uppercaseAlpha = scene.add.text(64, -3, "Α", alphaStyle).setOrigin(0.5);
-    const lowercaseAlpha = scene.add.text(114, -3, "α", alphaStyle).setOrigin(0.5);
-    art.add([uppercaseAlpha, lowercaseAlpha]);
+    alphaBrothers(scene, art, 64, -3);
     g.lineStyle(1, palette.mid);
     g.strokePoints([
       { x: 182, y: -34 }, { x: 282, y: -43 }, { x: 373, y: -30 },
@@ -98,6 +103,58 @@ export function createStoryPanel(scene: Phaser.Scene, panel: StoryPanel, index: 
     geometry(g, 120, 20, 18, 3);
     geometry(g, 210, 20, 18, 4);
     geometry(g, 300, 20, 18, 0);
+  } else if (panel.illustration === "aftermath") {
+    g.lineBetween(26, 38, panel.width - 26, 38);
+    letter(scene, art, "A", 84, 5);
+    letter(scene, art, "B", 168, 5);
+    g.lineStyle(1, palette.mid);
+    g.strokePoints([{ x: 304, y: 30 }, { x: 304, y: -22 }, { x: 342, y: -38 }, { x: 394, y: -17 },
+      { x: 394, y: 23 }, { x: 365, y: 34 }]);
+    g.lineBetween(304, -22, 358, -7);
+    g.lineBetween(358, -7, 394, -17);
+    g.lineBetween(358, -7, 350, 15);
+    g.lineBetween(404, 33, 432, 37);
+    g.lineBetween(473, 37, 487, 24);
+    g.lineBetween(487, 24, 509, 37);
+  } else if (panel.illustration === "regrouping") {
+    g.lineStyle(1, palette.mid);
+    g.strokeRect(28, -42, panel.width - 56, 84);
+    const target = { x: 358, y: 0 };
+    for (const [x, y] of [[75, -26], [87, 28], [209, -25]]) {
+      geometry(g, x, y, 9, 3);
+      const endX = target.x - 30, endY = y * 0.12;
+      g.lineBetween(x + 17, y, endX, endY);
+      g.lineBetween(endX, endY, endX - 8, endY - 5);
+      g.lineBetween(endX, endY, endX - 8, endY + 5);
+    }
+    g.lineStyle(2, 0xb5dfed);
+    geometry(g, target.x, target.y, 17, 3);
+    g.strokeCircle(target.x, target.y, 27);
+  } else if (panel.illustration === "brothers") {
+    alphaBrothers(scene, art, 76, -1);
+    g.lineStyle(1, palette.mid);
+    g.lineBetween(167, 0, 220, 0);
+    g.lineBetween(220, 0, 235, -15);
+    g.strokeRect(235, -35, 150, 70);
+    g.lineStyle(2, palette.white);
+    geometry(g, 273, 4, 17, 3);
+    geometry(g, 325, 4, 17, 3);
+    g.lineStyle(1, 0xb5dfed);
+    g.lineBetween(348, -10, 367, -10);
+    g.lineBetween(348, 0, 375, 0);
+    g.lineBetween(348, 10, 367, 10);
+  } else if (panel.illustration === "offensive") {
+    g.lineBetween(26, 38, panel.width - 26, 38);
+    g.lineStyle(2, palette.white);
+    geometry(g, 512, -6, 35, 3);
+    for (const [x, y] of [[512, -41], [482, 12], [542, 12]]) g.lineBetween(515, 0, x, y);
+    for (const [x, y] of [[115, 6], [205, 6], [295, 6], [365, -12]]) {
+      geometry(g, x, y, 18, 3);
+      g.lineStyle(1, palette.mid);
+      g.lineBetween(x + 28, y - 4, x + 61, y - 4);
+      g.lineBetween(x + 28, y + 4, x + 49, y + 4);
+      g.lineStyle(2, palette.white);
+    }
   } else {
     g.lineBetween(26, 38, panel.width - 26, 38);
     g.lineBetween(400, 38, 540, -24);

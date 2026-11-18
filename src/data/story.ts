@@ -1,7 +1,7 @@
 import type { MessageKey } from "../i18n";
 
 export interface StoryPanel {
-  illustration: "briefing" | "incursion" | "will" | "departure";
+  illustration: "briefing" | "incursion" | "will" | "departure" | "aftermath" | "regrouping" | "brothers" | "offensive";
   caption: MessageKey;
   x: number;
   y: number;
@@ -9,9 +9,15 @@ export interface StoryPanel {
   height: number;
 }
 
-export const campaignOpening = {
+export interface StoryDefinition {
+  id: string;
+  title: MessageKey;
+  panels: StoryPanel[];
+}
+
+export const campaignOpening: StoryDefinition = {
   id: "1-ST1",
-  title: "story.opening.title" as MessageKey,
+  title: "story.opening.title",
   panels: [
     { illustration: "briefing", caption: "story.opening.order", x: 64, y: 132, width: 650, height: 230 },
     { illustration: "incursion", caption: "story.opening.history", x: 730, y: 132, width: 486, height: 230 },
@@ -19,3 +25,16 @@ export const campaignOpening = {
     { illustration: "departure", caption: "story.opening.departure", x: 500, y: 378, width: 716, height: 250 }
   ] satisfies StoryPanel[]
 };
+
+export const chapterTwoStory: StoryDefinition = {
+  id: "2-ST1",
+  title: "story.chapter2.title",
+  panels: [
+    { illustration: "aftermath", caption: "story.chapter2.aftermath", x: 64, y: 132, width: 650, height: 230 },
+    { illustration: "regrouping", caption: "story.chapter2.regrouping", x: 730, y: 132, width: 486, height: 230 },
+    { illustration: "brothers", caption: "story.chapter2.report", x: 64, y: 378, width: 420, height: 250 },
+    { illustration: "offensive", caption: "story.chapter2.orders", x: 500, y: 378, width: 716, height: 250 }
+  ]
+};
+
+export const storyDefinitions = { campaignOpening, chapterTwo: chapterTwoStory };

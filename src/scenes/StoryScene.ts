@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { GAME_WIDTH, palette } from "../config";
-import { campaignOpening } from "../data/story";
+import { campaignOpening, storyDefinitions, type StoryDefinition } from "../data/story";
+import { getLevelConfig } from "../data/levels";
 import { t, type MessageKey } from "../i18n";
 import { bindButtonHover } from "../render/buttonHover";
 import { navigateToScene } from "../render/sceneNavigation";
@@ -17,6 +18,7 @@ export interface StorySceneData {
 
 export class StoryScene extends Phaser.Scene {
   private destination!: StorySceneData;
+  private story: StoryDefinition = campaignOpening;
   private currentPanel = 0;
   private leaving = false;
   private panels: ReturnType<typeof createStoryPanel>[] = [];
@@ -29,6 +31,7 @@ export class StoryScene extends Phaser.Scene {
 
   init(data: StorySceneData) {
     this.destination = data;
+    this.story = storyDefinitions[getLevelConfig(data.levelId).story ?? "campaignOpening"];
     this.currentPanel = 0;
     this.leaving = false;
     this.panels = [];
@@ -36,11 +39,11 @@ export class StoryScene extends Phaser.Scene {
 
   create() {
     this.cameras.main.setBackgroundColor(palette.black);
-    this.add.text(64, 44, `${campaignOpening.id}  ${t(campaignOpening.title)}`, {
+    this.add.text(64, 44, `${this.story.id}  ${t(this.story.title)}`, {
       fontFamily: "Arial, sans-serif", fontSize: "28px", color: "#f5f5f5"
     });
     this.button(1116, 62, 200, "story.skip", () => this.finish());
-    this.panels = campaignOpening.panels.map((panel, index) => createStoryPanel(this, panel, index));
+    this.panels = this.story.panels.map((panel, index) => createStoryPanel(this, panel, index));
     this.button(154, 700, 180, "button.back", () => this.returnToMap());
     const previous = this.button(792, 700, 180, "story.previous", () => this.advance(-1), () => !this.leaving && this.currentPanel > 0);
     this.previous = previous.frame;

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createTypeScriptLoader } from "./helpers/load-typescript.mjs";
 
-const { campaignOpening } = createTypeScriptLoader()("src/data/story.ts");
+const { campaignOpening, chapterTwoStory, storyDefinitions } = createTypeScriptLoader()("src/data/story.ts");
 
 test("the opening has its own non-combat node before 1-1", () => {
   const { getLevelConfig, levelNodes } = createTypeScriptLoader()("src/data/levels.ts");
@@ -15,6 +15,28 @@ test("the opening has its own non-combat node before 1-1", () => {
   const index = levelNodes.findIndex(node => node.id === story.id);
   assert.equal(levelNodes[index + 1].id, "1-1");
   assert.equal(getLevelConfig("1-1").story, undefined);
+});
+
+test("chapter two has a separate story after the cube battle, without blocking combat", () => {
+  const load = createTypeScriptLoader();
+  const { levelNodes, getLevelConfig } = load("src/data/levels.ts");
+  const p = load("src/progress.ts");
+  const level = getLevelConfig(chapterTwoStory.id);
+  assert.equal(level.story, "chapterTwo");
+  assert.equal(storyDefinitions[level.story].id, level.id);
+  assert.equal(level.unlockAfter, "1-10");
+  assert.deepEqual(level.enemyKinds, []);
+  assert.equal(level.totalWaves, 0);
+  const index = levelNodes.findIndex(node => node.id === level.id);
+  assert.equal(levelNodes[index + 1].id, "2-1");
+  assert(!p.isLevelUnlocked("2-ST1"));
+  p.completeLevel("1-10");
+  assert(p.isLevelUnlocked("2-ST1"));
+  assert(p.isLevelUnlocked("2-1"));
+  assert(!p.isLevelCompleted("2-ST1"));
+  const before = p.getProgressSummary();
+  p.completeLevel("2-ST1");
+  assert.deepEqual(p.getProgressSummary(), before);
 });
 
 test("reading is saved but does not gate combat or affect completion ratings", () => {
@@ -46,12 +68,12 @@ test("reading is saved but does not gate combat or affect completion ratings", (
   assert.equal(p.flawlessSummaryForChapters(["1"]).difficulty, 3);
 });
 
-test("comic panels stay within the page and do not overlap", () => {
-  assert.equal(campaignOpening.panels.length, 4);
-  for (const a of campaignOpening.panels) {
+for (const story of Object.values(storyDefinitions)) test(`${story.id}: comic panels stay within the page and do not overlap`, () => {
+  assert.equal(story.panels.length, 4);
+  for (const a of story.panels) {
     assert(a.x >= 64 && a.y >= 132);
     assert(a.x + a.width <= 1216 && a.y + a.height <= 628);
-    for (const b of campaignOpening.panels) {
+    for (const b of story.panels) {
       if (a === b) continue;
       assert(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y);
     }
@@ -62,7 +84,7 @@ test("all supported languages have the full opening and navigation", () => {
   const { languages } = JSON.parse(readFileSync("src/localization/languageRegistry.json", "utf8"));
   for (const language of languages.filter(language => !language.inherits)) {
     const messages = JSON.parse(readFileSync(`src/localization/catalogs/${language.id}/story.json`, "utf8"));
-    for (const key of [campaignOpening.title, ...campaignOpening.panels.map(panel => panel.caption),
+    for (const key of [...Object.values(storyDefinitions).flatMap(story => [story.title, ...story.panels.map(panel => panel.caption)]),
       "story.skip", "story.previous", "story.next", "story.start", "story.label", "story.read"]) assert(messages[key]?.trim(), `${language.id}: ${key}`);
   }
 });
