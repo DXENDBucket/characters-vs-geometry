@@ -5,7 +5,7 @@ import { ARCHANGEL_ENTRY, ENEMY_AURAS, ENEMY_SKILLS, type EnemySkillId } from ".
 import { enemyArchetypes } from "./data/enemyArchetypes";
 import { INCITEMENT } from "./data/incitement";
 import { CHEVRON_LEADER } from "./data/chevronLeader";
-import { HEART_ATTACK_RADIUS, ENEMY_MORTAR_RANGE_X, ENEMY_MORTAR_RANGE_Y } from "./data/enemyCombatConfig";
+import { HEART_ATTACK_RADIUS, ENEMY_MORTAR_AREA } from "./data/enemyCombatConfig";
 import { getEnemyRegistration } from "./registry/enemies";
 import { enemyAttackSpeed } from "./game/enemyCombatRules";
 import { MINUS_ATTACK } from "./game/enemyHomingProjectiles";
@@ -21,7 +21,7 @@ import type { EnemyKind } from "./types";
 export const enemyContactRange: RangeDefinition = { shape: { kind: "cells", cells: [[0, 0]] }, labelKey: "enemies.contactBlockingTarget" };
 export const enemyForwardRange: RangeDefinition = { shape: { kind: "lane", start: 0, direction: -1 }, labelKey: "enemies.facingDirectionOwnLaneToTheBoard" };
 export const battlefieldRange: RangeDefinition = { shape: { kind: "global" } };
-export const enemyMortarRange: RangeDefinition = { shape: { kind: "rectangle", halfWidth: ENEMY_MORTAR_RANGE_X / CELL_WIDTH, halfHeight: ENEMY_MORTAR_RANGE_Y / CELL_HEIGHT }, origin: "impact" };
+export const enemyMortarRange: RangeDefinition = { shape: ENEMY_MORTAR_AREA, origin: "impact" };
 const circle = (radius: number): RangeDefinition => ({ shape: { kind: "circle", radius: radius / CELL_WIDTH } });
 const noRegularModes = new Set(["siegeRam", "mace", "blockedDetonator", "companion", "special"]);
 const growthLabels: Record<string, MessageKey> = {

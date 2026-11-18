@@ -533,7 +533,7 @@ interface MortarImpactStyle {
   marker?: "text" | "shell";
   markerText?: string;
   markerTextColor?: string;
-  shape?: "rectangle" | "circle";
+  shape?: "rectangle" | "circle" | "cross";
 }
 
 export function makeSpellMortarImpact(
@@ -545,14 +545,34 @@ export function makeSpellMortarImpact(
   style: MortarImpactStyle = {}
 ) {
   const color = style.color ?? palette.magic;
-  const blast =
-    style.shape === "circle"
+  let blast: Phaser.GameObjects.Graphics | Phaser.GameObjects.Arc | Phaser.GameObjects.Rectangle;
+  if (style.shape === "cross") {
+    const graphics = acquireEffectGraphics(scene, 112).setPosition(x, y);
+    const hx = rangeX / 3, hy = rangeY / 3;
+    graphics.lineStyle(3, color, 0.92).beginPath();
+    graphics.moveTo(-hx, -rangeY);
+    graphics.lineTo(hx, -rangeY);
+    graphics.lineTo(hx, -hy);
+    graphics.lineTo(rangeX, -hy);
+    graphics.lineTo(rangeX, hy);
+    graphics.lineTo(hx, hy);
+    graphics.lineTo(hx, rangeY);
+    graphics.lineTo(-hx, rangeY);
+    graphics.lineTo(-hx, hy);
+    graphics.lineTo(-rangeX, hy);
+    graphics.lineTo(-rangeX, -hy);
+    graphics.lineTo(-hx, -hy);
+    graphics.closePath().strokePath();
+    blast = graphics;
+  } else {
+    blast = style.shape === "circle"
       ? acquireEffectCircle(scene, x, y, rangeX, palette.black, 0, 3, color, 0.92, 112)
       : acquireEffectRectangle(scene, x, y, rangeX * 2, rangeY * 2, palette.black, 0, 112, {
           width: 3,
           color,
           alpha: 0.92
         });
+  }
   const marker =
     style.marker === "shell"
       ? acquireEffectCircle(scene, x, y, 9, palette.black, 1, 3, color, 0.96, 113)
@@ -573,7 +593,9 @@ export function makeSpellMortarImpact(
     duration: 260,
     ease: "Quad.easeOut",
     onComplete: () => {
-      if (style.shape === "circle") {
+      if (style.shape === "cross") {
+        releaseEffectGraphics(scene, blast as Phaser.GameObjects.Graphics);
+      } else if (style.shape === "circle") {
         releaseEffectCircle(scene, blast as Phaser.GameObjects.Arc);
       } else {
         releaseEffectRectangle(scene, blast as Phaser.GameObjects.Rectangle);

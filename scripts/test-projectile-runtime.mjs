@@ -54,6 +54,49 @@ function fixture(state = {}) {
   return { runtime, hits, snapshot };
 }
 
+test("all enemy mortars hit exactly the five physical cells in a cross", () => {
+  for (const damageType of ["physical", "magic"]) for (const marker of ["shell", "text"]) {
+    const towers = [];
+    for (let dl = -2; dl <= 2; dl++) for (let dc = -2; dc <= 2; dc++) towers.push(tower("B", 3 + dc, 3 + dl));
+    const p = mortar({ damageType, marker, rangeX: CELL_WIDTH * 1.5, rangeY: CELL_HEIGHT * 1.5, hitCount: 2 });
+    p.progress = 1;
+    const f = fixture({ towers, mortarProjectiles: [p] });
+    const impacts = [];
+    f.runtime.presentation = { ...NO_PROJECTILE_PRESENTATION, mortarImpact: (...args) => impacts.push(args) };
+    updateMortarProjectiles(f.runtime, 0);
+    assert.equal(f.hits.length, 10, `${damageType}/${marker}: five cells, two independent hits each`);
+    assert.deepEqual([...new Set(f.hits.map(hit => `${hit.target.column}:${hit.target.lane}`))].sort(),
+      ["2:3", "3:2", "3:3", "3:4", "4:3"]);
+    assert.equal(impacts[0][4].shape, "cross");
+    assert.deepEqual(impacts[0].slice(0, 2), [x(3), y(3)]);
+  }
+});
+
+test("enemy cross follows the landing cell rather than topology or sub-cell offsets", () => {
+  const towers = [tower("B", 3, 3), tower("B", 4, 3), tower("B", 3, 4), tower("B", 4, 4)];
+  const p = mortar({ targetX: x(3) + CELL_WIDTH * .4, targetY: y(3) + CELL_HEIGHT * .4 });
+  p.progress = 1;
+  const f = fixture({ towers, mortarProjectiles: [p] });
+  updateMortarProjectiles(f.runtime, 0);
+  assert.deepEqual(f.hits.map(hit => hit.target), towers.slice(0, 3));
+});
+
+test("friendly rectangular mortar areas still include diagonal enemies", () => {
+  const enemies = [];
+  for (let dl = -1; dl <= 1; dl++) for (let dc = -1; dc <= 1; dc++) enemies.push(enemy(3 + dc, 3 + dl));
+  const p = mortar({ owner: "tower", rangeX: CELL_WIDTH * 1.5, rangeY: CELL_HEIGHT * 1.5 });
+  p.progress = 1;
+  const f = fixture({ enemies, mortarProjectiles: [p] });
+  updateMortarProjectiles(f.runtime, 0);
+  assert.equal(f.hits.length, 9);
+});
+
+test("enemy mortar encyclopedia uses the same five-cell cross as combat", () => {
+  const { ENEMY_MORTAR_AREA } = load("src/data/enemyCombatConfig.ts");
+  const { rangeDiagram } = load("src/rangeGeometry.ts");
+  assert.deepEqual(rangeDiagram(ENEMY_MORTAR_AREA).cells, [[0, -1], [-1, 0], [0, 0], [1, 0], [0, 1]]);
+});
+
 test("enemy homing prioritizes flight only at launch, retains targets and saves target references", () => {
   const { createMinusProjectiles } = load("src/game/enemyHomingProjectiles.ts");
   const source = enemy(8, 3, "minus"), ground = tower("B", 7), flying = tower("w", 2, 1);

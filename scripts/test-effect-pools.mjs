@@ -80,6 +80,30 @@ function emitAll(scene, amount = 25) {
   effects.makeProductionPulse(scene, 400, 300, amount);
 }
 
+test("mortar cross outline is five cells wide in total area and reuses its graphics", () => {
+  const f = fixture(), points = [];
+  const create = f.scene.add.graphics;
+  f.scene.add.graphics = () => {
+    const g = create();
+    g.moveTo = g.lineTo = (x, y) => { points.push([x, y]); return g; };
+    return g;
+  };
+  effects.makeSpellMortarImpact(f.scene, 400, 300, 117, 117, { shape: "cross" });
+  assert.deepEqual(points, [[-39, -117], [39, -117], [39, -39], [117, -39], [117, 39], [39, 39],
+    [39, 117], [-39, 117], [-39, 39], [-117, 39], [-117, -39], [-39, -39]]);
+  let twiceArea = 0;
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i], b = points[(i + 1) % points.length];
+    twiceArea += a[0] * b[1] - a[1] * b[0];
+  }
+  assert.equal(Math.abs(twiceArea) / 2, 5 * 78 * 78);
+  f.complete();
+  const count = f.objects.length;
+  effects.makeSpellMortarImpact(f.scene, 400, 300, 117, 117, { shape: "cross" });
+  assert.equal(f.objects.length, count);
+  f.complete();
+});
+
 test("DEL orbits have rounded zero glyphs and deterministic animation", () => {
   let paths = [], path;
   const graphics = {

@@ -7,7 +7,7 @@ export interface MortarImpactStyle {
   marker: "shell" | "text";
   markerText?: string;
   markerTextColor?: string;
-  shape?: "circle" | "rectangle";
+  shape?: "circle" | "rectangle" | "cross";
 }
 
 // Presentation is write-only: no combat decision reads a renderer's state or return value.

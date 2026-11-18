@@ -3,6 +3,8 @@ import { HOMING_GROUND_DAMAGE_MULTIPLIER } from "./cardAttackConfigs";
 import type { DamageHitOptions } from "./damage";
 import { enemyHomingHit, steerEnemyHomingProjectile } from "./enemyHomingProjectiles";
 import { CHEVRON_LEADER } from "../data/chevronLeader";
+import { ENEMY_MORTAR_AREA, ENEMY_MORTAR_RANGE_X, ENEMY_MORTAR_RANGE_Y } from "../data/enemyCombatConfig";
+import { rangeContains } from "../rangeGeometry";
 import { towerAreaTargets, towerDamageReceiver } from "./towerOccupancy";
 import { towerBehaviorType } from "./towerIdentity";
 import { BOARD_X, BOARD_Y, CELL_HEIGHT, CELL_WIDTH, COLUMNS, LANES, palette } from "../config";
@@ -682,25 +684,27 @@ function positionMortarProjectile(runtime: ProjectileRuntime, projectile: Mortar
 }
 
 function detonateEnemyMortar(runtime: ProjectileRuntime, projectile: MortarProjectile) {
-  runtime.presentation.mortarImpact(projectile.targetX, projectile.targetY, projectile.rangeX, projectile.rangeY, {
+  const column = Math.floor((projectile.targetX - BOARD_X) / CELL_WIDTH);
+  const lane = Math.floor((projectile.targetY - BOARD_Y) / CELL_HEIGHT);
+  runtime.presentation.mortarImpact(BOARD_X + (column + 0.5) * CELL_WIDTH, BOARD_Y + (lane + 0.5) * CELL_HEIGHT,
+    ENEMY_MORTAR_RANGE_X, ENEMY_MORTAR_RANGE_Y, {
     color: palette.enemyShot,
     marker: projectile.marker ?? "shell",
     markerText: projectile.markerText,
-    markerTextColor: projectile.markerTextColor
+    markerTextColor: projectile.markerTextColor,
+    shape: "cross"
   });
 
   const hitTowers = scratch(runtime).mortarHits;
   const reflectors = scratch(runtime).reflectors;
   hitTowers.length = 0;
   reflectors.length = 0;
-  const targetX = projectile.targetX;
-  const targetY = projectile.targetY;
-  const rangeX = projectile.rangeX;
-  const rangeY = projectile.rangeY;
 
   try {
     for (const tower of towerAreaTargets(runtime.towers)) {
-      if (Math.abs(tower.x - targetX) <= rangeX && Math.abs(tower.y - targetY) <= rangeY) {
+      const dc = Math.floor((tower.x - BOARD_X) / CELL_WIDTH) - column;
+      const dl = Math.floor((tower.y - BOARD_Y) / CELL_HEIGHT) - lane;
+      if (rangeContains(ENEMY_MORTAR_AREA, dc, dl)) {
         hitTowers.push(tower);
         const receiver = towerDamageReceiver(tower);
         if (receiver.reflectProjectiles) {
