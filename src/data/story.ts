@@ -3,7 +3,8 @@ import type { MessageKey } from "../i18n";
 export interface StoryPanel {
   illustration: "briefing" | "incursion" | "will" | "departure" | "aftermath" | "regrouping" | "brothers" | "offensive"
     | "settlement" | "spellAmbush" | "sorceryReport" | "spellSites"
-    | "headquartersMap" | "waitingLeader" | "leaderAssault" | "leaderReport";
+    | "headquartersMap" | "waitingLeader" | "leaderAssault" | "leaderReport"
+    | "headquartersAttack" | "icosahedronReveal" | "trappedSquad" | "logisticsSupport";
   caption: MessageKey;
   x: number;
   y: number;
@@ -61,4 +62,15 @@ export const chapterFourStory: StoryDefinition = {
   ]
 };
 
-export const storyDefinitions = { campaignOpening, chapterTwo: chapterTwoStory, chapterThree: chapterThreeStory, chapterFour: chapterFourStory };
+export const chapterFiveStory: StoryDefinition = {
+  id: "5-ST1",
+  title: "story.chapter5.title",
+  panels: [
+    { illustration: "headquartersAttack", caption: "story.chapter5.attack", x: 64, y: 132, width: 486, height: 230 },
+    { illustration: "icosahedronReveal", caption: "story.chapter5.general", x: 566, y: 132, width: 650, height: 230 },
+    { illustration: "trappedSquad", caption: "story.chapter5.trapped", x: 64, y: 378, width: 420, height: 250 },
+    { illustration: "logisticsSupport", caption: "story.chapter5.logistics", x: 500, y: 378, width: 716, height: 250 }
+  ]
+};
+
+export const storyDefinitions = { campaignOpening, chapterTwo: chapterTwoStory, chapterThree: chapterThreeStory, chapterFour: chapterFourStory, chapterFive: chapterFiveStory };

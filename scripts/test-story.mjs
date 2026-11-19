@@ -17,7 +17,9 @@ test("the opening has its own non-combat node before 1-1", () => {
   assert.equal(getLevelConfig("1-1").story, undefined);
 });
 
-for (const [storyName, chapter, prerequisite] of [["chapterTwo", "2", "1-10"], ["chapterThree", "3", "2-10"], ["chapterFour", "4", "3-10"]])
+for (const [storyName, chapter, prerequisite] of [
+  ["chapterTwo", "2", "1-10"], ["chapterThree", "3", "2-10"], ["chapterFour", "4", "3-10"], ["chapterFive", "5", "4-10"]
+])
 test(`chapter ${chapter} has a separate story without blocking combat`, () => {
   const load = createTypeScriptLoader();
   const { levelNodes, getLevelConfig } = load("src/data/levels.ts");

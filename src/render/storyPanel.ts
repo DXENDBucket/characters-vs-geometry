@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { ICOSAHEDRON_EDGES, ICOSAHEDRON_UNIT_VERTICES } from "../bosses/cubeBoss";
 import { palette } from "../config";
 import type { StoryPanel } from "../data/story";
 import { t } from "../i18n";
@@ -38,6 +39,21 @@ function alphaBrothers(scene: Phaser.Scene, art: Phaser.GameObjects.Container, x
 function heartLeader(scene: Phaser.Scene, art: Phaser.GameObjects.Container, x: number, y: number) {
   const heart = createEnemyShape(scene, "heart").setPosition(x, y).setName("story-heart-leader");
   art.add(heart);
+}
+
+function drawIcosahedronPortrait(g: Phaser.GameObjects.Graphics, x: number, y: number) {
+  const tilt = 0.34, turn = 0.55, size = 24;
+  const points = ICOSAHEDRON_UNIT_VERTICES.map(([vx, vy, vz]) => {
+    const ux = vx * Math.cos(turn) + vz * Math.sin(turn);
+    const uz = vz * Math.cos(turn) - vx * Math.sin(turn);
+    return { x: x + ux * size, y: y + (vy * Math.cos(tilt) - uz * Math.sin(tilt)) * size, depth: vy * Math.sin(tilt) + uz * Math.cos(tilt) };
+  });
+  for (const [from, to] of ICOSAHEDRON_EDGES) {
+    const a = points[from], b = points[to];
+    const front = a.depth + b.depth < 0;
+    g.lineStyle(front ? 2 : 1, front ? palette.white : palette.dim);
+    g.lineBetween(a.x, a.y, b.x, b.y);
+  }
 }
 
 export function createStoryPanel(scene: Phaser.Scene, panel: StoryPanel, index: number) {
@@ -260,6 +276,57 @@ export function createStoryPanel(scene: Phaser.Scene, panel: StoryPanel, index: 
     for (const [x, y, endX] of [[350, -22, 645], [350, 0, 607], [350, 22, 645]]) g.lineBetween(x, y, endX, y);
     g.lineStyle(2, palette.white);
     for (const x of [392, 472, 552]) geometry(g, x, 0, 11, 3);
+  } else if (panel.illustration === "headquartersAttack") {
+    alphaBrothers(scene, art, 48, -5);
+    g.lineStyle(1, palette.mid);
+    g.lineBetween(132, 44, 458, 44);
+    g.strokePoints([{ x: 342, y: 44 }, { x: 342, y: -12 }, { x: 372, y: -12 }, { x: 372, y: -42 },
+      { x: 427, y: -42 }, { x: 427, y: -12 }, { x: 455, y: -12 }, { x: 455, y: 44 }]);
+    g.strokeRect(383, 10, 32, 34);
+    letter(scene, art, "A", 209, 15, 20);
+    letter(scene, art, "B", 265, 15, 20);
+    g.lineStyle(2, palette.magic);
+    g.lineBetween(299, 15, 328, 15);
+    g.strokePoints([{ x: 319, y: 9 }, { x: 328, y: 15 }, { x: 319, y: 21 }]);
+  } else if (panel.illustration === "icosahedronReveal") {
+    g.lineStyle(1, palette.mid);
+    g.lineBetween(30, 49, 620, 49);
+    for (const x of [113, 165, 217, 433, 485, 537]) geometry(g, x, 29, 12, 3);
+    g.lineStyle(1, palette.gold, 0.68);
+    g.strokeEllipse(325, 31, 165, 22);
+    g.strokeEllipse(325, 31, 198, 32);
+    drawIcosahedronPortrait(g, 325, -1);
+  } else if (panel.illustration === "trappedSquad") {
+    g.lineStyle(1, palette.mid);
+    for (const x of [40, 380]) g.lineBetween(x, -44, x, 43);
+    for (const y of [-28, 0, 28]) {
+      geometry(g, 76, y, 10, 3);
+      geometry(g, 344, y, 10, 3);
+    }
+    g.lineStyle(2, palette.enemyShot, 0.82);
+    for (const y of [-23, 23]) {
+      g.lineBetween(99, y, 139, y);
+      g.lineBetween(281, y, 321, y);
+      g.strokePoints([{ x: 131, y: y - 5 }, { x: 139, y }, { x: 131, y: y + 5 }]);
+      g.strokePoints([{ x: 289, y: y - 5 }, { x: 281, y }, { x: 289, y: y + 5 }]);
+    }
+    letter(scene, art, "A", 181, 0, 21);
+    letter(scene, art, "B", 239, 0, 21);
+  } else if (panel.illustration === "logisticsSupport") {
+    const convoy = [[64, 18], [137, 18], [101, -34], [174, -34]];
+    g.lineStyle(1, palette.mid);
+    g.lineBetween(26, 45, 690, 45);
+    g.lineStyle(2, palette.gold, 0.78);
+    g.strokePoints([{ x: 170, y: 18 }, { x: 268, y: 18 }, { x: 338, y: 0 }, { x: 453, y: 0 }]);
+    g.strokePoints([{ x: 207, y: -34 }, { x: 268, y: -34 }, { x: 338, y: 0 }]);
+    g.strokePoints([{ x: 442, y: -8 }, { x: 453, y: 0 }, { x: 442, y: 8 }]);
+    for (const [x, y] of convoy) {
+      g.strokeCircle(x, y, 26);
+      letter(scene, art, "X", x, y, 19);
+    }
+    letter(scene, art, "B", 504, 0, 22);
+    letter(scene, art, "D", 574, 0, 22);
+    letter(scene, art, "A", 644, 0, 22);
   } else {
     g.lineBetween(26, 38, panel.width - 26, 38);
     g.lineBetween(400, 38, 540, -24);
