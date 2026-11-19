@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import electron from "electron";
 import { once } from "node:events";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -8,7 +10,7 @@ import { pathToFileURL } from "node:url";
 const option = name => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 const audio = resolve(option("audio") ?? "Chars.mp3");
 const ffmpeg = option("ffmpeg") ?? "ffmpeg";
-const output = resolve(option("out") ?? "logs/trailer/Charset-trailer-draft.mp4");
+const output = resolve(option("out") ?? "logs/trailer/desktop/Charset-trailer.mp4");
 const stillsOnly = process.argv.includes("--stills");
 const fps = 30, rate = 11025;
 const decoded = spawnSync(ffmpeg, ["-v", "error", "-i", audio, "-ac", "1", "-ar", String(rate), "-f", "f32le", "pipe:1"], { maxBuffer: 32 * 1024 * 1024 });
@@ -35,22 +37,25 @@ function sync(at) {
   return Math.round(best * hop / rate * fps) / fps;
 }
 const actions = [
-  [0.34, "X", 5, 2], [0.98, "A", 2, 1], [1.62, "B", 2, 7], [2.44, "D", 3, 7], [3.4, "A", 4, 1],
-  [8.55, "F", 2, 2], [9.27, "E", 2, 5], [10.08, "R", 2, 4], [11.16, "C", 3, 3], [12.28, "E", 4, 3],
-  [15.44, "I", 2, 3],
-  [23.58, "I", 2, 3], [24.42, "E", 2, 5], [26.05, "I", 2, 3], [27.08, "E", 4, 3],
-  [28.50, "I", 2, 3], [31.08, "I", 2, 3], [33.54, "I", 2, 3]
+  [3.65, "F", 2, 2], [4.6, "E", 2, 5], [5.7, "R", 2, 4], [7.0, "C", 3, 3], [8.05, "E", 4, 3],
+  [10.35, "I", 2, 3], [14.5, "I", 2, 3], [15.3, "E", 2, 5], [17, "I", 2, 3], [18, "E", 4, 3]
 ].map(([at, ...rest]) => [sync(at), ...rest]);
-const bossAt = sync(35.38), titleAt = sync(seconds - 4.30);
-const stillFrames = [1.9, 9.8, 16.35, 25, 30.4, 36.9, 42.2, seconds - 1.4].map(at => Math.round(at * fps));
+const cuts = Object.fromEntries(Object.entries({ heart: 19.5, ramp: 24.5, angel: 31, laser: 36, boss: 40.3, title: seconds - 4.3 })
+  .map(([key, at]) => [key, sync(at)]));
+const stillFrames = [1.9, 7.8, 11.5, 15.5, 20.8, 22.6, 25.5, 27.5, 29.2, 33.1, 37.1, 39, 42.7, seconds - 1.4].map(at => Math.round(at * fps));
 await mkdir(dirname(output), { recursive: true });
 
-const { chromium } = await import(option("playwright") ? pathToFileURL(resolve(option("playwright"))).href : "playwright");
-const browser = await chromium.launch({ executablePath: option("browser"), headless: true,
-  args: ["--disable-renderer-backgrounding", "--enable-unsafe-swiftshader"] });
-let encoder;
+const { _electron } = await import(option("playwright") ? pathToFileURL(resolve(option("playwright"))).href : "playwright");
+const url = option("url") ?? "http://127.0.0.1:5173";
+const profile = await mkdtemp(resolve(tmpdir(), "charset-trailer-"));
+const env = { ...process.env, CHARSET_USER_DATA: profile, CHARSET_TEST: "1", CHARSET_DEV_URL: url };
+for (const key of ["ELECTRON_RUN_AS_NODE", "CHARSET_STEAM", "SteamAppId"]) delete env[key];
+let encoder, app;
 try {
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1140 } });
+  app = await _electron.launch({ executablePath: electron, args: ["."], env });
+  const page = await app.firstWindow();
+  await page.waitForSelector("canvas", { state: "attached" });
+  await page.setViewportSize({ width: 1920, height: 1140 });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.addInitScript(() => localStorage.setItem("characters-vs-geometry-language", "en"));
@@ -59,40 +64,42 @@ try {
     const body = (await response.text()).replace("type: Phaser.AUTO", "type: Phaser.WEBGL");
     await route.fulfill({ response, body: `${body}\nwindow.trailerGame = game;` });
   });
-  await page.goto(option("url") ?? "http://127.0.0.1:5173");
+  await page.reload();
   await page.waitForFunction(() => window.trailerGame?.scene.isActive("MainMenuScene"));
-  await page.evaluate(async ({ actions, bossAt, titleAt, seconds, fps }) => {
+  await page.evaluate(async ({ actions, cuts, seconds, fps }) => {
     const game = window.trailerGame;
     const imported = path => import(performance.getEntriesByType("resource").map(entry => entry.name)
       .find(url => new URL(url).pathname === path) ?? path);
     const { createTowerWord } = await imported("/src/render/towerWord.ts");
     const { towerWordMatches } = await imported("/src/game/towerWords.ts");
+    const { getEnemySkillState } = await imported("/src/game/skillState.ts");
     const { BOARD_X, BOARD_Y, CELL_WIDTH, CELL_HEIGHT } = await imported("/src/config.ts");
     const cards = ["X", "A", "B", "D", "F", "I", "R", "E", "C"];
     const px = col => BOARD_X + (col + .5) * CELL_WIDTH;
     const py = lane => BOARD_Y + (lane + .5) * CELL_HEIGHT;
     const dt = 1000 / fps;
     let time = game.loop.now, scene, last = -1, actionIndex = 0;
-    let bossScene = false, titleScene = false;
-    const pulses = [], fieldCues = [0.55, 5.5, 14.6, 20.7, 27.8, 32.4];
+    const { boss: bossAt, title: titleAt } = cuts;
+    let shot = "opening";
+    const pulses = [], fieldCues = [0.55, 4.5, 9.6, 14.7];
     let cueIndex = 0;
     const reveal = actions.find(([, card, lane, col]) => card === "I" && lane === 2 && col === 3)[0];
     const gold = "#ffd75a", cyan = "#9fdcff";
     game.loop.sleep();
     const tick = () => game.step(time += dt, dt);
-    function battle(levelId) {
+    function battle(levelId, loadout = cards) {
       for (const active of game.scene.getScenes(true)) game.scene.stop(active.sys.settings.key);
-      game.scene.start("GameScene", { levelId, selectedCards: cards, seed: 135103, difficulty: 3, persistProgress: false,
-        policy: { version: 1, slotCount: cards.length, allowedCards: cards, reselectEnabled: false, pauseOnLocalModal: true } });
+      game.scene.start("GameScene", { levelId, selectedCards: loadout, seed: 135103, difficulty: 3, persistProgress: false,
+        policy: { version: 1, slotCount: loadout.length, allowedCards: loadout, reselectEnabled: false, pauseOnLocalModal: true } });
       tick();
       scene = game.scene.getScene("GameScene");
     }
     function spawn(kind, lane, x) {
       scene.runtime.spawnEnemy({ kind, lane, x, time: scene.battleTime, waveNumber: 1, waveWeight: 0, finalDamageReduction: 0.3 });
+      return scene.enemies.at(-1);
     }
     function wave(index) {
-      const lanes = index < 2 ? [2, 3, 4, 5] : [1, 2, 3, 4, 5];
-      for (const lane of lanes) {
+      for (let lane = 0; lane < 7; lane++) {
         spawn(index < 2 ? "circle" : "square2", lane, px(index === 2 ? 8 : 10) + (lane % 3) * 13);
         spawn(lane % 2 ? "triangle2" : "triangle3", lane, px(index === 2 ? 9 : 11) + lane * 7);
         if (index >= 3) spawn(lane % 2 ? "shootingTriangle" : "pentagon", lane, px(12) + lane * 6);
@@ -112,6 +119,16 @@ try {
       }
     }
     battle("5-7");
+    function column(col, choose, level) {
+      for (let lane = 0; lane < 7; lane++) {
+        if (!scene.spawnGeneratedTower(typeof choose === "function" ? choose(lane) : choose, lane, col, level))
+          throw Error(`Could not stage column ${col}, lane ${lane}`);
+      }
+    }
+    column(0, "X", 3);
+    column(1, "A", 2);
+    column(7, "B", 4);
+    column(8, "D", 5);
 
     const canvas = document.createElement("canvas");
     canvas.width = 1920; canvas.height = 1080;
@@ -170,15 +187,58 @@ try {
       ctx.fillStyle = cyan; ctx.fillText("ICE", x - 17, bottom + 23);
       ctx.restore();
     }
-    function stageBoss() {
-      battle("5-10");
-      for (const [lane, front, back] of [[0, "B", "E"], [1, "D", "I"], [2, "B", "C"], [3, "R", "E"], [4, "B", "I"], [5, "D", "C"], [6, "B", "E"]]) {
-        scene.spawnGeneratedTower(front, lane, 6, 8);
-        scene.spawnGeneratedTower(back, lane, 3, 12);
-        spawn(lane % 2 ? "triangle3" : "square3", lane, px(8) + lane * 8);
-        if (lane % 2 === 0) spawn("shootingTriangle3", lane, px(11));
+    function formation(level) {
+      battle(level, ["X", "E", "C", "v", "H", "k", "D"]);
+      ["X", "X", "C", "v", "E", "E"].forEach((id, col) => column(col, id, [8, 7, 3, 3, 4, 4][col]));
+      column(6, lane => lane % 2 ? "k" : "H", 4);
+      column(7, "D", 5);
+    }
+    const regulars = ["circle3", "square3", "triangleRam3", "shootingTriangle2", "trapezoid2", "triangle3", "diamond2"];
+    let nextBackground;
+    function backgroundWave(shotIndex, waveIndex) {
+      for (let lane = 0; lane < 7; lane++) {
+        const seed = lane * 3 + shotIndex * 5 + waveIndex * 2;
+        spawn(regulars[seed % regulars.length], lane, px((waveIndex ? 11 : 8.6) + (seed % 6) * .48));
       }
-      if (scene.boss?.kind !== "icosahedron") throw Error("The final-stage Boss did not spawn");
+    }
+    let heartTargets, ram, angel, laser, firstLaserAt;
+    const witnessed = new Set();
+    function stageShot(next) {
+      shot = next;
+      if (shot === "title") { stageTitle(); return; }
+      formation(shot === "boss" ? "5-10" : "5-7");
+      backgroundWave(Object.keys(cuts).indexOf(shot), 0);
+      nextBackground = cuts[shot] + 1.65;
+      if (shot === "heart") {
+        getEnemySkillState(spawn("heart3", 3, px(9)), "lead").sp = 4;
+        heartTargets = [2, 4, 2, 4, 3, 3].map((lane, i) =>
+          spawn(i % 2 ? "hexMace3" : "angelPentagonRam3", lane, px(9.75 + i * .44)));
+      } else if (shot === "ramp") {
+        spawn("slopeTriangle3", 3, px(7.35));
+        ram = spawn("triangleRam3", 3, px(8.05));
+        spawn("triangleRam3", 4, px(7.8));
+        for (const lane of [1, 5]) {
+          spawn("hexMace3", lane, px(8.1));
+          spawn("angelPentagonRam3", lane, px(8.8));
+          spawn("triangleRam3", lane, px(10));
+        }
+      } else if (shot === "angel") {
+        angel = spawn("archangelHeptagon3", 3, px(9.9));
+        getEnemySkillState(angel, "ascension").sp = 15;
+        for (const lane of [2, 3, 4]) {
+          spawn("angelPentagonRam3", lane, px(9));
+          spawn("hexMace3", lane, px(10));
+        }
+      } else if (shot === "laser") {
+        laser = spawn("shootingPentagon3", 3, px(9.8));
+        laser.attackAt = scene.battleTime + 420;
+        firstLaserAt = laser.attackAt;
+        for (const lane of [1, 2, 4, 5]) spawn("shootingPentagon3", lane, px(9 + lane * .38)).attackAt = scene.battleTime + lane * 235;
+        for (const lane of [1, 3, 5]) spawn("hexMace3", lane, px(7.5));
+      } else if (shot === "boss") {
+        if (scene.boss?.kind !== "icosahedron") throw Error("The final-stage Boss did not spawn");
+        for (let lane = 0; lane < 7; lane++) spawn(lane % 2 ? "heart3" : "square3", lane, px(9 + lane % 3));
+      }
     }
     function stageTitle() {
       for (const active of game.scene.getScenes(true)) game.scene.stop(active.sys.settings.key);
@@ -195,11 +255,15 @@ try {
       if (frame !== last + 1) throw Error("Capture frames must run in order");
       last = frame;
       const t = frame / fps;
-      if (!bossScene && t >= bossAt) { stageBoss(); bossScene = true; }
-      if (!titleScene && t >= titleAt) { stageTitle(); titleScene = true; }
-      if (!bossScene) {
+      const current = Object.keys(cuts).filter(key => t >= cuts[key]).at(-1) ?? "opening";
+      if (current !== shot) stageShot(current);
+      const titleScene = shot === "title";
+      if (shot === "opening") {
         while (cueIndex < fieldCues.length && t >= fieldCues[cueIndex]) wave(cueIndex++);
         while (actionIndex < actions.length && t >= actions[actionIndex][0]) deploy(...actions[actionIndex++]);
+      } else if (!titleScene && t >= nextBackground) {
+        backgroundWave(Object.keys(cuts).indexOf(shot), 1 + Math.floor((t - cuts[shot]) / 2.2));
+        nextBackground += 2.2;
       }
       if (titleScene) {
         const title = game.scene.getScene("TrailerTitle");
@@ -209,22 +273,35 @@ try {
         });
       }
       tick();
+      if (shot === "heart" && heartTargets.slice(0, 4).some(enemy => enemy.lane === 3)) witnessed.add("heart pull");
+      if (shot === "ramp" && ram.highFlightStartedAt != null) witnessed.add("airborne ram");
+      if (shot === "ramp" && witnessed.has("airborne ram") && ram.highFlightStartedAt == null && ram.x < px(6))
+        witnessed.add("backline landing");
+      if (shot === "angel" && angel.skills.ascension.activeUntil > scene.battleTime) witnessed.add("ascension");
+      if (shot === "laser" && laser.attackAt > firstLaserAt) witnessed.add("laser attack");
       ctx.setTransform(1.5, 0, 0, 1.5, 0, 0);
       ctx.globalAlpha = 1;
       ctx.fillStyle = "#050505"; ctx.fillRect(0, 0, W, H);
       let camera;
       if (titleScene) camera = [1, 640, 380];
-      else if (bossScene) camera = track(t - bossAt, [[0, 2.15, 1090, 397], [1.95, 1.66, 1008, 405], [4, 1.23, 754, 397], [7.4, .905, 705, 380], [10, 1, 705, 392]]);
-      else if (t < 8) camera = track(t, [[0, 1.43, 685, 444], [2.6, 1.37, 704, 381], [5, 1.09, 705, 400], [7.7, .905, 705, 380]]);
-      else if (t < 23) camera = track(t, [[8, .905, 705, 380], [12.6, 1.37, 646, 412], [reveal, 1.63, 642, 422], [19.45, 1.48, 640, 411], [22.9, 1.03, 705, 386]]);
-      else camera = track(t, [[23, 1.82, 600, 373], [27.8, 1.71, 615, 401], [30.7, 1.24, 746, 397], [34.9, .905, 705, 380]]);
+      else if (shot === "boss") camera = track(t - bossAt, [[0, 1.06, 735, 392], [2.15, 1.25, 844, 405], [5, 1.8, 1050, 398]]);
+      else if (shot === "laser") camera = track(t - cuts.laser, [[0, 1.75, px(9), py(3)], [1.3, 1.56, px(8), py(3)], [3.8, 1.16, px(6), py(3)]]);
+      else if (shot === "angel") camera = track(t - cuts.angel, [[0, 1.7, px(9), py(3)-55], [2, 1.55, px(8.7), py(3)-28], [4.8, 1.31, px(7), py(3)]]);
+      else if (shot === "ramp") {
+        camera = track(t - cuts.ramp, [[0, 1.55, px(8), py(3)], [1.6, 1.48, px(6.8), py(2)], [3.2, 1.22, px(5), py(3)], [6, 1.18, px(7), py(3)]]);
+        if (ram.inPlay) camera[1] = lerp(camera[1], ram.x, .65);
+      }
+      else if (shot === "heart") camera = track(t - cuts.heart, [[0, 1.04, 762, 398], [1.1, 1.28, px(8.3), py(3)], [3.2, 1.45, px(8.4), py(3)], [4.9, 1.33, px(7.8), py(3)]]);
+      else if (t < 3.4) camera = track(t, [[0, 1.16, 662, 406], [3.4, 1.07, 721, 400]]);
+      else if (t < 14.2) camera = track(t, [[3.4, 1.25, 671, 403], [8.6, 1.42, 629, 408], [reveal, 1.62, 640, 422], [14.2, 1.35, 640, 411]]);
+      else camera = track(t, [[14.2, 1.75, 604, 376], [16.7, 1.67, 616, 386], [19.5, 1.05, 715, 394]]);
       const newest = pulses.filter(p => t >= p.t && t - p.t < .16).at(-1);
       const kick = newest ? (1 - (t - newest.t) / .16) : 0;
       const z = camera[0] * (1 + kick * .021), offX = W / 2 - camera[1] * z + Math.sin(t * 90) * kick * 3;
       const offY = H / 2 - camera[2] * z + Math.cos(t * 95) * kick * 2;
       ctx.save(); ctx.translate(offX, offY); ctx.scale(z, z);
       ctx.drawImage(game.canvas, 0, 0, game.scale.width, game.scale.height);
-      if (!bossScene) { for (const p of pulses) pulse(p, t); cross(t); }
+      if (shot === "opening") { for (const p of pulses) pulse(p, t); cross(t); }
       ctx.restore();
 
       if (titleScene) {
@@ -234,12 +311,12 @@ try {
         ctx.restore();
       } else {
         const show = (start, end) => smooth((t - start) / .3) * smooth((end - t) / .3);
-        if (t >= .76 && t < 6) label("DEPLOY CHARACTERS", "Hold the line against geometry.", show(.76, 6));
-        if (t >= 8.7 && t < 20.8) label("CROSS YOUR WORDS", t < reveal ? "One letter can complete two words." : "FIRE ignites. ICE slows.", show(8.7, 20.8), gold);
-        if (t >= 23.25 && t < 32) label("LEVEL UP YOUR TOWERS", "Build on the same tile.", show(23.25, 32), gold);
+        if (t < 3.4) label("DEPLOY CHARACTERS", "Hold the line against geometry.", show(.3, 3.4));
+        if (t >= 4 && t < 14.2) label("CROSS YOUR WORDS", t < reveal ? "One letter can complete two words." : "FIRE ignites. ICE slows.", show(4, 14.2), gold);
+        if (t >= 14.3 && t < cuts.heart) label("LEVEL UP YOUR TOWERS", "Build on the same tile.", show(14.3, cuts.heart), gold);
         if (t >= bossAt + .25) label("THE ICOSAHEDRON", "The final battle", show(bossAt + .25, titleAt), gold);
       }
-      const cut = Math.max(...[8, 23, bossAt, titleAt].map(mark => Math.max(0, 1 - Math.abs(t - mark) / .115)));
+      const cut = Math.max(...[3.4, 14.2, ...Object.values(cuts)].map(mark => Math.max(0, 1 - Math.abs(t - mark) / .115)));
       if (cut) { ctx.fillStyle = `rgba(210,230,242,${cut * .19})`; ctx.fillRect(0, 0, W, H); }
       const fade = Math.max(1 - smooth(t / .2), smooth((t - seconds + .37) / .37));
       if (fade) { ctx.fillStyle = `rgba(5,5,5,${fade})`; ctx.fillRect(0, 0, W, H); }
@@ -253,7 +330,8 @@ try {
       }
       return result;
     };
-  }, { actions, bossAt, titleAt, seconds, fps });
+    window.trailerWitnessed = () => [...witnessed];
+  }, { actions, cuts, seconds, fps });
 
   const encoderDone = stillsOnly ? undefined : new Promise((resolve, reject) => {
     encoder = spawn(ffmpeg, ["-y", "-v", "warning", "-f", "image2pipe", "-framerate", String(fps), "-vcodec", "mjpeg", "-i", "pipe:0",
@@ -275,9 +353,14 @@ try {
     if (i % 300 === 0) console.log(`Captured ${Math.min(i + 15, frames)}/${frames} frames`);
   }
   assert.deepEqual(errors, []);
+  const witnessed = await page.evaluate(() => window.trailerWitnessed());
+  console.log("Captured battle events:", witnessed);
+  for (const event of ["heart pull", "airborne ram", "backline landing", "ascension", "laser attack"])
+    assert(witnessed.includes(event), `Missing battle footage: ${event}`);
   if (encoder) { encoder.stdin.end(); await encoderDone; }
   console.log(stillsOnly ? `Wrote preview frames in ${dirname(output)}` : `Encoded ${seconds.toFixed(2)}s: ${output}`);
 } finally {
   if (encoder?.exitCode === null) encoder.kill();
-  await browser.close();
+  if (app) await app.close();
+  await rm(profile, { recursive: true, force: true, maxRetries: 15, retryDelay: 150 });
 }
