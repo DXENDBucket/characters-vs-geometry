@@ -3,7 +3,7 @@ import { palette } from "../config";
 import type { StoryPanel } from "../data/story";
 import { t } from "../i18n";
 import { getCardDefinition } from "../registry/cardDefinitions";
-import { createUnitBorder } from "./unitShapes";
+import { createEnemyShape, createUnitBorder } from "./unitShapes";
 
 function letter(scene: Phaser.Scene, parent: Phaser.GameObjects.Container, id: "A" | "B" | "D" | "X", x: number, y: number, size = 27) {
   const root = scene.add.container(x, y);
@@ -33,6 +33,11 @@ function alphaBrothers(scene: Phaser.Scene, art: Phaser.GameObjects.Container, x
     scene.add.text(x, y, "Α", style).setOrigin(0.5),
     scene.add.text(x + 50, y, "α", style).setOrigin(0.5)
   ]);
+}
+
+function heartLeader(scene: Phaser.Scene, art: Phaser.GameObjects.Container, x: number, y: number) {
+  const heart = createEnemyShape(scene, "heart").setPosition(x, y).setName("story-heart-leader");
+  art.add(heart);
 }
 
 export function createStoryPanel(scene: Phaser.Scene, panel: StoryPanel, index: number) {
@@ -215,6 +220,46 @@ export function createStoryPanel(scene: Phaser.Scene, panel: StoryPanel, index: 
       geometry(g, x, y, 9, 5);
     }
     for (let x = 53; x < 660; x += 19) g.lineBetween(x, 0, x + 9, 0);
+  } else if (panel.illustration === "headquartersMap") {
+    g.lineStyle(1, palette.mid);
+    g.strokeRect(26, -43, panel.width - 52, 86);
+    for (const [x, y] of [[77, -21], [77, 23], [201, 0], [322, -25], [322, 25], [422, -17], [422, 17]]) {
+      g.strokeRect(x - 8, y - 8, 16, 16);
+    }
+    for (const [x, y, endX, endY] of [[87, -21, 191, 0], [87, 23, 191, 0], [211, 0, 312, -25],
+      [211, 0, 312, 25], [332, -25, 412, -17], [332, 25, 412, 17], [432, -17, 524, 0], [432, 17, 524, 0]]) {
+      g.lineBetween(x, y, endX, endY);
+    }
+    g.lineStyle(2, 0xb5dfed);
+    g.strokeRect(535, -21, 43, 42);
+    g.strokeRect(526, -30, 61, 60);
+  } else if (panel.illustration === "waitingLeader") {
+    g.lineBetween(26, 38, panel.width - 26, 38);
+    g.lineStyle(2, palette.white);
+    for (const [x, y, sides] of [[88, -23, 3], [88, 22, 0], [172, -23, 0], [172, 22, 3], [256, -23, 3], [256, 22, 4]]) {
+      geometry(g, x, y, 13, sides);
+    }
+    heartLeader(scene, art, 387, -3);
+  } else if (panel.illustration === "leaderAssault") {
+    g.lineStyle(1, palette.mid);
+    g.lineBetween(26, 39, panel.width - 26, 39);
+    for (const y of [-24, 0, 24]) for (const x of [58, 123, 188, 253]) {
+      g.lineStyle(2, palette.white);
+      geometry(g, x, y, 10, y === 0 ? 0 : 3);
+      g.lineStyle(1, palette.mid);
+      g.lineBetween(x + 18, y - 3, x + 39, y - 3);
+      g.lineBetween(x + 18, y + 3, x + 31, y + 3);
+    }
+    heartLeader(scene, art, 356, 0);
+  } else if (panel.illustration === "leaderReport") {
+    alphaBrothers(scene, art, 76, -1);
+    g.lineStyle(1, palette.mid);
+    g.lineBetween(168, 0, 234, 0);
+    g.strokeRect(234, -37, 442, 74);
+    heartLeader(scene, art, 297, 0);
+    for (const [x, y, endX] of [[350, -22, 645], [350, 0, 607], [350, 22, 645]]) g.lineBetween(x, y, endX, y);
+    g.lineStyle(2, palette.white);
+    for (const x of [392, 472, 552]) geometry(g, x, 0, 11, 3);
   } else {
     g.lineBetween(26, 38, panel.width - 26, 38);
     g.lineBetween(400, 38, 540, -24);

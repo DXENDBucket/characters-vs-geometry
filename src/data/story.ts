@@ -2,7 +2,8 @@ import type { MessageKey } from "../i18n";
 
 export interface StoryPanel {
   illustration: "briefing" | "incursion" | "will" | "departure" | "aftermath" | "regrouping" | "brothers" | "offensive"
-    | "settlement" | "spellAmbush" | "sorceryReport" | "spellSites";
+    | "settlement" | "spellAmbush" | "sorceryReport" | "spellSites"
+    | "headquartersMap" | "waitingLeader" | "leaderAssault" | "leaderReport";
   caption: MessageKey;
   x: number;
   y: number;
@@ -49,4 +50,15 @@ export const chapterThreeStory: StoryDefinition = {
   ]
 };
 
-export const storyDefinitions = { campaignOpening, chapterTwo: chapterTwoStory, chapterThree: chapterThreeStory };
+export const chapterFourStory: StoryDefinition = {
+  id: "4-ST1",
+  title: "story.chapter4.title",
+  panels: [
+    { illustration: "headquartersMap", caption: "story.chapter4.approach", x: 64, y: 132, width: 650, height: 230 },
+    { illustration: "waitingLeader", caption: "story.chapter4.elite", x: 730, y: 132, width: 486, height: 230 },
+    { illustration: "leaderAssault", caption: "story.chapter4.assault", x: 64, y: 378, width: 420, height: 250 },
+    { illustration: "leaderReport", caption: "story.chapter4.report", x: 500, y: 378, width: 716, height: 250 }
+  ]
+};
+
+export const storyDefinitions = { campaignOpening, chapterTwo: chapterTwoStory, chapterThree: chapterThreeStory, chapterFour: chapterFourStory };
