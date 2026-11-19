@@ -202,11 +202,13 @@ try {
       column(7, "D", 5);
     }
     const regulars = ["circle3", "square3", "triangleRam3", "shootingTriangle2", "trapezoid2", "triangle3", "diamond2"];
+    const cubeEscort = ["circle", "square2", "triangle", "circle2", "square", "triangle2"];
     let nextBackground;
     function backgroundWave(shotIndex, waveIndex) {
+      const roster = shot === "boss" ? cubeEscort : regulars;
       for (let lane = 0; lane < 7; lane++) {
         const seed = lane * 3 + shotIndex * 5 + waveIndex * 2;
-        spawn(regulars[seed % regulars.length], lane, px((waveIndex ? 11 : 8.6) + (seed % 6) * .48));
+        spawn(roster[seed % roster.length], lane, px((waveIndex ? 11 : 8.6) + (seed % 6) * .48));
       }
     }
     let heartTargets, ram, angel, laser, firstLaserAt, runway, launchAt;
@@ -226,7 +228,7 @@ try {
     function stageShot(next) {
       shot = next;
       if (shot === "title") { stageTitle(); return; }
-      battle(shot === "boss" ? "5-10" : "5-7", ["X", "E", "C", "v", "H", "k", "D"], 5);
+      battle(shot === "boss" ? "1-5" : "5-7", ["X", "E", "C", "v", "H", "k", "D"], 5);
       if (shot === "ramp") {
         // A rank-I triangle has room to land inside the board even after a long run-up.
         runway = approach([[4, "triangleRam", 3, 11.6], [4.5, "angelPentagonRam3", 1, 12.9],
@@ -256,8 +258,7 @@ try {
         for (const lane of [1, 2, 4, 5]) spawn("shootingPentagon3", lane, px(9 + lane * .38)).attackAt = scene.battleTime + lane * 235;
         for (const lane of [1, 3, 5]) spawn("square3", lane, px(8.2));
       } else if (shot === "boss") {
-        if (scene.boss?.kind !== "icosahedron") throw Error("The final-stage Boss did not spawn");
-        for (let lane = 0; lane < 7; lane++) spawn(lane % 2 ? "heart3" : "square3", lane, px(9 + lane % 3));
+        if (scene.boss?.kind !== "cube") throw Error("The Cube did not spawn");
       }
     }
     function stageTitle() {
@@ -314,7 +315,10 @@ try {
       ctx.fillStyle = "#050505"; ctx.fillRect(0, 0, W, H);
       let camera;
       if (titleScene) camera = [1, 640, 380];
-      else if (shot === "boss") camera = track(t - bossAt, [[0, 1.06, 735, 392], [2.15, 1.25, 844, 405], [5, 1.8, 1050, 398]]);
+      else if (shot === "boss") {
+        const { x, y } = scene.boss;
+        camera = track(t - bossAt, [[0, 1.06, 735, 392], [2.15, 1.36, x - 145, y], [4.5, 2, x - 24, y]]);
+      }
       else if (shot === "laser") camera = track(t - cuts.laser, [[0, 1.75, px(9), py(3)], [1.3, 1.56, px(8), py(3)], [3.8, 1.16, px(6), py(3)]]);
       else if (shot === "angel") camera = track(t - cuts.angel, [[0, 1.7, px(9), py(3)-55], [2, 1.55, px(8.7), py(3)-28], [4.8, 1.31, px(7), py(3)]]);
       else if (shot === "ramp") {
@@ -344,7 +348,7 @@ try {
         if (t < 3.4) label("DEPLOY CHARACTERS", "Hold the line against geometry.", show(.3, 3.4));
         if (t >= 4 && t < 14.2) label("CROSS YOUR WORDS", t < reveal ? "One letter can complete two words." : "FIRE ignites. ICE slows.", show(4, 14.2), gold);
         if (t >= 14.3 && t < cuts.heart) label("LEVEL UP YOUR TOWERS", "Build on the same tile.", show(14.3, cuts.heart), gold);
-        if (t >= bossAt + .25) label("THE ICOSAHEDRON", "The final battle", show(bossAt + .25, titleAt), gold);
+        if (t >= bossAt + .25) label("THE CUBE", "Chapter I", show(bossAt + .25, titleAt), gold);
       }
       const cut = Math.max(...[3.4, 14.2, ...Object.values(cuts)].map(mark => Math.max(0, 1 - Math.abs(t - mark) / .115)));
       if (cut) { ctx.fillStyle = `rgba(210,230,242,${cut * .19})`; ctx.fillRect(0, 0, W, H); }
