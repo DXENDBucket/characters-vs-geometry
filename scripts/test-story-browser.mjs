@@ -44,6 +44,17 @@ try {
     await start(language.id);
     assert.deepEqual(await state(), { current: 0, visible: [true, false, false, false] });
     assert.equal(await page.evaluate(() => window.__testGame.scene.getScene("StoryScene").story.id), levelId);
+    const date = await page.evaluate(() => {
+      const scene = window.__testGame.scene.getScene("StoryScene");
+      const label = scene.children.getByName("story-date");
+      return { text: label.text, bottom: label.getBounds().bottom, firstPanelY: scene.panels[0].root.y,
+        ...scene.story.date };
+    });
+    const expectedDate = new Intl.DateTimeFormat(language.locale, {
+      year: "numeric", month: "long", timeZone: "UTC", calendar: "gregory"
+    }).format(Date.UTC(date.year, date.month - 1));
+    assert(date.text.includes(expectedDate), `${language.id}: ${date.text}`);
+    assert(date.bottom < date.firstPanelY);
     assert.deepEqual(await page.evaluate(() => window.__testGame.scene.getScene("StoryScene").panels.flatMap(panel => panel.content.list[1].list)
       .filter(object => object.type === "Text").map(object => object.text)), ["Α", "α"]);
     if (levelId === "4-ST1") assert.deepEqual(await page.evaluate(() => window.__testGame.scene.getScene("StoryScene").panels

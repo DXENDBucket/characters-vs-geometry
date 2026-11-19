@@ -1,8 +1,9 @@
 import Phaser from "phaser";
-import { GAME_WIDTH, palette } from "../config";
+import { GAME_WIDTH, palette, uiTextColors } from "../config";
 import { campaignOpening, storyDefinitions, type StoryDefinition } from "../data/story";
 import { getLevelConfig } from "../data/levels";
 import { t, type MessageKey } from "../i18n";
+import { formatMonthYear } from "../localization/dateTime";
 import { bindButtonHover } from "../render/buttonHover";
 import { navigateToScene } from "../render/sceneNavigation";
 import { createStoryPanel } from "../render/storyPanel";
@@ -42,6 +43,10 @@ export class StoryScene extends Phaser.Scene {
     this.add.text(64, 44, `${this.story.id}  ${t(this.story.title)}`, {
       fontFamily: "Arial, sans-serif", fontSize: "28px", color: "#f5f5f5"
     });
+    const { year, month } = this.story.date;
+    this.add.text(64, 82, t("story.fixedOrderDate", { date: formatMonthYear(year, month) }), {
+      fontFamily: "Arial, sans-serif", fontSize: "17px", color: uiTextColors.secondary
+    }).setName("story-date");
     this.button(1116, 62, 200, "story.skip", () => this.finish());
     this.panels = this.story.panels.map((panel, index) => createStoryPanel(this, panel, index));
     this.button(154, 700, 180, "button.back", () => this.returnToMap());

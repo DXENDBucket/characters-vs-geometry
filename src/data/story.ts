@@ -15,12 +15,14 @@ export interface StoryPanel {
 export interface StoryDefinition {
   id: string;
   title: MessageKey;
+  date: { year: number; month: number };
   panels: StoryPanel[];
 }
 
 export const campaignOpening: StoryDefinition = {
   id: "1-ST1",
   title: "story.opening.title",
+  date: { year: 3536, month: 11 },
   panels: [
     { illustration: "briefing", caption: "story.opening.order", x: 64, y: 132, width: 650, height: 230 },
     { illustration: "incursion", caption: "story.opening.history", x: 730, y: 132, width: 486, height: 230 },
@@ -32,6 +34,7 @@ export const campaignOpening: StoryDefinition = {
 export const chapterTwoStory: StoryDefinition = {
   id: "2-ST1",
   title: "story.chapter2.title",
+  date: { year: 3537, month: 1 },
   panels: [
     { illustration: "aftermath", caption: "story.chapter2.aftermath", x: 64, y: 132, width: 650, height: 230 },
     { illustration: "regrouping", caption: "story.chapter2.regrouping", x: 730, y: 132, width: 486, height: 230 },
@@ -43,6 +46,7 @@ export const chapterTwoStory: StoryDefinition = {
 export const chapterThreeStory: StoryDefinition = {
   id: "3-ST1",
   title: "story.chapter3.title",
+  date: { year: 3537, month: 3 },
   panels: [
     { illustration: "settlement", caption: "story.chapter3.arrival", x: 64, y: 132, width: 650, height: 230 },
     { illustration: "spellAmbush", caption: "story.chapter3.ambush", x: 730, y: 132, width: 486, height: 230 },
@@ -54,6 +58,7 @@ export const chapterThreeStory: StoryDefinition = {
 export const chapterFourStory: StoryDefinition = {
   id: "4-ST1",
   title: "story.chapter4.title",
+  date: { year: 3537, month: 6 },
   panels: [
     { illustration: "headquartersMap", caption: "story.chapter4.approach", x: 64, y: 132, width: 650, height: 230 },
     { illustration: "waitingLeader", caption: "story.chapter4.elite", x: 730, y: 132, width: 486, height: 230 },
@@ -65,6 +70,7 @@ export const chapterFourStory: StoryDefinition = {
 export const chapterFiveStory: StoryDefinition = {
   id: "5-ST1",
   title: "story.chapter5.title",
+  date: { year: 3537, month: 10 },
   panels: [
     { illustration: "headquartersAttack", caption: "story.chapter5.attack", x: 64, y: 132, width: 486, height: 230 },
     { illustration: "icosahedronReveal", caption: "story.chapter5.general", x: 566, y: 132, width: 650, height: 230 },

@@ -5,6 +5,12 @@ import { createTypeScriptLoader } from "./helpers/load-typescript.mjs";
 
 const { campaignOpening, storyDefinitions } = createTypeScriptLoader()("src/data/story.ts");
 
+test("the five main story dates follow the established chronology", () => {
+  assert.deepEqual(Object.values(storyDefinitions).map(({ date }) => [date.year, date.month]), [
+    [3536, 11], [3537, 1], [3537, 3], [3537, 6], [3537, 10]
+  ]);
+});
+
 test("the opening has its own non-combat node before 1-1", () => {
   const { getLevelConfig, levelNodes } = createTypeScriptLoader()("src/data/levels.ts");
   const story = getLevelConfig(campaignOpening.id);
@@ -89,6 +95,6 @@ test("all supported languages have the full opening and navigation", () => {
   for (const language of languages.filter(language => !language.inherits)) {
     const messages = JSON.parse(readFileSync(`src/localization/catalogs/${language.id}/story.json`, "utf8"));
     for (const key of [...Object.values(storyDefinitions).flatMap(story => [story.title, ...story.panels.map(panel => panel.caption)]),
-      "story.skip", "story.previous", "story.next", "story.start", "story.label", "story.read"]) assert(messages[key]?.trim(), `${language.id}: ${key}`);
+      "story.skip", "story.previous", "story.next", "story.start", "story.label", "story.read", "story.fixedOrderDate"]) assert(messages[key]?.trim(), `${language.id}: ${key}`);
   }
 });
