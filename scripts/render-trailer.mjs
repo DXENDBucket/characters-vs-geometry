@@ -40,7 +40,7 @@ const actions = [
   [3.65, "F", 2, 2], [4.6, "E", 2, 5], [5.7, "R", 2, 4], [7.0, "C", 3, 3], [8.05, "E", 4, 3],
   [10.35, "I", 2, 3], [14.5, "I", 2, 3], [15.3, "E", 2, 5], [17, "I", 2, 3], [18, "E", 4, 3]
 ].map(([at, ...rest]) => [sync(at), ...rest]);
-const cuts = Object.fromEntries(Object.entries({ heart: 19.5, ramp: 24.5, angel: 31, laser: 36, boss: 40.3, title: seconds - 4.3 })
+const cuts = Object.fromEntries(Object.entries({ heart: 19.5, ramp: 23.8, angel: 31.5, laser: 36.6, boss: 40.3, title: seconds - 4.3 })
   .map(([key, at]) => [key, sync(at)]));
 const stillFrames = [1.9, 7.8, 11.5, 15.5, 20.8, 22.6, 25.5, 27.5, 29.2, 33.1, 37.1, 39, 42.7, seconds - 1.4].map(at => Math.round(at * fps));
 await mkdir(dirname(output), { recursive: true });
@@ -73,6 +73,7 @@ try {
     const { createTowerWord } = await imported("/src/render/towerWord.ts");
     const { towerWordMatches } = await imported("/src/game/towerWords.ts");
     const { getEnemySkillState } = await imported("/src/game/skillState.ts");
+    const { siegeRamSpeed } = await imported("/src/game/enemyCombatRules.ts");
     const { BOARD_X, BOARD_Y, CELL_WIDTH, CELL_HEIGHT } = await imported("/src/config.ts");
     const cards = ["X", "A", "B", "D", "F", "I", "R", "E", "C"];
     const px = col => BOARD_X + (col + .5) * CELL_WIDTH;
@@ -187,8 +188,7 @@ try {
       ctx.fillStyle = cyan; ctx.fillText("ICE", x - 17, bottom + 23);
       ctx.restore();
     }
-    function formation(level) {
-      battle(level, ["X", "E", "C", "v", "H", "k", "D"]);
+    function formation() {
       ["X", "X", "C", "v", "E", "E"].forEach((id, col) => column(col, id, [8, 7, 3, 3, 4, 4][col]));
       column(6, lane => lane % 2 ? "k" : "H", 4);
       column(7, "D", 5);
@@ -201,40 +201,52 @@ try {
         spawn(regulars[seed % regulars.length], lane, px((waveIndex ? 11 : 8.6) + (seed % 6) * .48));
       }
     }
-    let heartTargets, ram, angel, laser, firstLaserAt;
+    let heartTargets, ram, angel, laser, firstLaserAt, runway, launchAt;
+    const charge = {};
     const witnessed = new Set();
+    // Let real battle ticks build momentum before cutting to the approaching column.
+    function approach(plans, seconds) {
+      const units = [];
+      for (let frame = 0; frame < Math.round(seconds * fps); frame++) {
+        for (const [i, [delay, kind, lane, col]] of plans.entries()) {
+          if (frame === Math.round(delay * fps)) units[i] = spawn(kind, lane, px(col));
+        }
+        tick();
+      }
+      return units;
+    }
     function stageShot(next) {
       shot = next;
       if (shot === "title") { stageTitle(); return; }
-      formation(shot === "boss" ? "5-10" : "5-7");
+      battle(shot === "boss" ? "5-10" : "5-7", ["X", "E", "C", "v", "H", "k", "D"]);
+      if (shot === "ramp") {
+        // A rank-I triangle has room to land inside the board even after a long run-up.
+        runway = approach([[4, "triangleRam", 3, 11.6], [4.5, "angelPentagonRam3", 1, 12.9],
+          [0, "hexMace3", 5, 12.9]], 9.8).map(unit => ({ unit, start: unit.x }));
+        ram = runway[0].unit;
+      } else if (shot === "heart") {
+        heartTargets = approach([2, 4, 2, 4, 3, 3].map((lane, i) =>
+          [i % 2 ? 0 : 3.6, i % 2 ? "hexMace3" : "angelPentagonRam3", lane, 12.5 + i * .15]), 8);
+      } else if (shot === "angel") {
+        approach([2, 3, 4].flatMap(lane => [[0, "hexMace3", lane, 12.5], [3.5, "angelPentagonRam3", lane, 12.7]]), 8);
+      }
+      formation();
       backgroundWave(Object.keys(cuts).indexOf(shot), 0);
       nextBackground = cuts[shot] + 1.65;
       if (shot === "heart") {
-        getEnemySkillState(spawn("heart3", 3, px(9)), "lead").sp = 4;
-        heartTargets = [2, 4, 2, 4, 3, 3].map((lane, i) =>
-          spawn(i % 2 ? "hexMace3" : "angelPentagonRam3", lane, px(9.75 + i * .44)));
+        getEnemySkillState(spawn("heart3", 3, px(8.3)), "lead").sp = 4;
       } else if (shot === "ramp") {
         spawn("slopeTriangle3", 3, px(7.35));
-        ram = spawn("triangleRam3", 3, px(8.05));
-        spawn("triangleRam3", 4, px(7.8));
-        for (const lane of [1, 5]) {
-          spawn("hexMace3", lane, px(8.1));
-          spawn("angelPentagonRam3", lane, px(8.8));
-          spawn("triangleRam3", lane, px(10));
-        }
+        for (const lane of [1, 3, 5]) spawn("square3", lane, px(8.3));
       } else if (shot === "angel") {
         angel = spawn("archangelHeptagon3", 3, px(9.9));
         getEnemySkillState(angel, "ascension").sp = 15;
-        for (const lane of [2, 3, 4]) {
-          spawn("angelPentagonRam3", lane, px(9));
-          spawn("hexMace3", lane, px(10));
-        }
       } else if (shot === "laser") {
         laser = spawn("shootingPentagon3", 3, px(9.8));
         laser.attackAt = scene.battleTime + 420;
         firstLaserAt = laser.attackAt;
         for (const lane of [1, 2, 4, 5]) spawn("shootingPentagon3", lane, px(9 + lane * .38)).attackAt = scene.battleTime + lane * 235;
-        for (const lane of [1, 3, 5]) spawn("hexMace3", lane, px(7.5));
+        for (const lane of [1, 3, 5]) spawn("square3", lane, px(8.2));
       } else if (shot === "boss") {
         if (scene.boss?.kind !== "icosahedron") throw Error("The final-stage Boss did not spawn");
         for (let lane = 0; lane < 7; lane++) spawn(lane % 2 ? "heart3" : "square3", lane, px(9 + lane % 3));
@@ -274,7 +286,17 @@ try {
       }
       tick();
       if (shot === "heart" && heartTargets.slice(0, 4).some(enemy => enemy.lane === 3)) witnessed.add("heart pull");
-      if (shot === "ramp" && ram.highFlightStartedAt != null) witnessed.add("airborne ram");
+      if (shot === "ramp") {
+        for (const { unit, start } of runway) {
+          if (!unit.inPlay || unit.highFlightStartedAt != null || unit.angelRamWingsTriggered || unit.maceVelocity > 0) continue;
+          const speed = unit.maceVelocity != null ? Math.abs(unit.maceVelocity) : siegeRamSpeed(unit);
+          const run = (start - unit.x) / CELL_WIDTH;
+          if (!launchAt && run >= 1 && speed >= 2.5 * unit.baseStats.speed) charge[unit.kind] = [run, speed].map(n => +n.toFixed(1));
+        }
+        if (ram.highFlightStartedAt != null) { launchAt ??= t; witnessed.add("airborne ram"); }
+        if (runway[1].unit.angelRamWingsTriggered) witnessed.add("pentagon vault");
+        if (runway[2].unit.maceVelocity > 0) witnessed.add("mace impact");
+      }
       if (shot === "ramp" && witnessed.has("airborne ram") && ram.highFlightStartedAt == null && ram.x < px(6))
         witnessed.add("backline landing");
       if (shot === "angel" && angel.skills.ascension.activeUntil > scene.battleTime) witnessed.add("ascension");
@@ -288,8 +310,8 @@ try {
       else if (shot === "laser") camera = track(t - cuts.laser, [[0, 1.75, px(9), py(3)], [1.3, 1.56, px(8), py(3)], [3.8, 1.16, px(6), py(3)]]);
       else if (shot === "angel") camera = track(t - cuts.angel, [[0, 1.7, px(9), py(3)-55], [2, 1.55, px(8.7), py(3)-28], [4.8, 1.31, px(7), py(3)]]);
       else if (shot === "ramp") {
-        camera = track(t - cuts.ramp, [[0, 1.55, px(8), py(3)], [1.6, 1.48, px(6.8), py(2)], [3.2, 1.22, px(5), py(3)], [6, 1.18, px(7), py(3)]]);
-        if (ram.inPlay) camera[1] = lerp(camera[1], ram.x, .65);
+        const follow = launchAt == null ? 0 : smooth((t - launchAt) / .85);
+        camera = [lerp(1.27, 1.18, follow), lerp(px(8.2), ram.x + CELL_WIDTH, follow), lerp(py(3), py(3) - 28, follow)];
       }
       else if (shot === "heart") camera = track(t - cuts.heart, [[0, 1.04, 762, 398], [1.1, 1.28, px(8.3), py(3)], [3.2, 1.45, px(8.4), py(3)], [4.9, 1.33, px(7.8), py(3)]]);
       else if (t < 3.4) camera = track(t, [[0, 1.16, 662, 406], [3.4, 1.07, 721, 400]]);
@@ -331,6 +353,7 @@ try {
       return result;
     };
     window.trailerWitnessed = () => [...witnessed];
+    window.trailerCharge = () => charge;
   }, { actions, cuts, seconds, fps });
 
   const encoderDone = stillsOnly ? undefined : new Promise((resolve, reject) => {
@@ -355,7 +378,10 @@ try {
   assert.deepEqual(errors, []);
   const witnessed = await page.evaluate(() => window.trailerWitnessed());
   console.log("Captured battle events:", witnessed);
-  for (const event of ["heart pull", "airborne ram", "backline landing", "ascension", "laser attack"])
+  const charge = await page.evaluate(() => window.trailerCharge());
+  console.log("Visible charge [cells, speed]:", charge);
+  for (const kind of ["triangleRam", "angelPentagonRam3", "hexMace3"]) assert(charge[kind], `Missing ground charge: ${kind}`);
+  for (const event of ["heart pull", "airborne ram", "backline landing", "pentagon vault", "mace impact", "ascension", "laser attack"])
     assert(witnessed.includes(event), `Missing battle footage: ${event}`);
   if (encoder) { encoder.stdin.end(); await encoderDone; }
   console.log(stillsOnly ? `Wrote preview frames in ${dirname(output)}` : `Encoded ${seconds.toFixed(2)}s: ${output}`);
