@@ -5,6 +5,7 @@ import type { StoryPanel } from "../data/story";
 import { t } from "../i18n";
 import { getCardDefinition } from "../registry/cardDefinitions";
 import { createEnemyShape, createUnitBorder } from "./unitShapes";
+import { drawDelBoss } from "./delBoss";
 
 function letter(scene: Phaser.Scene, parent: Phaser.GameObjects.Container, id: "A" | "B" | "D" | "X", x: number, y: number, size = 27) {
   const root = scene.add.container(x, y);
@@ -327,6 +328,98 @@ export function createStoryPanel(scene: Phaser.Scene, panel: StoryPanel, index: 
     letter(scene, art, "B", 504, 0, 22);
     letter(scene, art, "D", 574, 0, 22);
     letter(scene, art, "A", 644, 0, 22);
+  } else if (panel.illustration === "neutralDomain") {
+    g.lineStyle(1, palette.mid);
+    g.strokePoints([{ x: 116, y: -29 }, { x: 247, y: -41 }, { x: 331, y: -29 },
+      { x: 442, y: -39 }, { x: 592, y: -24 }, { x: 563, y: 31 }, { x: 384, y: 41 },
+      { x: 279, y: 24 }, { x: 154, y: 36 }], true);
+    g.strokePoints([{ x: 55, y: 17 }, { x: 188, y: 17 }, { x: 287, y: -6 }, { x: 434, y: 16 }, { x: 566, y: -10 }]);
+    for (const [x, y] of [[184, -12], [322, 13], [459, -14], [528, 13]]) {
+      g.fillStyle(palette.black).fillRect(x - 8, y - 8, 16, 16);
+      g.strokeRect(x - 8, y - 8, 16, 16);
+    }
+  } else if (panel.illustration === "changedBanners") {
+    g.lineStyle(1, palette.mid);
+    g.lineBetween(28, 43, 458, 43);
+    for (const [x, changed] of [[90, false], [240, true], [389, true]] as const) {
+      g.strokeRect(x - 34, 12, 68, 31);
+      g.lineBetween(x, -40, x, 12);
+      g.lineStyle(1, changed ? palette.enemyShot : palette.mid);
+      g.strokePoints([{ x, y: -38 }, { x: x + 44, y: -38 }, { x: x + 35, y: -25 },
+        { x: x + 44, y: -12 }, { x, y: -12 }]);
+      if (changed) geometry(g, x + 18, -24, 8, 3);
+      g.lineStyle(1, palette.mid);
+    }
+  } else if (panel.illustration === "axiomOrders") {
+    alphaBrothers(scene, art, 65, -3);
+    g.lineStyle(1, palette.mid);
+    g.lineBetween(153, 0, 205, 0);
+    g.strokeRect(205, -37, 181, 74);
+    g.strokeRect(311, -9, 18, 18);
+    g.lineStyle(2, palette.enemyShot);
+    geometry(g, 254, 0, 10, 3);
+    g.strokeCircle(254, 0, 19);
+    geometry(g, 358, 0, 10, 3);
+    g.strokeCircle(358, 0, 19);
+  } else if (panel.illustration === "enterSymbolDomain") {
+    g.lineStyle(1, palette.mid);
+    g.lineBetween(26, 44, 690, 44);
+    g.lineBetween(271, 44, 462, -21);
+    g.lineBetween(429, 44, 522, -21);
+    g.strokePoints([{ x: 303, y: 30 }, { x: 303, y: -37 }, { x: 411, y: -37 }, { x: 411, y: -1 }]);
+    letter(scene, art, "A", 85, 14, 21);
+    letter(scene, art, "B", 150, 14, 21);
+    for (const [kind, x, y, opacity] of [["tilde", 526, 20, 0.64], ["equals", 598, -8, 0.85], ["tilde", 655, 16, 0.45]] as const) {
+      art.add(createEnemyShape(scene, kind).setPosition(x, y).setAlpha(opacity).setScale(0.85).setName(`story-symbol-${kind}`));
+    }
+  } else if (panel.illustration === "delTrace") {
+    letter(scene, art, "A", 87, 6, 21);
+    letter(scene, art, "B", 146, 6, 21);
+    g.lineStyle(1, palette.mid);
+    g.strokeRect(211, -41, 398, 82);
+    for (const [x, y, endX, endY] of [[234, 20, 325, 20], [325, 20, 365, -17], [365, -17, 436, -17], [436, -17, 482, 5]]) {
+      g.lineBetween(x, y, endX, endY);
+    }
+    g.lineStyle(2, palette.enemyShot);
+    g.strokePoints([{ x: 500, y: 9 }, { x: 513, y: 9 }, { x: 522, y: -11 }, { x: 533, y: 20 }, { x: 547, y: 0 }, { x: 570, y: 0 }]);
+  } else if (panel.illustration === "delCorruption") {
+    const del = scene.add.graphics().setPosition(338, 1);
+    drawDelBoss(del, 40, 1100);
+    art.add(del);
+    g.lineStyle(1, palette.mid);
+    g.lineBetween(27, 40, 459, 40);
+    g.lineStyle(2, palette.enemyShot, 0.85);
+    for (const y of [-21, 0, 21]) {
+      g.strokePoints([{ x: 55, y }, { x: 133, y }, { x: 155, y: y - 7 }, { x: 182, y: y + 5 }, { x: 279, y }]);
+    }
+    g.lineBetween(328, -18, 347, -18);
+    g.lineBetween(343, 15, 368, 15);
+  } else if (panel.illustration === "fallenSymbols") {
+    const damaged = (kind: "tilde" | "equals", x: number, y: number) => {
+      art.add(createEnemyShape(scene, kind).setPosition(x, y).setScale(0.73));
+      g.strokeRect(x - 31, y - 28, 62, 51);
+    };
+    g.lineStyle(1, palette.mid);
+    damaged("tilde", 74, -3);
+    g.lineStyle(2, palette.enemyShot, 0.85);
+    g.lineBetween(109, -3, 163, -3);
+    damaged("equals", 203, -3);
+    g.lineBetween(239, -3, 288, -3);
+    damaged("tilde", 327, -3);
+    g.lineStyle(1, palette.mid);
+    art.add(createEnemyShape(scene, "equals").setPosition(203, 40).setScale(0.52).setAlpha(0.52));
+  } else if (panel.illustration === "capitalReport") {
+    g.lineStyle(1, palette.mid);
+    g.strokeRect(531, -39, 137, 78);
+    alphaBrothers(scene, art, 574, -1);
+    letter(scene, art, "A", 86, -22, 15);
+    letter(scene, art, "B", 139, -22, 15);
+    art.add(createEnemyShape(scene, "tilde").setPosition(86, 30).setScale(0.61));
+    art.add(createEnemyShape(scene, "equals").setPosition(139, 30).setScale(0.61));
+    g.lineStyle(2, palette.magic);
+    g.strokePoints([{ x: 175, y: -22 }, { x: 280, y: -22 }, { x: 347, y: 0 }, { x: 503, y: 0 }]);
+    g.strokePoints([{ x: 175, y: 30 }, { x: 280, y: 30 }, { x: 347, y: 0 }]);
+    g.strokePoints([{ x: 491, y: -7 }, { x: 503, y: 0 }, { x: 491, y: 7 }]);
   } else {
     g.lineBetween(26, 38, panel.width - 26, 38);
     g.lineBetween(400, 38, 540, -24);

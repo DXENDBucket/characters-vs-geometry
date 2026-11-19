@@ -1,4 +1,13 @@
 {
+  "story.symbolDomain.neutral": "Nelle vecchie mappe, il Dominio dei simboli risulta ancora neutrale. La squadra latina non vi è mai entrata.",
+  "story.symbolDomain.allegiance": "Alcuni caratteri operatori hanno rifiutato l'invito del Consiglio degli assiomi e si sono schierati con la Volontà Dimensionale. Nei loro avamposti sventolano le vecchie insegne geometriche.",
+  "story.symbolDomain.orders": "I fratelli Alfa: «Liberate gli avamposti passati alla Volontà Dimensionale. Lasciate in pace chi è rimasto neutrale».",
+  "story.symbolDomain.entry": "La squadra attraversa il confine del Dominio dei simboli. In fondo alla strada si intravedono tilde e segni di uguale.",
+  "story.symbolCapital.title": "Rapporto operativo: Dominio dei simboli",
+  "story.symbolCapital.trace": "Rilievi sul campo: lo scontro con DEL è terminato. Le tracce rinvenute coincidono con quelle rilevate in diversi avamposti.",
+  "story.symbolCapital.corruption": "Origine: è confermato che un prescelto della Volontà Dimensionale ha corrotto DEL, una figura di alto rango.",
+  "story.symbolCapital.fall": "Effetti: la corruzione si è propagata attraverso DEL e ha causato la caduta di alcuni caratteri operatori. Questi non si sono schierati con la Volontà per scelta.",
+  "story.symbolCapital.report": "Prossima missione: la squadra latina e i caratteri operatori arruolati come volontari sono richiamati al quartier generale del Consiglio degli assiomi per l'addestramento avanzato.",
   "story.fixedOrderDate": "{date} · Era dell'Ordine Stabilito",
   "story.chapter5.title": "Capitolo V: assalto al quartier generale",
   "story.chapter5.attack": "La squadra latina raggiunge il quartier generale. Su ordine dei fratelli Alfa, avanza verso l'ultima linea difensiva degli esseri geometrici.",

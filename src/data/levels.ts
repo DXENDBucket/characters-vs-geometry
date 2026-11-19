@@ -101,6 +101,7 @@ export const levelNodes: LevelNode[] = [
   { id: "IF-BE-2", x: 820, y: 320 },
   { id: "IF-BE-3", x: 1160, y: 430 },
   { id: "IF-BE-4", x: 1500, y: 320 },
+  { id: "AE-ST1", x: 240, y: 380 },
   { id: "AE-1", x: 500, y: 380 },
   { id: "AE-2", x: 820, y: 320 },
   { id: "AE-3", x: 1140, y: 380 },
@@ -111,6 +112,7 @@ export const levelNodes: LevelNode[] = [
   { id: "AE-8", x: 2740, y: 380 },
   { id: "AE-9", x: 3060, y: 320 },
   { id: "AE-10", x: 3380, y: 380 },
+  { id: "AE-EX-ST1", x: 240, y: 380 },
   { id: "AE-EX-1", x: 500, y: 380 },
   { id: "AE-EX-2", x: 820, y: 320 },
   { id: "AE-EX-3", x: 1140, y: 380 },
@@ -215,6 +217,16 @@ export const levelConfigs: Record<string, LevelConfig> = {
       "angelPentagonRam", "angelPentagonRam2", "angelPentagonRam3", "hexMace", "hexMace2", "hexMace3"],
     periodicTowerNullification: { intervalMs: 60_000, durationMs: 10_000 }
   },
+  "AE-EX-ST1": {
+    id: "AE-EX-ST1",
+    story: "symbolCapitalStory",
+    unlockAfter: "AE-10",
+    enemyKinds: [],
+    firstWaveWeight: 0,
+    waveWeightIncrement: 0,
+    totalWaves: 0,
+    wavesPerFlag: WAVES_PER_FLAG
+  },
   "AE-EX-1": {
     ...EX_LEVEL_DEFAULTS,
     id: "AE-EX-1", unlockAfter: "AE-10", totalWaves: 10,
@@ -312,6 +324,16 @@ export const levelConfigs: Record<string, LevelConfig> = {
     waveWeightIncrementGrowth: CHAPTER_FOUR_WAVE_WEIGHT_INCREMENT_GROWTH,
     startingChars: CHAPTER_FOUR_STARTING_CHARS,
     totalWaves: 20, wavesPerFlag: WAVES_PER_FLAG
+  },
+  "AE-ST1": {
+    id: "AE-ST1",
+    story: "symbolDomainOpening",
+    unlockAfter: "4-10",
+    enemyKinds: [],
+    firstWaveWeight: 0,
+    waveWeightIncrement: 0,
+    totalWaves: 0,
+    wavesPerFlag: WAVES_PER_FLAG
   },
   "AE-1": {
     id: "AE-1", unlockAfter: "4-10",

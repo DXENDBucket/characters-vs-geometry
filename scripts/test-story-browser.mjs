@@ -6,7 +6,8 @@ const option = name => process.argv.find(arg => arg.startsWith(`--${name}=`))?.s
 const { chromium } = await import(option("playwright") ? pathToFileURL(option("playwright")).href : "playwright");
 const browser = await chromium.launch({ executablePath: option("browser"), headless: true });
 const levelId = option("story") ?? "1-ST1";
-const chapterId = levelId.split("-")[0];
+const chapterPrefix = levelId.replace(/-ST\d+$/, "");
+const chapterId = chapterPrefix === "AE-EX" ? "AE2" : chapterPrefix;
 const destination = { levelId, chapterId, difficulty: 3, unlimitedFirepower: false, mapOffset: { x: 0, y: 0 } };
 try {
   await mkdir("logs", { recursive: true });
@@ -47,14 +48,18 @@ try {
     const date = await page.evaluate(() => {
       const scene = window.__testGame.scene.getScene("StoryScene");
       const label = scene.children.getByName("story-date");
-      return { text: label.text, bottom: label.getBounds().bottom, firstPanelY: scene.panels[0].root.y,
-        ...scene.story.date };
+      return label ? { text: label.text, bottom: label.getBounds().bottom, firstPanelY: scene.panels[0].root.y,
+        ...scene.story.date } : null;
     });
-    const expectedDate = new Intl.DateTimeFormat(language.locale, {
-      year: "numeric", month: "long", timeZone: "UTC", calendar: "gregory"
-    }).format(Date.UTC(date.year, date.month - 1));
-    assert(date.text.includes(expectedDate), `${language.id}: ${date.text}`);
-    assert(date.bottom < date.firstPanelY);
+    if (levelId === "AE-EX-ST1") assert.equal(date, null);
+    else {
+      assert(date);
+      const expectedDate = new Intl.DateTimeFormat(language.locale, {
+        year: "numeric", month: "long", timeZone: "UTC", calendar: "gregory"
+      }).format(Date.UTC(date.year, date.month - 1));
+      assert(date.text.includes(expectedDate), `${language.id}: ${date.text}`);
+      assert(date.bottom < date.firstPanelY);
+    }
     assert.deepEqual(await page.evaluate(() => window.__testGame.scene.getScene("StoryScene").panels.flatMap(panel => panel.content.list[1].list)
       .filter(object => object.type === "Text").map(object => object.text)), ["Α", "α"]);
     if (levelId === "4-ST1") assert.deepEqual(await page.evaluate(() => window.__testGame.scene.getScene("StoryScene").panels
@@ -119,11 +124,11 @@ try {
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => window.__testGame.scene.isActive("LevelSelectScene"));
   await page.waitForFunction(() => !document.querySelector(".scene-transition"));
-  await page.evaluate(chapterId => {
+  await page.evaluate(chapterPrefix => {
     const scene = window.__testGame.scene.getScene("LevelSelectScene");
-    scene.selectedLevelId = `${chapterId}-1`;
+    scene.selectedLevelId = `${chapterPrefix}-1`;
     scene.startSelectedLevel();
-  }, chapterId);
+  }, chapterPrefix);
   await page.waitForFunction(() => window.__testGame.scene.isActive("CardSelectScene"));
   assert.equal(await page.evaluate(() => window.__testGame.scene.isActive("StoryScene")), false);
   assert.deepEqual(errors, []);

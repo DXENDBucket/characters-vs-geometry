@@ -1,4 +1,13 @@
 {
+  "story.symbolDomain.neutral": "Nos mapas antigos, o Domínio dos símbolos ainda está marcado como neutro. O esquadrão latino nunca havia entrado ali.",
+  "story.symbolDomain.allegiance": "Alguns caracteres operadores recusaram o convite do Conselho dos Axiomas e se aliaram à Vontade Dimensional. Seus postos agora hasteiam bandeiras antes usadas pelas forças geométricas.",
+  "story.symbolDomain.orders": "Os irmãos Alfa: “Limpem os postos que se aliaram à Vontade Dimensional. Deixem em paz quem continua neutro.”",
+  "story.symbolDomain.entry": "O esquadrão cruza a fronteira do Domínio dos símbolos. No fim da rua, surgem silhuetas de tis e sinais de igual.",
+  "story.symbolCapital.title": "Relatório da operação no Domínio dos símbolos",
+  "story.symbolCapital.trace": "Registro de campo: o combate com DEL terminou. Os vestígios no campo de batalha coincidem com os registrados em vários postos.",
+  "story.symbolCapital.corruption": "Origem: foi confirmado que um dos escolhidos da Vontade Dimensional corrompeu DEL, uma figura de alto escalão.",
+  "story.symbolCapital.fall": "Impacto: a corrupção se espalhou por meio de DEL e levou à queda de alguns caracteres operadores. Eles não se aliaram à Vontade por escolha própria.",
+  "story.symbolCapital.report": "Próxima missão: o esquadrão latino e os caracteres operadores admitidos como voluntários devem retornar à sede do Conselho dos Axiomas para treinamento avançado.",
   "story.fixedOrderDate": "{date} · Era da Ordem Fixa",
   "story.chapter5.title": "Capítulo V: ataque ao quartel-general",
   "story.chapter5.attack": "O esquadrão latino chega ao quartel-general. Sob as ordens dos irmãos Alfa, avança contra a última linha de defesa dos seres geométricos.",

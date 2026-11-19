@@ -1,4 +1,13 @@
 {
+  "story.symbolDomain.neutral": "旧地图上，符号域仍标为中立。拉丁字母小队从未踏入这里。",
+  "story.symbolDomain.allegiance": "一批操作字符没有接受公理议会的邀约，而是倒向了「维度意志」。它们的据点升起了几何体曾用过的旗号。",
+  "story.symbolDomain.orders": "阿尔法兄弟：\n「清剿倒向维度意志的据点。\n保持中立的字符不在清剿名单上。」",
+  "story.symbolDomain.entry": "小队越过符号域的边界。街道尽头，波浪号和等号的轮廓隐约可见。",
+  "story.symbolCapital.title": "符号域行动总结",
+  "story.symbolCapital.trace": "现场记录：与 DEL 的交战已结束。\n战场残留的异常痕迹与先前在数处据点采集的记录吻合。",
+  "story.symbolCapital.corruption": "污染源：确认高位者 DEL 遭维度意志的一名眷者污染。",
+  "story.symbolCapital.fall": "影响范围：污染经由DEL扩散，导致部分操作字符堕落。这些字符并非主动倒向维度意志。",
+  "story.symbolCapital.report": "后续任务：拉丁字母小队与本次自愿加入并获收编的操作字符，一同召回公理议会总部，参加进阶培训。",
   "story.fixedOrderDate": "定序纪元 {date}",
   "story.chapter5.title": "第五章 · 进攻总部",
   "story.chapter5.attack": "拉丁字母小队抵达总部。阿尔法兄弟下令进攻，小队向几何体的最后一道防线推进。",

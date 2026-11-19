@@ -4,7 +4,9 @@ export interface StoryPanel {
   illustration: "briefing" | "incursion" | "will" | "departure" | "aftermath" | "regrouping" | "brothers" | "offensive"
     | "settlement" | "spellAmbush" | "sorceryReport" | "spellSites"
     | "headquartersMap" | "waitingLeader" | "leaderAssault" | "leaderReport"
-    | "headquartersAttack" | "icosahedronReveal" | "trappedSquad" | "logisticsSupport";
+    | "headquartersAttack" | "icosahedronReveal" | "trappedSquad" | "logisticsSupport"
+    | "neutralDomain" | "changedBanners" | "axiomOrders" | "enterSymbolDomain"
+    | "delTrace" | "delCorruption" | "fallenSymbols" | "capitalReport";
   caption: MessageKey;
   x: number;
   y: number;
@@ -15,7 +17,7 @@ export interface StoryPanel {
 export interface StoryDefinition {
   id: string;
   title: MessageKey;
-  date: { year: number; month: number };
+  date?: { year: number; month: number };
   panels: StoryPanel[];
 }
 
@@ -79,4 +81,30 @@ export const chapterFiveStory: StoryDefinition = {
   ]
 };
 
-export const storyDefinitions = { campaignOpening, chapterTwo: chapterTwoStory, chapterThree: chapterThreeStory, chapterFour: chapterFourStory, chapterFive: chapterFiveStory };
+export const symbolDomainOpening: StoryDefinition = {
+  id: "AE-ST1",
+  title: "chapter.AE",
+  date: { year: 3538, month: 6 },
+  panels: [
+    { illustration: "neutralDomain", caption: "story.symbolDomain.neutral", x: 64, y: 132, width: 650, height: 230 },
+    { illustration: "changedBanners", caption: "story.symbolDomain.allegiance", x: 730, y: 132, width: 486, height: 230 },
+    { illustration: "axiomOrders", caption: "story.symbolDomain.orders", x: 64, y: 378, width: 420, height: 250 },
+    { illustration: "enterSymbolDomain", caption: "story.symbolDomain.entry", x: 500, y: 378, width: 716, height: 250 }
+  ]
+};
+
+export const symbolCapitalStory: StoryDefinition = {
+  id: "AE-EX-ST1",
+  title: "story.symbolCapital.title",
+  panels: [
+    { illustration: "delTrace", caption: "story.symbolCapital.trace", x: 64, y: 132, width: 650, height: 230 },
+    { illustration: "delCorruption", caption: "story.symbolCapital.corruption", x: 730, y: 132, width: 486, height: 230 },
+    { illustration: "fallenSymbols", caption: "story.symbolCapital.fall", x: 64, y: 378, width: 420, height: 250 },
+    { illustration: "capitalReport", caption: "story.symbolCapital.report", x: 500, y: 378, width: 716, height: 250 }
+  ]
+};
+
+export const storyDefinitions = {
+  campaignOpening, chapterTwo: chapterTwoStory, chapterThree: chapterThreeStory,
+  chapterFour: chapterFourStory, chapterFive: chapterFiveStory, symbolDomainOpening, symbolCapitalStory
+};

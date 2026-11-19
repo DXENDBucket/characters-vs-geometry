@@ -1,4 +1,13 @@
 {
+  "story.symbolDomain.neutral": "옛 지도에서 기호 영역은 여전히 중립으로 표시되어 있다. 라틴 문자 소대가 이곳에 들어가는 것은 처음이다.",
+  "story.symbolDomain.allegiance": "일부 연산 기호는 공리 의회의 제안을 거절하고 ‘차원의 의지’에 가담했다. 그들의 거점에는 기하체들이 쓰던 깃발이 올라갔다.",
+  "story.symbolDomain.orders": "알파 형제: “차원의 의지에 가담한 거점을 소탕하라. 중립을 지키는 기호들은 건드리지 마라.”",
+  "story.symbolDomain.entry": "소대가 기호 영역의 경계를 넘는다. 거리 끝에 물결표와 등호의 윤곽이 희미하게 보인다.",
+  "story.symbolCapital.title": "기호 영역 작전 보고서",
+  "story.symbolCapital.trace": "현장 기록: DEL과의 교전은 종료되었다. 전장에 남은 이상 흔적은 여러 거점에서 확인한 기록과 일치한다.",
+  "story.symbolCapital.corruption": "오염원: ‘차원의 의지’가 택한 자 중 하나가 상위 존재인 DEL을 오염시킨 것으로 확인되었다.",
+  "story.symbolCapital.fall": "영향 범위: 오염은 DEL을 통해 퍼졌고 일부 연산 기호가 타락했다. 이들은 자발적으로 의지에 가담한 것이 아니다.",
+  "story.symbolCapital.report": "후속 임무: 라틴 문자 소대와 이번에 자원해 편입된 연산 기호들을 공리 의회 본부로 복귀시켜 심화 훈련에 참가시킨다.",
   "story.fixedOrderDate": "질서 확정 시대 {date}",
   "story.chapter5.title": "본부 공략",
   "story.chapter5.attack": "라틴 문자 소대가 본부에 도착한다. 알파 형제의 명령에 따라 기하체의 마지막 방어선으로 진격한다.",

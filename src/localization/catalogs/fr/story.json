@@ -1,4 +1,13 @@
 {
+  "story.symbolDomain.neutral": "Sur les anciennes cartes, le Domaine des symboles est encore indiqué comme neutre. L'escouade latine n'y est jamais entrée.",
+  "story.symbolDomain.allegiance": "Des caractères opérateurs ont décliné l'invitation du Conseil des axiomes et rejoint la Volonté dimensionnelle. Leurs postes arborent désormais les anciennes bannières géométriques.",
+  "story.symbolDomain.orders": "Les frères Alpha : « Nettoyez les postes ralliés à la Volonté dimensionnelle. Laissez en paix ceux qui restent neutres. »",
+  "story.symbolDomain.entry": "L'escouade franchit la frontière du Domaine des symboles. Au bout de la rue se dessinent des tildes et des signes égal.",
+  "story.symbolCapital.title": "Rapport d'opération du Domaine des symboles",
+  "story.symbolCapital.trace": "Constat de terrain : le combat contre DEL est terminé. Les traces sur le champ de bataille correspondent à celles relevées dans plusieurs postes.",
+  "story.symbolCapital.corruption": "Origine : il est confirmé qu'un élu de la Volonté dimensionnelle a corrompu DEL, une figure de haut rang.",
+  "story.symbolCapital.fall": "Conséquences : la corruption s'est propagée par DEL et a fait basculer certains caractères opérateurs. Ils n'ont pas rejoint la Volonté de leur plein gré.",
+  "story.symbolCapital.report": "Suite de l'opération : l'escouade latine et les caractères opérateurs volontaires qui ont été admis sont rappelés au siège du Conseil des axiomes pour une formation avancée.",
   "story.fixedOrderDate": "{date} · Ère de l'Ordre établi",
   "story.chapter5.title": "Chapitre V : l'assaut du quartier général",
   "story.chapter5.attack": "L'escouade latine atteint le quartier général. Sur ordre des frères Alpha, elle avance vers la dernière ligne de défense des êtres géométriques.",

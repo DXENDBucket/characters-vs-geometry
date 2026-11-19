@@ -1,4 +1,13 @@
 {
+  "story.symbolDomain.neutral": "Auf alten Karten ist das Symbolreich noch als neutral vermerkt. Der lateinische Trupp hat es noch nie betreten.",
+  "story.symbolDomain.allegiance": "Einige Operatorzeichen lehnten die Einladung des Axiomenrats ab und schlossen sich dem Dimensionswillen an. Über ihren Posten wehen nun frühere Banner der geometrischen Truppen.",
+  "story.symbolDomain.orders": "Die Alpha-Brüder: „Säubert die Posten des Dimensionswillens. Wer neutral bleibt, wird nicht angegriffen.“",
+  "story.symbolDomain.entry": "Der Trupp überschreitet die Grenze des Symbolreichs. Am Ende der Straße zeichnen sich Tilden und Gleichheitszeichen ab.",
+  "story.symbolCapital.title": "Einsatzbericht aus dem Symbolreich",
+  "story.symbolCapital.trace": "Feldbericht: Der Kampf mit DEL ist beendet. Die Spuren auf dem Schlachtfeld stimmen mit Aufzeichnungen von mehreren Posten überein.",
+  "story.symbolCapital.corruption": "Ursprung: Es ist bestätigt, dass einer der Erwählten des Dimensionswillens den hochrangigen DEL verdorben hat.",
+  "story.symbolCapital.fall": "Auswirkung: Über DEL erfasste die Verderbnis einige Operatorzeichen. Diese schlossen sich dem Willen nicht freiwillig an.",
+  "story.symbolCapital.report": "Weiteres Vorgehen: Den lateinischen Trupp und die aufgenommenen Freiwilligen aus den Reihen der Operatorzeichen zur Fortbildung ins Hauptquartier des Axiomenrats zurückrufen.",
   "story.fixedOrderDate": "{date} · Zeitalter der festen Ordnung",
   "story.chapter5.title": "Kapitel V: Angriff auf das Hauptquartier",
   "story.chapter5.attack": "Der lateinische Trupp erreicht das Hauptquartier. Auf Befehl der Alpha-Brüder rückt er gegen die letzte geometrische Verteidigungslinie vor.",

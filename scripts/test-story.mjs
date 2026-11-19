@@ -5,10 +5,12 @@ import { createTypeScriptLoader } from "./helpers/load-typescript.mjs";
 
 const { campaignOpening, storyDefinitions } = createTypeScriptLoader()("src/data/story.ts");
 
-test("the five main story dates follow the established chronology", () => {
-  assert.deepEqual(Object.values(storyDefinitions).map(({ date }) => [date.year, date.month]), [
-    [3536, 11], [3537, 1], [3537, 3], [3537, 6], [3537, 10]
-  ]);
+test("dated stories follow the established chronology", () => {
+  assert.deepEqual(Object.fromEntries(Object.values(storyDefinitions).map(({ id, date }) =>
+    [id, date && [date.year, date.month]])), {
+    "1-ST1": [3536, 11], "2-ST1": [3537, 1], "3-ST1": [3537, 3], "4-ST1": [3537, 6], "5-ST1": [3537, 10],
+    "AE-ST1": [3538, 6], "AE-EX-ST1": undefined
+  });
 });
 
 test("the opening has its own non-combat node before 1-1", () => {
@@ -24,7 +26,8 @@ test("the opening has its own non-combat node before 1-1", () => {
 });
 
 for (const [storyName, chapter, prerequisite] of [
-  ["chapterTwo", "2", "1-10"], ["chapterThree", "3", "2-10"], ["chapterFour", "4", "3-10"], ["chapterFive", "5", "4-10"]
+  ["chapterTwo", "2", "1-10"], ["chapterThree", "3", "2-10"], ["chapterFour", "4", "3-10"], ["chapterFive", "5", "4-10"],
+  ["symbolDomainOpening", "AE", "4-10"], ["symbolCapitalStory", "AE-EX", "AE-10"]
 ])
 test(`chapter ${chapter} has a separate story without blocking combat`, () => {
   const load = createTypeScriptLoader();
@@ -40,6 +43,7 @@ test(`chapter ${chapter} has a separate story without blocking combat`, () => {
   const index = levelNodes.findIndex(node => node.id === level.id);
   assert.equal(levelNodes[index + 1].id, `${chapter}-1`);
   assert(!p.isLevelUnlocked(id));
+  if (chapter === "AE-EX") p.completeLevel("4-10");
   p.completeLevel(prerequisite);
   assert(p.isLevelUnlocked(id));
   assert(p.isLevelUnlocked(`${chapter}-1`));
@@ -93,7 +97,8 @@ for (const story of Object.values(storyDefinitions)) test(`${story.id}: comic pa
 test("all supported languages have the full opening and navigation", () => {
   const { languages } = JSON.parse(readFileSync("src/localization/languageRegistry.json", "utf8"));
   for (const language of languages.filter(language => !language.inherits)) {
-    const messages = JSON.parse(readFileSync(`src/localization/catalogs/${language.id}/story.json`, "utf8"));
+    const readCatalog = name => JSON.parse(readFileSync(`src/localization/catalogs/${language.id}/${name}.json`, "utf8"));
+    const messages = { ...readCatalog("ui"), ...readCatalog("story") };
     for (const key of [...Object.values(storyDefinitions).flatMap(story => [story.title, ...story.panels.map(panel => panel.caption)]),
       "story.skip", "story.previous", "story.next", "story.start", "story.label", "story.read", "story.fixedOrderDate"]) assert(messages[key]?.trim(), `${language.id}: ${key}`);
   }

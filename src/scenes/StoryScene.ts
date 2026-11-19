@@ -43,10 +43,12 @@ export class StoryScene extends Phaser.Scene {
     this.add.text(64, 44, `${this.story.id}  ${t(this.story.title)}`, {
       fontFamily: "Arial, sans-serif", fontSize: "28px", color: "#f5f5f5"
     });
-    const { year, month } = this.story.date;
-    this.add.text(64, 82, t("story.fixedOrderDate", { date: formatMonthYear(year, month) }), {
-      fontFamily: "Arial, sans-serif", fontSize: "17px", color: uiTextColors.secondary
-    }).setName("story-date");
+    if (this.story.date) {
+      const { year, month } = this.story.date;
+      this.add.text(64, 82, t("story.fixedOrderDate", { date: formatMonthYear(year, month) }), {
+        fontFamily: "Arial, sans-serif", fontSize: "17px", color: uiTextColors.secondary
+      }).setName("story-date");
+    }
     this.button(1116, 62, 200, "story.skip", () => this.finish());
     this.panels = this.story.panels.map((panel, index) => createStoryPanel(this, panel, index));
     this.button(154, 700, 180, "button.back", () => this.returnToMap());

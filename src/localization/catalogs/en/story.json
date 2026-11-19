@@ -1,4 +1,13 @@
 {
+  "story.symbolDomain.neutral": "On the old maps, the Symbol Domain is still marked as neutral. The Latin squad has never entered it before.",
+  "story.symbolDomain.allegiance": "Some operator characters declined the Axiom Council's invitation and sided with the Dimensional Will. Their outposts now fly banners once used by the geometric forces.",
+  "story.symbolDomain.orders": "The Alpha brothers: “Clear the outposts that sided with the Dimensional Will. Leave the characters who remain neutral alone.”",
+  "story.symbolDomain.entry": "The squad crosses into the Symbol Domain. At the end of the street, the outlines of Tildes and Equals Signs come into view.",
+  "story.symbolCapital.title": "Symbol Domain After-Action Report",
+  "story.symbolCapital.trace": "Field record: The engagement with DEL has ended. Traces found on the battlefield match those recorded at several outposts.",
+  "story.symbolCapital.corruption": "Source: One of the Dimensional Will's chosen was confirmed to have corrupted DEL, a high-ranking figure.",
+  "story.symbolCapital.fall": "Impact: The corruption spread through DEL and caused some operator characters to fall. These characters did not side with the Will by choice.",
+  "story.symbolCapital.report": "Follow-up: Recall the Latin squad and the operator characters who volunteered and were accepted. They will attend advanced training together at Axiom Council headquarters.",
   "story.fixedOrderDate": "{date} · Era of Fixed Order",
   "story.chapter5.title": "Chapter V: Assault on Headquarters",
   "story.chapter5.attack": "The Latin squad reaches headquarters. At the Alpha brothers' command, it advances on the last geometric defense line.",

@@ -80,13 +80,18 @@ test("old saves and one-click completion do not invent flawless records", () => 
 });
 
 test("chapter and group flawless ratings require every operation and use the weakest best clear", () => {
-  const { progress, chapters } = fixture();
-  const nodes = chapters.levelNodesForChapter("AE");
+  const { progress, chapters, levels } = fixture();
+  const nodes = chapters.levelNodesForChapter("AE").filter(node => !levels.getLevelConfig(node.id).story);
   for (const node of nodes.slice(1)) progress.completeLevel(node.id, { difficulty: 9, flawless: true });
   assert.deepEqual(progress.flawlessSummaryForChapters(["AE"]), { count: nodes.length - 1, total: nodes.length, difficulty: undefined });
   progress.completeLevel(nodes[0].id, { difficulty: 0, flawless: true });
   assert.equal(progress.flawlessSummaryForChapters(["AE"]).difficulty, 0);
   progress.completeLevel(nodes[0].id, { difficulty: 4, flawless: true });
+  assert.equal(progress.flawlessSummaryForChapters(["AE"]).difficulty, 4);
+  assert.equal(progress.isChapterCompleted("AE"), true);
+  assert.equal(progress.isLevelCompleted("AE-ST1"), false);
+  progress.completeLevel("AE-ST1", { difficulty: 0, flawless: true });
+  assert.equal(progress.bestFlawlessDifficulty("AE-ST1"), undefined);
   assert.equal(progress.flawlessSummaryForChapters(["AE"]).difficulty, 4);
   assert.equal(progress.flawlessSummaryForChapters(["AE", "1"]).difficulty, undefined);
   assert.deepEqual(progress.flawlessSummaryForChapters(["IF", "IFB"]), { count: 0, total: 0, difficulty: undefined });
@@ -115,8 +120,8 @@ test("Symbol Domain Capital follows Symbol Domain and unlocks AE-EX-1 after DEL"
   assert.equal(chapterGroups.groupForChapter("AE2").id, "ascii");
   assert.equal(chapters.chapterIdForLevelId("AE-10"), "AE");
   assert.equal(chapters.chapterIdForLevelId("AE-EX-1"), "AE2");
-  assert.deepEqual(chapters.levelNodesForChapter("AE2").map(node => node.id), ["AE-EX-1", "AE-EX-2", "AE-EX-3", "AE-EX-4", "AE-EX-5", "AE-EX-6", "AE-EX-7", "AE-EX-8"]);
-  assert.equal(chapters.levelNodesForChapter("AE").length, 10);
+  assert.deepEqual(chapters.levelNodesForChapter("AE2").map(node => node.id), ["AE-EX-ST1", "AE-EX-1", "AE-EX-2", "AE-EX-3", "AE-EX-4", "AE-EX-5", "AE-EX-6", "AE-EX-7", "AE-EX-8"]);
+  assert.equal(chapters.levelNodesForChapter("AE").filter(node => !levels.getLevelConfig(node.id).story).length, 10);
   const level = levels.getLevelConfig("AE-EX-1");
   assert.equal(level.totalWaves, 10);
   assert.equal(level.startingChars, 2000);
@@ -183,7 +188,7 @@ test("Symbol Domain Proving Grounds follows the capital and unlocks AE-T-1 after
   assert.equal(chapterGroups.groupForChapter("AET").id, "ascii");
   assert.equal(chapters.chapterIdForLevelId("AE-T-1"), "AET");
   assert.deepEqual(chapters.levelNodesForChapter("AET").map(node => node.id), ["AE-T-1", "AE-T-2", "AE-T-3", "AE-T-4"]);
-  assert.equal(chapters.levelNodesForChapter("AE").length, 10);
+  assert.equal(chapters.levelNodesForChapter("AE").filter(node => !levels.getLevelConfig(node.id).story).length, 10);
   const level = levels.getLevelConfig("AE-T-1");
   assert.equal(level.totalWaves, 10);
   assert.equal(level.startingChars, 2000);

@@ -1,4 +1,13 @@
 {
+  "story.symbolDomain.neutral": "古い地図では、記号領域は今も中立と記されている。ラテン文字小隊がここに入るのは初めてだ。",
+  "story.symbolDomain.allegiance": "一部の演算記号は公理評議会の誘いを断り、「次元の意志」についた。その拠点には幾何体がかつて使った旗が掲げられている。",
+  "story.symbolDomain.orders": "アルファ兄弟：「次元の意志についた拠点を掃討せよ。中立を保つ記号には手を出すな。」",
+  "story.symbolDomain.entry": "小隊は記号領域の境界を越える。通りの先にチルダと等号の輪郭がかすかに見えた。",
+  "story.symbolCapital.title": "記号領域 作戦報告",
+  "story.symbolCapital.trace": "現場記録：DELとの交戦は終了。戦場に残った異常な痕跡は、複数の拠点で採取した記録と一致した。",
+  "story.symbolCapital.corruption": "汚染源：「次元の意志」に選ばれた者の一人が上位者DELを汚染したことを確認。",
+  "story.symbolCapital.fall": "影響範囲：汚染はDELを介して広がり、一部の演算記号を堕落させた。これらの記号が自ら意志についたわけではない。",
+  "story.symbolCapital.report": "次の任務：ラテン文字小隊と、今回志願して編入された演算記号を公理評議会本部に召還し、上級訓練に参加させる。",
   "story.fixedOrderDate": "定序紀元 {date}",
   "story.chapter5.title": "第五章：本部攻略",
   "story.chapter5.attack": "ラテン文字小隊は本部にたどり着く。アルファ兄弟の号令で、幾何体の最後の防衛線へと進む。",
