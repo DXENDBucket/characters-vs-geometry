@@ -74,6 +74,8 @@ try {
     const { towerWordMatches } = await imported("/src/game/towerWords.ts");
     const { getEnemySkillState } = await imported("/src/game/skillState.ts");
     const { siegeRamSpeed } = await imported("/src/game/enemyCombatRules.ts");
+    const { syncTowerFinalStats } = await imported("/src/game/unitStatRules.ts");
+    const { changeTowerHealth, syncHealthBar } = await imported("/src/game/towerHealth.ts");
     const { BOARD_X, BOARD_Y, CELL_WIDTH, CELL_HEIGHT } = await imported("/src/config.ts");
     const cards = ["X", "A", "B", "D", "F", "I", "R", "E", "C"];
     const px = col => BOARD_X + (col + .5) * CELL_WIDTH;
@@ -88,21 +90,22 @@ try {
     const gold = "#ffd75a", cyan = "#9fdcff";
     game.loop.sleep();
     const tick = () => game.step(time += dt, dt);
-    function battle(levelId, loadout = cards) {
+    function battle(levelId, loadout = cards, difficulty = 3) {
       for (const active of game.scene.getScenes(true)) game.scene.stop(active.sys.settings.key);
-      game.scene.start("GameScene", { levelId, selectedCards: loadout, seed: 135103, difficulty: 3, persistProgress: false,
+      game.scene.start("GameScene", { levelId, selectedCards: loadout, seed: 135103, difficulty, persistProgress: false,
         policy: { version: 1, slotCount: loadout.length, allowedCards: loadout, reselectEnabled: false, pauseOnLocalModal: true } });
       tick();
       scene = game.scene.getScene("GameScene");
     }
     function spawn(kind, lane, x) {
-      scene.runtime.spawnEnemy({ kind, lane, x, time: scene.battleTime, waveNumber: 1, waveWeight: 0, finalDamageReduction: 0.3 });
+      scene.runtime.spawnEnemy({ kind, lane, x, time: scene.battleTime, waveNumber: 1, waveWeight: 0,
+        finalDamageReduction: scene.world.options.difficulty.finalDamageReduction });
       return scene.enemies.at(-1);
     }
     function wave(index) {
       for (let lane = 0; lane < 7; lane++) {
-        spawn(index < 2 ? "circle" : "square2", lane, px(index === 2 ? 8 : 10) + (lane % 3) * 13);
-        spawn(lane % 2 ? "triangle2" : "triangle3", lane, px(index === 2 ? 9 : 11) + lane * 7);
+        spawn(index < 2 ? "circle" : "square2", lane, px(11) + (lane % 3) * 13);
+        spawn(lane % 2 ? "triangle2" : "triangle3", lane, px(12.7) + lane * 5);
         if (index >= 3) spawn(lane % 2 ? "shootingTriangle" : "pentagon", lane, px(12) + lane * 6);
       }
     }
@@ -117,13 +120,18 @@ try {
       if (t === reveal) {
         const words = towerWordMatches(scene.towers).filter(match => match.active).map(match => match.definition.word);
         if (!words.includes("FIRE") || !words.includes("ICE")) throw Error(`Crossword activation failed: ${words}`);
+        const front = scene.towers.filter(tower => tower.column === 7 || tower.column === 8);
+        if (front.length !== 14 || front.some(tower => tower.hp !== tower.maxHp)) throw Error("Wounded or missing crossword front line");
       }
     }
     battle("5-7");
     function column(col, choose, level) {
       for (let lane = 0; lane < 7; lane++) {
-        if (!scene.spawnGeneratedTower(typeof choose === "function" ? choose(lane) : choose, lane, col, level))
-          throw Error(`Could not stage column ${col}, lane ${lane}`);
+        const tower = scene.spawnGeneratedTower(typeof choose === "function" ? choose(lane) : choose, lane, col, level);
+        if (!tower) throw Error(`Could not stage column ${col}, lane ${lane}`);
+        syncTowerFinalStats(tower, { towers: scene.towers });
+        changeTowerHealth(tower, tower.maxHp - tower.hp);
+        syncHealthBar(tower);
       }
     }
     column(0, "X", 3);
@@ -218,7 +226,7 @@ try {
     function stageShot(next) {
       shot = next;
       if (shot === "title") { stageTitle(); return; }
-      battle(shot === "boss" ? "5-10" : "5-7", ["X", "E", "C", "v", "H", "k", "D"]);
+      battle(shot === "boss" ? "5-10" : "5-7", ["X", "E", "C", "v", "H", "k", "D"], 5);
       if (shot === "ramp") {
         // A rank-I triangle has room to land inside the board even after a long run-up.
         runway = approach([[4, "triangleRam", 3, 11.6], [4.5, "angelPentagonRam3", 1, 12.9],
