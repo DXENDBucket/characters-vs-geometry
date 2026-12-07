@@ -169,6 +169,12 @@ try {
   assert.equal(await page.evaluate(() => window.__audio.soundPlayer.music.track), "boss");
   assert.match(await page.evaluate(() => window.__audio.soundPlayer.music.element.src), /cubic-warning.mp3$/);
   assert.equal(await page.evaluate(() => window.__audio.soundPlayer.music.element.error), null);
+  await start("GameScene", { levelId: "2-1", selectedCards: ["A"], difficulty: 0, seed: 42 });
+  await page.waitForFunction(() => {
+    const audio = window.__audio.soundPlayer.music.element;
+    return audio?.src.endsWith("/circular-battle-pt-2.mp3") && audio.currentTime > .05;
+  });
+  assert.equal(await page.evaluate(() => window.__audio.soundPlayer.music.element.error), null);
   await start("SettingsScene");
   assert.equal(await page.evaluate(() => window.__audio.soundPlayer.music.element.paused), true);
   assert.equal(await page.evaluate(() => window.__audio.soundPlayer.music.track), undefined);

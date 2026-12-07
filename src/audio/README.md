@@ -9,12 +9,13 @@
 
 ## Music
 
-The user supplied both source files. They are copied into `public/audio` and included by the normal Vite build, including desktop builds:
+The supplied source files are in `public/audio` and included by the normal Vite build. Packaged Electron builds currently omit them. Chapter 0 has no background music.
 
 | Use | Track | Asset |
 | --- | --- | --- |
-| Regular battles and tutorials | Circular Battle | `audio/circular-battle.mp3` |
-| Boss battles, including Boss Endless | Cubic Warning | `audio/cubic-warning.mp3` |
+| Chapter 1 regular battles and exercises | Circular Battle | `audio/circular-battle.mp3` |
+| Chapter 1 bosses | Cubic Warning | `audio/cubic-warning.mp3` |
+| Chapters 2 onward, ASCII Expansion and Infinite Front | Circular Battle pt. II | `audio/circular-battle-pt-2.mp3` |
 
 Default music gain is 16%, further multiplied by the 50% master gain. Pausing a battle or opening a battle menu pauses playback; resuming continues at the same position. Ending or leaving a battle clears its track. Backgrounding suspends both music and effects.
 

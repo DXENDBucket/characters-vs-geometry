@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { navigateToScene } from "../render/sceneNavigation";
 import { bindBattleAudio } from "../audio/battleAudio";
+import { battleMusicTrack } from "../audio/music";
 import { playSound, soundPlayer } from "../audio/player";
 import { BattleProfile, type BattleRewards } from "../battleProfile";
 import {
@@ -655,7 +656,7 @@ export class GameScene extends Phaser.Scene {
         open: () => this.openPauseMenu(), isOpen: () => this.menuOpen
       });
     }
-    bindBattleAudio(this, !!this.levelConfig.bossKind, () => ({
+    bindBattleAudio(this, battleMusicTrack(chapterIdForLevelId(this.levelId), !!this.levelConfig.bossKind), () => ({
       paused: this.battlePaused || this.menuOpen || this.reselectOpen || !!this.replayControls?.paused,
       finished: this.gameOver || this.session.playbackComplete
     }));

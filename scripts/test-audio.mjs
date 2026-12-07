@@ -6,6 +6,7 @@ import { createTypeScriptLoader } from "./helpers/load-typescript.mjs";
 const load = createTypeScriptLoader();
 const { soundDefinitions, synthesizeSound } = load("src/audio/sounds.ts");
 const { normalizeAudioSettings, validAudioSettings, DEFAULT_AUDIO_SETTINGS } = load("src/audio/settings.ts");
+const { battleMusicTrack, musicTracks } = load("src/audio/music.ts");
 const KEY = "characters-vs-geometry-preferences";
 
 test("desktop builds without music never create an audio element for battle tracks", () => {
@@ -15,12 +16,21 @@ test("desktop builds without music never create an audio element for battle trac
   });
   const { BattleMusic } = musicLoad("src/audio/music.ts");
   const music = new BattleMusic();
-  for (const track of ["battle", "boss", undefined]) {
+  for (const track of [...Object.keys(musicTracks), undefined]) {
     music.setTrack(track);
     music.connect({}, {});
     music.sync();
   }
   music.destroy();
+});
+
+test("the first chapter keeps its own battle and boss tracks", () => {
+  assert.equal(battleMusicTrack("0", false), undefined);
+  assert.equal(battleMusicTrack("1", false), "battle");
+  assert.equal(battleMusicTrack("1", true), "boss");
+  for (const chapter of ["2", "5", "AE2", "IFB"]) {
+    for (const boss of [false, true]) assert.equal(battleMusicTrack(chapter, boss), "expansion");
+  }
 });
 
 test("ion impact audio follows battle pause state and cleans up its listener on restart", () => {
@@ -33,7 +43,7 @@ test("ion impact audio follows battle pause state and cleans up its listener on 
   const state = { paused: false, finished: false };
   const scene = { events: new EventEmitter(), scene: { isPaused: () => false } };
   for (let run = 0; run < 3; run++) {
-    bindBattleAudio(scene, false, () => state);
+    bindBattleAudio(scene, "battle", () => state);
     assert.equal(scene.events.listenerCount("ion-impact"), 1);
     scene.events.emit("ion-impact", BOARD_X + BOARD_WIDTH / 2);
     state.paused = true; scene.events.emit("ion-impact", BOARD_X);
