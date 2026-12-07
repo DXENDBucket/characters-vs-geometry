@@ -6,12 +6,14 @@ import electron from "electron";
 import { once } from "node:events";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { renderStoreCapsules } from "./store-capsules.mjs";
 
 const option = name => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 const audio = resolve(option("audio") ?? "Chars.mp3");
 const ffmpeg = option("ffmpeg") ?? "ffmpeg";
 const output = resolve(option("out") ?? "logs/trailer/desktop/Charset-trailer.mp4");
 const stillsOnly = process.argv.includes("--stills");
+const storeDir = option("store-assets");
 const fps = 30, rate = 11025;
 const decoded = spawnSync(ffmpeg, ["-v", "error", "-i", audio, "-ac", "1", "-ar", String(rate), "-f", "f32le", "pipe:1"], { maxBuffer: 32 * 1024 * 1024 });
 assert.equal(decoded.status, 0, String(decoded.error ?? decoded.stderr));
@@ -42,8 +44,11 @@ const actions = [
 ].map(([at, ...rest]) => [sync(at), ...rest]);
 const cuts = Object.fromEntries(Object.entries({ heart: 19.5, ramp: 23.8, angel: 31.5, laser: 36.6, boss: 40.3, title: seconds - 4.3 })
   .map(([key, at]) => [key, sync(at)]));
+const storeShots = Object.fromEntries([
+  [11.5, "01-cross-your-words"], [20.8, "02-heart-rally"], [33.8, "04-ascension"]
+].map(([at, name]) => [Math.round(at * fps), name]));
 const stillFrames = [1.9, 7.8, 11.5, 15.5, 20.8, 22.6, 25.5, 27.5, 29.2, 33.1, 37.1, 39, 42.7, seconds - 1.4].map(at => Math.round(at * fps));
-await mkdir(dirname(output), { recursive: true });
+await mkdir(storeDir ?? dirname(output), { recursive: true });
 
 const { _electron } = await import(option("playwright") ? pathToFileURL(resolve(option("playwright"))).href : "playwright");
 const url = option("url") ?? "http://127.0.0.1:5173";
@@ -55,7 +60,7 @@ try {
   app = await _electron.launch({ executablePath: electron, args: ["."], env });
   const page = await app.firstWindow();
   await page.waitForSelector("canvas", { state: "attached" });
-  await page.setViewportSize({ width: 1920, height: 1140 });
+  await page.setViewportSize(storeDir ? { width: 3200, height: 1800 } : { width: 1920, height: 1140 });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.addInitScript(() => localStorage.setItem("characters-vs-geometry-language", "en"));
@@ -66,7 +71,7 @@ try {
   });
   await page.reload();
   await page.waitForFunction(() => window.trailerGame?.scene.isActive("MainMenuScene"));
-  await page.evaluate(async ({ actions, cuts, seconds, fps }) => {
+  await page.evaluate(async ({ actions, cuts, seconds, fps, storeCapture }) => {
     const game = window.trailerGame;
     const imported = path => import(performance.getEntriesByType("resource").map(entry => entry.name)
       .find(url => new URL(url).pathname === path) ?? path);
@@ -228,7 +233,9 @@ try {
     function stageShot(next) {
       shot = next;
       if (shot === "title") { stageTitle(); return; }
-      battle(shot === "boss" ? "1-5" : "5-7", ["X", "E", "C", "v", "H", "k", "D"], 5);
+      const varied = storeCapture && shot === "angel";
+      const loadout = varied ? ["X", "I", "y", "E", "z", "H", "e", "w", "D", "B"] : ["X", "E", "C", "v", "H", "k", "D"];
+      battle(shot === "boss" ? "1-5" : "5-7", loadout, 5);
       if (shot === "ramp") {
         // A rank-I triangle has room to land inside the board even after a long run-up.
         runway = approach([[4, "triangleRam", 3, 11.6], [4.5, "angelPentagonRam3", 1, 12.9],
@@ -240,7 +247,13 @@ try {
       } else if (shot === "angel") {
         approach([2, 3, 4].flatMap(lane => [[0, "hexMace3", lane, 12.5], [3.5, "angelPentagonRam3", lane, 12.7]]), 8);
       }
-      formation();
+      if (varied) {
+        column(1, "X", 6);
+        column(2, lane => lane % 2 ? "I" : "y", 3);
+        column(4, lane => lane % 2 ? "z" : "E", 4);
+        column(6, lane => lane % 2 ? "e" : "H", 4);
+        column(7, lane => ["w", "D", "B"][lane % 3], 5);
+      } else formation();
       backgroundWave(Object.keys(cuts).indexOf(shot), 0);
       nextBackground = cuts[shot] + 1.65;
       if (shot === "heart") {
@@ -272,7 +285,7 @@ try {
       }, true);
       tick();
     }
-    function render(frame) {
+    function render(frame, composeTrailer = true) {
       if (frame !== last + 1) throw Error("Capture frames must run in order");
       last = frame;
       const t = frame / fps;
@@ -310,6 +323,7 @@ try {
         witnessed.add("backline landing");
       if (shot === "angel" && angel.skills.ascension.activeUntil > scene.battleTime) witnessed.add("ascension");
       if (shot === "laser" && laser.attackAt > firstLaserAt) witnessed.add("laser attack");
+      if (!composeTrailer) return;
       ctx.setTransform(1.5, 0, 0, 1.5, 0, 0);
       ctx.globalAlpha = 1;
       ctx.fillStyle = "#050505"; ctx.fillRect(0, 0, W, H);
@@ -364,39 +378,130 @@ try {
       }
       return result;
     };
+    function cleanStoreFrame(centerX, centerY, width) {
+      ctx.resetTransform();
+      ctx.globalAlpha = 1;
+      const height = width * canvas.height / canvas.width;
+      const sx = game.canvas.width / game.scale.width, sy = game.canvas.height / game.scale.height;
+      const x = Math.max(0, Math.min(centerX - width / 2, game.scale.width - width));
+      const y = Math.max(0, Math.min(centerY - height / 2, game.scale.height - height));
+      ctx.drawImage(game.canvas, x * sx, y * sy, width * sx, height * sy, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/png").split(",")[1];
+    }
+    const storeFraming = {
+      "01-cross-your-words": [px(5.5), py(3), 710],
+      "02-heart-rally": [px(8.1), py(3), 730],
+      "04-ascension": [px(7.5), py(2.8), 745]
+    };
+    let capturedRamp = false;
+    window.storeFrames = (start, end, picks) => {
+      const files = [];
+      for (let frame = start; frame < end; frame++) {
+        render(frame, false);
+        if (picks[frame]) files.push([`${picks[frame]}.png`, cleanStoreFrame(...storeFraming[picks[frame]])]);
+        if (!capturedRamp && shot === "ramp" && ram.highFlightStartedAt != null && ram.x < px(6.15)) {
+          files.push(["03-ram-breakthrough.png", cleanStoreFrame(px(6.3), py(2.3), 700)]);
+          capturedRamp = true;
+        }
+      }
+      return files;
+    };
+    window.storeDelFrames = () => {
+      battle("AE-10", ["X", "E", "v", "H", "y", "#", "D", "B", "o"], 5);
+      column(1, "X", 6);
+      column(3, lane => lane % 2 ? "v" : "E", 3);
+      column(5, lane => ["H", "y", "#"][lane % 3], 3);
+      column(6, lane => lane % 2 ? "y" : "E", 4);
+      column(7, lane => ["D", "B", "o"][lane % 3], 5);
+      for (let lane = 0; lane < 7; lane++) {
+        spawn(lane % 2 ? "chevronLeader" : "tilde3", lane, px(10 + lane % 3));
+        spawn(lane % 2 ? "triangle2" : "parentheses2", lane, px(9 + lane % 3 * .4));
+      }
+      const boss = scene.boss;
+      if (boss?.kind !== "del") throw Error("DEL did not spawn");
+      // Start from a staged half-health encounter, after the earlier three-lane attack.
+      boss.delSweep = { phase: "complete", startedAt: 0, homeX: boss.x, homeY: boss.y,
+        previousInvincibleUntil: 0, sealedCells: [] };
+      boss.hp = boss.maxHp * .49;
+      const files = [];
+      for (let frame = 0; frame < 160; frame++) {
+        tick();
+        const sweep = boss.delLaneSweep;
+        if (frame === 63 && sweep?.phase === "warning") files.push(["del-warning.png", cleanStoreFrame(px(8.7), py(3), 770)]);
+        if (sweep?.phase === "sweeping" && sweep.parts.length === 2 && sweep.parts[0].x < px(8.15) && !files.some(([name]) => name.startsWith("05"))) {
+          files.push(["05-del-sweep.png", cleanStoreFrame(px(8.7), py(3), 770)]);
+        }
+      }
+      if (files.length !== 2) throw Error("DEL warning or lane sweep was not captured");
+      return files;
+    };
+    window.storeLogo = () => {
+      stageTitle();
+      const title = game.scene.getScene("TrailerTitle");
+      title.cameras.main.setBackgroundColor("#000000");
+      for (const item of title.logo.list) item.setVisible(true);
+      tick();
+      const logo = document.createElement("canvas");
+      const sx = game.canvas.width / game.scale.width, sy = game.canvas.height / game.scale.height;
+      const width = 952, height = 143;
+      logo.width = Math.round(width * sx); logo.height = Math.round(height * sy);
+      logo.getContext("2d").drawImage(game.canvas, (640 - width / 2) * sx, 285 * sy, width * sx, height * sy,
+        0, 0, logo.width, logo.height);
+      return logo.toDataURL("image/png");
+    };
     window.trailerWitnessed = () => [...witnessed];
     window.trailerCharge = () => charge;
-  }, { actions, cuts, seconds, fps });
+  }, { actions, cuts, seconds, fps, storeCapture: !!storeDir });
 
-  const encoderDone = stillsOnly ? undefined : new Promise((resolve, reject) => {
-    encoder = spawn(ffmpeg, ["-y", "-v", "warning", "-f", "image2pipe", "-framerate", String(fps), "-vcodec", "mjpeg", "-i", "pipe:0",
-      "-i", audio, "-map", "0:v:0", "-map", "1:a:0", "-shortest", "-c:v", "libx264", "-preset", "fast", "-crf", "17",
-      "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", output], { stdio: ["pipe", "ignore", "inherit"] });
-    encoder.on("error", reject);
-    encoder.on("close", code => code === 0 ? resolve() : reject(new Error(`FFmpeg exited with code ${code}`)));
-    encoder.stdin.on("error", reject);
-  });
-  encoderDone?.catch(() => {});
-  for (let i = 0; i < frames; i += 15) {
-    const batch = await page.evaluate(({ start, end, stillFrames, stillsOnly }) => window.trailerFrames(start, end, stillFrames, stillsOnly),
-      { start: i, end: Math.min(i + 15, frames), stillFrames, stillsOnly });
-    for (const [frame, data] of batch) {
-      const jpg = Buffer.from(data, "base64");
-      if (stillFrames.includes(frame)) await writeFile(resolve(dirname(output), `trailer-${String(frame).padStart(4, "0")}.jpg`), jpg);
-      if (encoder && !encoder.stdin.write(jpg)) await Promise.race([once(encoder.stdin, "drain"), encoderDone]);
+  if (storeDir) {
+    const saveImages = async images => {
+      for (const [name, data] of images) await writeFile(resolve(storeDir, name), Buffer.from(data, "base64"));
+    };
+    const end = Math.max(...Object.keys(storeShots).map(Number)) + 1;
+    let captureCount = 0;
+    for (let start = 0; start < end; start += 60) {
+      const shots = await page.evaluate(({ start, end, storeShots }) => window.storeFrames(start, end, storeShots),
+        { start, end: Math.min(start + 60, end), storeShots });
+      await saveImages(shots);
+      captureCount += shots.length;
     }
-    if (i % 300 === 0) console.log(`Captured ${Math.min(i + 15, frames)}/${frames} frames`);
+    assert.equal(captureCount, Object.keys(storeShots).length + 1, "Missing a battlefield screenshot");
+    await saveImages(await page.evaluate(() => window.storeDelFrames()));
+    const logo = await page.evaluate(() => window.storeLogo());
+    await saveImages(await page.evaluate(renderStoreCapsules, logo));
+    assert.deepEqual(errors, []);
+    console.log(`Wrote Steam screenshots and capsules to ${resolve(storeDir)}`);
+  } else {
+    const encoderDone = stillsOnly ? undefined : new Promise((resolve, reject) => {
+      encoder = spawn(ffmpeg, ["-y", "-v", "warning", "-f", "image2pipe", "-framerate", String(fps), "-vcodec", "mjpeg", "-i", "pipe:0",
+        "-i", audio, "-map", "0:v:0", "-map", "1:a:0", "-shortest", "-c:v", "libx264", "-preset", "fast", "-crf", "17",
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", output], { stdio: ["pipe", "ignore", "inherit"] });
+      encoder.on("error", reject);
+      encoder.on("close", code => code === 0 ? resolve() : reject(new Error(`FFmpeg exited with code ${code}`)));
+      encoder.stdin.on("error", reject);
+    });
+    encoderDone?.catch(() => {});
+    for (let i = 0; i < frames; i += 15) {
+      const batch = await page.evaluate(({ start, end, stillFrames, stillsOnly }) => window.trailerFrames(start, end, stillFrames, stillsOnly),
+        { start: i, end: Math.min(i + 15, frames), stillFrames, stillsOnly });
+      for (const [frame, data] of batch) {
+        const jpg = Buffer.from(data, "base64");
+        if (stillFrames.includes(frame)) await writeFile(resolve(dirname(output), `trailer-${String(frame).padStart(4, "0")}.jpg`), jpg);
+        if (encoder && !encoder.stdin.write(jpg)) await Promise.race([once(encoder.stdin, "drain"), encoderDone]);
+      }
+      if (i % 300 === 0) console.log(`Captured ${Math.min(i + 15, frames)}/${frames} frames`);
+    }
+    assert.deepEqual(errors, []);
+    const witnessed = await page.evaluate(() => window.trailerWitnessed());
+    console.log("Captured battle events:", witnessed);
+    const charge = await page.evaluate(() => window.trailerCharge());
+    console.log("Visible charge [cells, speed]:", charge);
+    for (const kind of ["triangleRam", "angelPentagonRam3", "hexMace3"]) assert(charge[kind], `Missing ground charge: ${kind}`);
+    for (const event of ["heart pull", "airborne ram", "backline landing", "pentagon vault", "mace impact", "ascension", "laser attack"])
+      assert(witnessed.includes(event), `Missing battle footage: ${event}`);
+    if (encoder) { encoder.stdin.end(); await encoderDone; }
+    console.log(stillsOnly ? `Wrote preview frames in ${dirname(output)}` : `Encoded ${seconds.toFixed(2)}s: ${output}`);
   }
-  assert.deepEqual(errors, []);
-  const witnessed = await page.evaluate(() => window.trailerWitnessed());
-  console.log("Captured battle events:", witnessed);
-  const charge = await page.evaluate(() => window.trailerCharge());
-  console.log("Visible charge [cells, speed]:", charge);
-  for (const kind of ["triangleRam", "angelPentagonRam3", "hexMace3"]) assert(charge[kind], `Missing ground charge: ${kind}`);
-  for (const event of ["heart pull", "airborne ram", "backline landing", "pentagon vault", "mace impact", "ascension", "laser attack"])
-    assert(witnessed.includes(event), `Missing battle footage: ${event}`);
-  if (encoder) { encoder.stdin.end(); await encoderDone; }
-  console.log(stillsOnly ? `Wrote preview frames in ${dirname(output)}` : `Encoded ${seconds.toFixed(2)}s: ${output}`);
 } finally {
   if (encoder?.exitCode === null) encoder.kill();
   if (app) await app.close();

@@ -165,6 +165,20 @@ Saved debug preferences cannot enable tools without this runtime capability.
 Historical debug replay commands remain intact; multiplayer still denies debug
 commands regardless of the launch flag. This is an entry gate, not anti-cheat.
 
+## Store Images
+
+With the Vite dev server running, export local Steam artwork using the trailer's
+Electron capture setup:
+
+```powershell
+node scripts/render-trailer.mjs --store-assets=logs/steam-store-focus "--audio=<Chars.mp3>" "--ffmpeg=<ffmpeg.exe>" "--playwright=<playwright/index.mjs>"
+```
+
+The export writes four capsule sizes, five cropped 1920x1080 gameplay captures,
+and an alternate DEL warning capture. The half-health DEL screenshot shows the
+live sweep logic on rows 2 and 6. The capture uses an isolated profile and never
+uploads anything.
+
 ## Verification
 
 ```
