@@ -24,11 +24,13 @@ test("desktop builds without music never create an audio element for battle trac
   music.destroy();
 });
 
-test("the first chapter keeps its own battle and boss tracks", () => {
+test("the first two chapters have dedicated boss tracks", () => {
   assert.equal(battleMusicTrack("0", false), undefined);
   assert.equal(battleMusicTrack("1", false), "battle");
   assert.equal(battleMusicTrack("1", true), "boss");
-  for (const chapter of ["2", "5", "AE2", "IFB"]) {
+  assert.equal(battleMusicTrack("2", false), "expansion");
+  assert.equal(battleMusicTrack("2", true), "tetrahedron");
+  for (const chapter of ["3", "5", "AE2", "IFB"]) {
     for (const boss of [false, true]) assert.equal(battleMusicTrack(chapter, boss), "expansion");
   }
 });

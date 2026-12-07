@@ -1,13 +1,16 @@
 export const musicTracks = {
   battle: "audio/circular-battle.mp3",
   boss: "audio/cubic-warning.mp3",
+  tetrahedron: "audio/tetrahedral-assault.mp3",
   expansion: "audio/circular-battle-pt-2.mp3"
 } as const;
 export type MusicTrack = keyof typeof musicTracks;
 
 export function battleMusicTrack(chapterId: string, boss: boolean): MusicTrack | undefined {
   if (chapterId === "0") return undefined;
-  return chapterId === "1" ? (boss ? "boss" : "battle") : "expansion";
+  if (chapterId === "1") return boss ? "boss" : "battle";
+  if (chapterId === "2" && boss) return "tetrahedron";
+  return "expansion";
 }
 
 /** Stream long tracks instead of decoding the entire soundtrack into PCM memory. */

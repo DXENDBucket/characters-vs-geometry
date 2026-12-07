@@ -175,6 +175,11 @@ try {
     return audio?.src.endsWith("/circular-battle-pt-2.mp3") && audio.currentTime > .05;
   });
   assert.equal(await page.evaluate(() => window.__audio.soundPlayer.music.element.error), null);
+  await start("GameScene", { levelId: "2-10", selectedCards: ["A"], difficulty: 0, seed: 42 });
+  await page.waitForFunction(() => {
+    const audio = window.__audio.soundPlayer.music.element;
+    return audio?.src.endsWith("/tetrahedral-assault.mp3") && audio.currentTime > .05;
+  });
   await start("SettingsScene");
   assert.equal(await page.evaluate(() => window.__audio.soundPlayer.music.element.paused), true);
   assert.equal(await page.evaluate(() => window.__audio.soundPlayer.music.track), undefined);
