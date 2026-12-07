@@ -1,4 +1,11 @@
 {
+  "credits.title": "Авторы и благодарности",
+  "credits.creator": "Разработчик",
+  "credits.music": "Музыка",
+  "credits.musicBody": "Музыка создана при помощи Suno.",
+  "credits.inspiration": "Источники вдохновения",
+  "credits.inspirationBody": "Оборона по линиям вдохновлена Plants vs. Zombies, а очки навыков — Arknights.",
+  "credits.thanks": "Спасибо, что удержали последний рубеж вместе с отрядом символов.",
   "coop.title": "Совместная игра",
   "coop.leave": "Покинуть комнату",
   "coop.player": "Игрок",

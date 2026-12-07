@@ -8,6 +8,7 @@ import { GameScene } from "./scenes/GameScene";
 import { LevelSelectScene } from "./scenes/LevelSelectScene";
 import { SettingsScene } from "./scenes/SettingsScene";
 import { MainMenuScene } from "./scenes/MainMenuScene";
+import { CreditsScene } from "./scenes/CreditsScene";
 import { CoopScene } from "./scenes/CoopScene";
 import { EncyclopediaScene } from "./scenes/EncyclopediaScene";
 import { StoryScene } from "./scenes/StoryScene";
@@ -33,7 +34,7 @@ const game = new Phaser.Game({
   plugins: {
     scene: [{ key: "TextQuality", plugin: TextQualityPlugin, start: true }]
   },
-  scene: [MainMenuScene, CoopScene, ChapterGroupSelectScene, ChapterSelectScene, LevelSelectScene, SettingsScene, EncyclopediaScene, CardSelectScene, StoryScene, GameScene],
+  scene: [MainMenuScene, CreditsScene, CoopScene, ChapterGroupSelectScene, ChapterSelectScene, LevelSelectScene, SettingsScene, EncyclopediaScene, CardSelectScene, StoryScene, GameScene],
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,

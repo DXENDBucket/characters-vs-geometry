@@ -1,4 +1,11 @@
 {
+  "credits.title": "Crediti",
+  "credits.creator": "Sviluppo individuale",
+  "credits.music": "Musica",
+  "credits.musicBody": "La colonna sonora è stata creata con l’aiuto di Suno.",
+  "credits.inspiration": "Ispirazioni",
+  "credits.inspirationBody": "Plants vs. Zombies ha ispirato la difesa per corsie e Arknights il sistema dei punti abilità.",
+  "credits.thanks": "Grazie per aver difeso l’ultima linea con la squadra di caratteri.",
   "coop.title": "Cooperativa",
   "coop.leave": "Lascia stanza",
   "coop.player": "Giocatore",

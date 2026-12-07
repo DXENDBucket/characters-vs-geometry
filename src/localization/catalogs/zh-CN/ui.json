@@ -1,4 +1,11 @@
 {
+  "credits.title": "制作与致谢",
+  "credits.creator": "独立制作",
+  "credits.music": "音乐",
+  "credits.musicBody": "游戏配乐使用 Suno 辅助制作。",
+  "credits.inspiration": "灵感来源",
+  "credits.inspirationBody": "致敬《植物大战僵尸》的分行布防与《明日方舟》的技力设计。它们是本作部分机制的灵感来源。",
+  "credits.thanks": "感谢你为这支字符小队守住了最后一行。",
   "coop.title": "同场合作",
   "coop.leave": "退出房间",
   "coop.player": "玩家",

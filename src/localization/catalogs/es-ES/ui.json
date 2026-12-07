@@ -1,4 +1,11 @@
 {
+  "credits.title": "Créditos",
+  "credits.creator": "Desarrollo en solitario",
+  "credits.music": "Música",
+  "credits.musicBody": "La banda sonora se creó con la ayuda de Suno.",
+  "credits.inspiration": "Inspiración",
+  "credits.inspirationBody": "Plants vs. Zombies inspiró la defensa por carriles y Arknights, el sistema de puntos de habilidad.",
+  "credits.thanks": "Gracias por defender la última línea junto al escuadrón de caracteres.",
   "coop.title": "Cooperativo",
   "coop.leave": "Salir de la sala",
   "coop.player": "Jugador",

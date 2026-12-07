@@ -1,4 +1,11 @@
 {
+  "credits.title": "制作・謝辞",
+  "credits.creator": "個人制作",
+  "credits.music": "音楽",
+  "credits.musicBody": "ゲーム音楽の制作に Suno を使用しました。",
+  "credits.inspiration": "影響を受けた作品",
+  "credits.inspirationBody": "レーン防衛は Plants vs. Zombies、スキルポイントの仕組みは『アークナイツ』に着想を得ています。",
+  "credits.thanks": "文字たちと最後の一列を守ってくれて、ありがとう。",
   "coop.title": "協力プレイ",
   "coop.leave": "ルームを退出",
   "coop.player": "プレイヤー",

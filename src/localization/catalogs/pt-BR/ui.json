@@ -1,4 +1,11 @@
 {
+  "credits.title": "Créditos",
+  "credits.creator": "Desenvolvimento solo",
+  "credits.music": "Música",
+  "credits.musicBody": "A trilha sonora foi criada com a ajuda do Suno.",
+  "credits.inspiration": "Inspirações",
+  "credits.inspirationBody": "Plants vs. Zombies inspirou a defesa por fileiras, e Arknights inspirou o sistema de pontos de habilidade.",
+  "credits.thanks": "Obrigado por manter a última linha de defesa junto ao esquadrão de caracteres.",
   "coop.title": "Cooperativo",
   "coop.leave": "Sair da sala",
   "coop.player": "Jogador",

@@ -1,4 +1,11 @@
 {
+  "credits.title": "Mitwirkende",
+  "credits.creator": "Einzelentwicklung",
+  "credits.music": "Musik",
+  "credits.musicBody": "Der Soundtrack entstand mit Unterstützung von Suno.",
+  "credits.inspiration": "Inspiration",
+  "credits.inspirationBody": "Plants vs. Zombies inspirierte die Verteidigung in Reihen und Arknights das System der Fähigkeitspunkte.",
+  "credits.thanks": "Danke, dass du mit der Zeichentruppe die letzte Linie gehalten hast.",
   "coop.title": "Koop",
   "coop.leave": "Raum verlassen",
   "coop.player": "Spieler",

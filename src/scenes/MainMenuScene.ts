@@ -8,6 +8,7 @@ import { createTowerWord } from "../render/towerWord";
 import { SaveMenu } from "../render/saveMenu";
 import { ReplayMenu } from "../render/replayMenu";
 import { navigateToScene } from "../render/sceneNavigation";
+import { isLevelCompleted } from "../progress";
 import type { CardId } from "../types";
 
 interface MenuItem {
@@ -87,8 +88,10 @@ export class MainMenuScene extends Phaser.Scene {
     }
 
     const centerX = width / 2;
-    const titleY = Math.round(height * (height < 700 ? 0.20 : 0.23));
-    const titleScale = Math.min(1, (width - 64) / 920);
+    const showCredits = isLevelCompleted("5-10");
+    const compact = showCredits && height < 700;
+    const titleY = Math.round(height * (compact ? 0.17 : height < 700 ? 0.20 : 0.23));
+    const titleScale = Math.min(compact ? 0.8 : 1, (width - 64) / 920);
     this.drawTitle(centerX, titleY, titleScale);
     const subtitleY = titleY + 76 * titleScale + 24;
     this.root.add(this.add.text(centerX, subtitleY, t("menu.subtitle"), {
@@ -96,8 +99,9 @@ export class MainMenuScene extends Phaser.Scene {
     }).setOrigin(0.5));
 
     const portrait = height > width;
-    const spacing = portrait ? 72 : height < 700 ? 48 : 52;
-    const startY = Math.min(Math.max(subtitleY + 54, height * 0.43), height - spacing * 6 - 38);
+    const spacing = portrait ? 72 : compact ? 46 : height < 700 ? 48 : 52;
+    const lastIndex = showCredits ? 7 : 6;
+    const startY = Math.min(Math.max(subtitleY + 54, height * 0.43), height - spacing * lastIndex - 38);
     this.addMenuItem(centerX, startY, t("menu.singlePlayer"), () => navigateToScene(this, "ChapterGroupSelectScene"));
     this.addMenuItem(centerX, startY + spacing, t("menu.multiplayer"), () => navigateToScene(this, "CoopScene"));
     this.addMenuItem(centerX, startY + spacing * 2, t("button.encyclopedia"), () => navigateToScene(this, "EncyclopediaScene"));
@@ -107,7 +111,8 @@ export class MainMenuScene extends Phaser.Scene {
     });
     this.addMenuItem(centerX, startY + spacing * 4, t("menu.replays"), () => this.openReplays());
     this.addMenuItem(centerX, startY + spacing * 5, t("menu.saves"), () => this.openSaves());
-    this.addMenuItem(centerX, startY + spacing * 6, t("menu.quit"), () => this.quit());
+    if (showCredits) this.addMenuItem(centerX, startY + spacing * 6, t("credits.title"), () => navigateToScene(this, "CreditsScene"));
+    this.addMenuItem(centerX, startY + spacing * lastIndex, t("menu.quit"), () => this.quit());
   }
 
   private drawTitle(centerX: number, y: number, scale: number) {

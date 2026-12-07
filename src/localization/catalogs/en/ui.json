@@ -1,4 +1,11 @@
 {
+  "credits.title": "Credits",
+  "credits.creator": "Solo developer",
+  "credits.music": "Music",
+  "credits.musicBody": "The soundtrack was created with the help of Suno.",
+  "credits.inspiration": "Inspirations",
+  "credits.inspirationBody": "Plants vs. Zombies inspired the lane defense, and Arknights inspired the skill point system.",
+  "credits.thanks": "Thank you for holding the last line with the character squad.",
   "coop.title": "Co-op",
   "coop.leave": "Leave Room",
   "coop.player": "Player",
