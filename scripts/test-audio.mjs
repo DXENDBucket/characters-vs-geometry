@@ -24,15 +24,15 @@ test("desktop builds without music never create an audio element for battle trac
   music.destroy();
 });
 
-test("the first two chapters have dedicated boss tracks", () => {
-  assert.equal(battleMusicTrack("0", false), undefined);
-  assert.equal(battleMusicTrack("1", false), "battle");
-  assert.equal(battleMusicTrack("1", true), "boss");
-  assert.equal(battleMusicTrack("2", false), "expansion");
-  assert.equal(battleMusicTrack("2", true), "tetrahedron");
-  for (const chapter of ["3", "5", "AE2", "IFB"]) {
-    for (const boss of [false, true]) assert.equal(battleMusicTrack(chapter, boss), "expansion");
-  }
+test("battle music follows chapter overrides, boss themes and default tracks", () => {
+  const cases = [
+    ["0", undefined, undefined], ["1", undefined, "battle"], ["1", "cube", "boss"], ["1", "cube2", "boss"],
+    ["2", undefined, "expansion"], ["2", "tetrahedron", "tetrahedron"], ["2", "tetrahedron2", "tetrahedron"],
+    ["3", "dodecahedron", "dodecahedron"], ["5", "dodecahedron2", "dodecahedron"], ["IFB", "dodecahedron", "dodecahedron"],
+    ["4", "octahedron", "tetrahedron"], ["5", "octahedron2", "tetrahedron"], ["5", "icosahedron", "tetrahedron"],
+    ["AE2", "del", "tetrahedron"], ["IFB", "cube", "tetrahedron"], ["AE2", undefined, "expansion"]
+  ];
+  for (const [chapter, boss, track] of cases) assert.equal(battleMusicTrack(chapter, boss), track, `${chapter}: ${boss}`);
 });
 
 test("ion impact audio follows battle pause state and cleans up its listener on restart", () => {

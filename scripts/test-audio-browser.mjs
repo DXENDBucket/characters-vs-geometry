@@ -169,17 +169,16 @@ try {
   assert.equal(await page.evaluate(() => window.__audio.soundPlayer.music.track), "boss");
   assert.match(await page.evaluate(() => window.__audio.soundPlayer.music.element.src), /cubic-warning.mp3$/);
   assert.equal(await page.evaluate(() => window.__audio.soundPlayer.music.element.error), null);
-  await start("GameScene", { levelId: "2-1", selectedCards: ["A"], difficulty: 0, seed: 42 });
-  await page.waitForFunction(() => {
-    const audio = window.__audio.soundPlayer.music.element;
-    return audio?.src.endsWith("/circular-battle-pt-2.mp3") && audio.currentTime > .05;
-  });
-  assert.equal(await page.evaluate(() => window.__audio.soundPlayer.music.element.error), null);
-  await start("GameScene", { levelId: "2-10", selectedCards: ["A"], difficulty: 0, seed: 42 });
-  await page.waitForFunction(() => {
-    const audio = window.__audio.soundPlayer.music.element;
-    return audio?.src.endsWith("/tetrahedral-assault.mp3") && audio.currentTime > .05;
-  });
+  for (const [levelId, file] of [["2-1", "circular-battle-pt-2.mp3"], ["2-5", "tetrahedral-assault.mp3"],
+    ["3-10", "twelvefold-rite.mp3"], ["5-5", "twelvefold-rite.mp3"], ["4-10", "tetrahedral-assault.mp3"],
+    ["AE-10", "tetrahedral-assault.mp3"]]) {
+    await start("GameScene", { levelId, selectedCards: ["A"], difficulty: 0, seed: 42 });
+    await page.waitForFunction(file => {
+      const audio = window.__audio.soundPlayer.music.element;
+      return audio?.src.endsWith(`/${file}`) && audio.currentTime > .05;
+    }, file);
+    assert.equal(await page.evaluate(() => window.__audio.soundPlayer.music.element.error), null);
+  }
   await start("SettingsScene");
   assert.equal(await page.evaluate(() => window.__audio.soundPlayer.music.element.paused), true);
   assert.equal(await page.evaluate(() => window.__audio.soundPlayer.music.track), undefined);

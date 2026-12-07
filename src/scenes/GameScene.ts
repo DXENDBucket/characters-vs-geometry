@@ -656,7 +656,7 @@ export class GameScene extends Phaser.Scene {
         open: () => this.openPauseMenu(), isOpen: () => this.menuOpen
       });
     }
-    bindBattleAudio(this, battleMusicTrack(chapterIdForLevelId(this.levelId), !!this.levelConfig.bossKind), () => ({
+    bindBattleAudio(this, battleMusicTrack(chapterIdForLevelId(this.levelId), this.levelConfig.bossKind), () => ({
       paused: this.battlePaused || this.menuOpen || this.reselectOpen || !!this.replayControls?.paused,
       finished: this.gameOver || this.session.playbackComplete
     }));

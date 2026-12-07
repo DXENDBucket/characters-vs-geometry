@@ -15,8 +15,9 @@ The supplied source files are in `public/audio` and included by the normal Vite 
 | --- | --- | --- |
 | Chapter 1 regular battles and exercises | Circular Battle | `audio/circular-battle.mp3` |
 | Chapter 1 bosses | Cubic Warning | `audio/cubic-warning.mp3` |
-| Chapter 2 bosses | Tetrahedral Assault | `audio/tetrahedral-assault.mp3` |
-| Other battles from Chapter 2 onward, ASCII Expansion and Infinite Front | Circular Battle pt. II | `audio/circular-battle-pt-2.mp3` |
+| Dodecahedron I and II, including Boss Endless | Twelvefold Rite | `audio/twelvefold-rite.mp3` |
+| All other bosses outside Chapter 1 | Tetrahedral Assault | `audio/tetrahedral-assault.mp3` |
+| Regular battles outside Chapters 0 and 1 | Circular Battle pt. II | `audio/circular-battle-pt-2.mp3` |
 
 Default music gain is 16%, further multiplied by the 50% master gain. Pausing a battle or opening a battle menu pauses playback; resuming continues at the same position. Ending or leaving a battle clears its track. Backgrounding suspends both music and effects.
 

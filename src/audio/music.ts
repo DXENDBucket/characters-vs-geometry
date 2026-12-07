@@ -1,16 +1,23 @@
+import type { BossKind } from "../types";
+
 export const musicTracks = {
   battle: "audio/circular-battle.mp3",
   boss: "audio/cubic-warning.mp3",
   tetrahedron: "audio/tetrahedral-assault.mp3",
+  dodecahedron: "audio/twelvefold-rite.mp3",
   expansion: "audio/circular-battle-pt-2.mp3"
 } as const;
 export type MusicTrack = keyof typeof musicTracks;
 
-export function battleMusicTrack(chapterId: string, boss: boolean): MusicTrack | undefined {
+const bossTrackOverrides: Partial<Record<BossKind, MusicTrack>> = {
+  dodecahedron: "dodecahedron",
+  dodecahedron2: "dodecahedron"
+};
+
+export function battleMusicTrack(chapterId: string, boss?: BossKind): MusicTrack | undefined {
   if (chapterId === "0") return undefined;
   if (chapterId === "1") return boss ? "boss" : "battle";
-  if (chapterId === "2" && boss) return "tetrahedron";
-  return "expansion";
+  return boss ? bossTrackOverrides[boss] ?? "tetrahedron" : "expansion";
 }
 
 /** Stream long tracks instead of decoding the entire soundtrack into PCM memory. */
