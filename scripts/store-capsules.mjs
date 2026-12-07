@@ -29,7 +29,7 @@ export async function renderStoreCapsules({ logoSource, library = false }) {
     for (let y = titleY % grid; y < height; y += grid)
       line([[0, y], [width, y]], "#1b2935", 1);
 
-    const x = width * (hero ? .53 : vertical ? .54 : .74);
+    const x = width * (hero ? .71 : vertical ? .54 : .74);
     const y = height * (hero ? .54 : vertical ? .35 : small ? .39 : .34);
     const r = unit * (hero ? 103 : vertical ? 129 : 104);
     const vertices = [
@@ -43,20 +43,20 @@ export async function renderStoreCapsules({ logoSource, library = false }) {
     line([a, e, f, g, c, d, a, b, f], "#8abbd2", unit * 1.75);
     line([b, c], "#8abbd2", unit * 1.75);
 
-    const left = midX - grid * (hero ? 9 : vertical ? 7 : 10), top = titleY - grid * (vertical ? 3 : 2);
-    ctx.setLineDash([6 * unit, 4 * unit]);
-    line([[left, top], [left + 6 * grid, top], [left + 6 * grid, top + 5 * grid]], "#e1b658", unit * 1.35);
-    line([[left + 4 * grid, top - 2 * grid], [left + 4 * grid, top + 3 * grid], [left + 9 * grid, top + 3 * grid]], "#427b97", unit);
-    ctx.setLineDash([]);
-
     if (hero) {
-      for (const [col, row, scale] of [[-12, -3, .56], [-7, -1, .41], [5, -4, .58], [9, 0, .8], [12, -2, .4]]) {
+      for (const [col, row, scale] of [[-12, -3, .56], [-7, -1, .41], [3, -4, .58], [10, 0, .8], [12, -2, .4]]) {
         const x = midX + col * grid, y = titleY + row * grid, size = grid * scale;
         const diamond = [[x, y - size], [x + size, y], [x, y + size], [x - size, y], [x, y - size]];
         line(diamond, "#2c4d5e", unit * 1.15);
       }
       return encode(name, canvas);
     }
+
+    const left = midX - grid * (vertical ? 7 : 10), top = titleY - grid * (vertical ? 3 : 2);
+    ctx.setLineDash([6 * unit, 4 * unit]);
+    line([[left, top], [left + 6 * grid, top], [left + 6 * grid, top + 5 * grid]], "#e1b658", unit * 1.35);
+    line([[left + 4 * grid, top - 2 * grid], [left + 4 * grid, top + 3 * grid], [left + 9 * grid, top + 3 * grid]], "#427b97", unit);
+    ctx.setLineDash([]);
 
     const logoWidth = width * (small ? .92 : vertical ? .9 : .85);
     const logoHeight = logoWidth * logo.height / logo.width;
