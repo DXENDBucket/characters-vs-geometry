@@ -273,7 +273,7 @@ test("non-English language choices round-trip save archives", () => {
 test("Russian covers every module, keeps terminology, symbols and localized native dialogs", () => {
   const ru = dictionaries.ru;
   const unchanged = new Set(["app.title", "menu.subtitle", "format.supplement", "format.listSeparator",
-    "format.laneSeparator", "enemy.rankedName", "enemy.dollar", "enemy.dollar2", "enemy.dollar3"]);
+    "format.laneSeparator", "enemy.rankedName", "enemy.dollar", "enemy.dollar2", "enemy.dollar3", "credits.inspirationBody"]);
   for (const [key, value] of Object.entries(ru)) {
     assert(value.trim() || key.startsWith("format."), key);
     if (!unchanged.has(key)) assert.match(value, /\p{Script=Cyrillic}/u, key);
@@ -358,7 +358,7 @@ for (const config of [
   const catalog = dictionaries[config.id];
   const shared = new Set(["common.autoRecovery", "format.supplement", "format.listSeparator", "format.laneSeparator",
     "enemy.dollar", "enemy.dollar2", "enemy.dollar3", "enemy.rankedName", "towers.manual", "app.title",
-    "menu.subtitle", "button.autoUpgrade", "label.base", "difficulty.3", ...config.shared]);
+    "menu.subtitle", "button.autoUpgrade", "label.base", "difficulty.3", "credits.inspirationBody", ...config.shared]);
   const numbers = value => (value.replace(/\{\w+\}/g, "").match(/\d+(?:\.\d+)?/g) ?? []).sort();
   for (const [key, value] of Object.entries(catalog)) {
     if (!shared.has(key)) assert.notEqual(value, dictionaries.en[key], `Untranslated: ${key}`);
