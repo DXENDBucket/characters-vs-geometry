@@ -16,6 +16,7 @@ The supplied source files are in `public/audio` and included by the normal Vite 
 | Chapter 1 regular battles and exercises | Circular Battle | `audio/circular-battle.mp3` |
 | Chapter 1 bosses | Cubic Warning | `audio/cubic-warning.mp3` |
 | Dodecahedron I and II, including Boss Endless | Twelvefold Rite | `audio/twelvefold-rite.mp3` |
+| Icosahedron, all phases | The Twentieth | `audio/the-twentieth.mp3` |
 | All other bosses outside Chapter 1 | Tetrahedral Assault | `audio/tetrahedral-assault.mp3` |
 | Regular battles outside Chapters 0 and 1 | Circular Battle pt. II | `audio/circular-battle-pt-2.mp3` |
 

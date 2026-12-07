@@ -29,7 +29,7 @@ test("battle music follows chapter overrides, boss themes and default tracks", (
     ["0", undefined, undefined], ["1", undefined, "battle"], ["1", "cube", "boss"], ["1", "cube2", "boss"],
     ["2", undefined, "expansion"], ["2", "tetrahedron", "tetrahedron"], ["2", "tetrahedron2", "tetrahedron"],
     ["3", "dodecahedron", "dodecahedron"], ["5", "dodecahedron2", "dodecahedron"], ["IFB", "dodecahedron", "dodecahedron"],
-    ["4", "octahedron", "tetrahedron"], ["5", "octahedron2", "tetrahedron"], ["5", "icosahedron", "tetrahedron"],
+    ["4", "octahedron", "tetrahedron"], ["5", "octahedron2", "tetrahedron"], ["5", "icosahedron", "icosahedron"],
     ["AE2", "del", "tetrahedron"], ["IFB", "cube", "tetrahedron"], ["AE2", undefined, "expansion"]
   ];
   for (const [chapter, boss, track] of cases) assert.equal(battleMusicTrack(chapter, boss), track, `${chapter}: ${boss}`);

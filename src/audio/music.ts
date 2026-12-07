@@ -5,13 +5,15 @@ export const musicTracks = {
   boss: "audio/cubic-warning.mp3",
   tetrahedron: "audio/tetrahedral-assault.mp3",
   dodecahedron: "audio/twelvefold-rite.mp3",
+  icosahedron: "audio/the-twentieth.mp3",
   expansion: "audio/circular-battle-pt-2.mp3"
 } as const;
 export type MusicTrack = keyof typeof musicTracks;
 
 const bossTrackOverrides: Partial<Record<BossKind, MusicTrack>> = {
   dodecahedron: "dodecahedron",
-  dodecahedron2: "dodecahedron"
+  dodecahedron2: "dodecahedron",
+  icosahedron: "icosahedron"
 };
 
 export function battleMusicTrack(chapterId: string, boss?: BossKind): MusicTrack | undefined {
