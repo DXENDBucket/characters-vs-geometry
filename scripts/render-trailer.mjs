@@ -14,13 +14,19 @@ const ffmpeg = option("ffmpeg") ?? "ffmpeg";
 const output = resolve(option("out") ?? "logs/trailer/desktop/Charset-trailer.mp4");
 const stillsOnly = process.argv.includes("--stills");
 const storeDir = option("store-assets");
+const libraryDir = option("library-assets");
 const fps = 30, rate = 11025;
-const decoded = spawnSync(ffmpeg, ["-v", "error", "-i", audio, "-ac", "1", "-ar", String(rate), "-f", "f32le", "pipe:1"], { maxBuffer: 32 * 1024 * 1024 });
-assert.equal(decoded.status, 0, String(decoded.error ?? decoded.stderr));
-const pcm = new Float32Array(Uint8Array.from(decoded.stdout).buffer);
-const seconds = pcm.length / rate;
-assert(seconds >= 47 && seconds <= 52, "This cut is staged for the approximately 50-second Chars track.");
+const pcm = libraryDir ? new Float32Array() : readSoundtrack();
+const seconds = libraryDir ? 50 : pcm.length / rate;
 const frames = Math.ceil(seconds * fps);
+
+function readSoundtrack() {
+  const decoded = spawnSync(ffmpeg, ["-v", "error", "-i", audio, "-ac", "1", "-ar", String(rate), "-f", "f32le", "pipe:1"], { maxBuffer: 32 * 1024 * 1024 });
+  assert.equal(decoded.status, 0, String(decoded.error ?? decoded.stderr));
+  const samples = new Float32Array(Uint8Array.from(decoded.stdout).buffer);
+  assert(samples.length / rate >= 47 && samples.length / rate <= 52, "This cut is staged for the approximately 50-second Chars track.");
+  return samples;
+}
 
 // Pull the placement cuts slightly toward local transients without changing their order.
 const hop = 110, energy = [];
@@ -48,7 +54,7 @@ const storeShots = Object.fromEntries([
   [11.5, "01-cross-your-words"], [20.8, "02-heart-rally"], [33.8, "04-ascension"]
 ].map(([at, name]) => [Math.round(at * fps), name]));
 const stillFrames = [1.9, 7.8, 11.5, 15.5, 20.8, 22.6, 25.5, 27.5, 29.2, 33.1, 37.1, 39, 42.7, seconds - 1.4].map(at => Math.round(at * fps));
-await mkdir(storeDir ?? dirname(output), { recursive: true });
+await mkdir(libraryDir ?? storeDir ?? dirname(output), { recursive: true });
 
 const { _electron } = await import(option("playwright") ? pathToFileURL(resolve(option("playwright"))).href : "playwright");
 const url = option("url") ?? "http://127.0.0.1:5173";
@@ -60,7 +66,7 @@ try {
   app = await _electron.launch({ executablePath: electron, args: ["."], env });
   const page = await app.firstWindow();
   await page.waitForSelector("canvas", { state: "attached" });
-  await page.setViewportSize(storeDir ? { width: 3200, height: 1800 } : { width: 1920, height: 1140 });
+  await page.setViewportSize(storeDir || libraryDir ? { width: 3200, height: 1800 } : { width: 1920, height: 1140 });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.addInitScript(() => localStorage.setItem("characters-vs-geometry-language", "en"));
@@ -453,24 +459,27 @@ try {
     window.trailerCharge = () => charge;
   }, { actions, cuts, seconds, fps, storeCapture: !!storeDir });
 
-  if (storeDir) {
+  if (storeDir || libraryDir) {
+    const dir = libraryDir ?? storeDir;
     const saveImages = async images => {
-      for (const [name, data] of images) await writeFile(resolve(storeDir, name), Buffer.from(data, "base64"));
+      for (const [name, data] of images) await writeFile(resolve(dir, name), Buffer.from(data, "base64"));
     };
-    const end = Math.max(...Object.keys(storeShots).map(Number)) + 1;
-    let captureCount = 0;
-    for (let start = 0; start < end; start += 60) {
-      const shots = await page.evaluate(({ start, end, storeShots }) => window.storeFrames(start, end, storeShots),
-        { start, end: Math.min(start + 60, end), storeShots });
-      await saveImages(shots);
-      captureCount += shots.length;
+    if (!libraryDir) {
+      const end = Math.max(...Object.keys(storeShots).map(Number)) + 1;
+      let captureCount = 0;
+      for (let start = 0; start < end; start += 60) {
+        const shots = await page.evaluate(({ start, end, storeShots }) => window.storeFrames(start, end, storeShots),
+          { start, end: Math.min(start + 60, end), storeShots });
+        await saveImages(shots);
+        captureCount += shots.length;
+      }
+      assert.equal(captureCount, Object.keys(storeShots).length + 1, "Missing a battlefield screenshot");
+      await saveImages(await page.evaluate(() => window.storeDelFrames()));
     }
-    assert.equal(captureCount, Object.keys(storeShots).length + 1, "Missing a battlefield screenshot");
-    await saveImages(await page.evaluate(() => window.storeDelFrames()));
-    const logo = await page.evaluate(() => window.storeLogo());
-    await saveImages(await page.evaluate(renderStoreCapsules, logo));
+    const logoSource = await page.evaluate(() => window.storeLogo());
+    await saveImages(await page.evaluate(renderStoreCapsules, { logoSource, library: !!libraryDir }));
     assert.deepEqual(errors, []);
-    console.log(`Wrote Steam screenshots and capsules to ${resolve(storeDir)}`);
+    console.log(`Wrote Steam ${libraryDir ? "library artwork" : "screenshots and capsules"} to ${resolve(dir)}`);
   } else {
     const encoderDone = stillsOnly ? undefined : new Promise((resolve, reject) => {
       encoder = spawn(ffmpeg, ["-y", "-v", "warning", "-f", "image2pipe", "-framerate", String(fps), "-vcodec", "mjpeg", "-i", "pipe:0",
