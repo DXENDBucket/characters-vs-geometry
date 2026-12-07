@@ -99,9 +99,32 @@ export async function renderStoreCapsules({ logoSource, library = false }) {
       canvas.height = singleLetter ? 720 : Math.ceil(height * scale) + 52;
       canvas.getContext("2d").drawImage(source, left, top, width, height,
         (canvas.width - width * scale) / 2, (canvas.height - height * scale) / 2, width * scale, height * scale);
-      return encode(singleLetter ? "library-logo-C-alternate" : "library-logo-charset", canvas);
+      return canvas;
     }
-    files.push(transparentLogo(false), transparentLogo(true));
+    const mark = transparentLogo(true);
+    files.push(encode("library-logo-charset", transparentLogo(false)), encode("library-logo-C-alternate", mark));
+    for (const [name, size, shortcut] of [["app-icon", 184, false], ["shortcut-icon", 512, true]]) {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#080d13";
+      if (shortcut) {
+        const mid = size / 2, radius = size * .437;
+        ctx.beginPath();
+        ctx.moveTo(mid, mid - radius);
+        ctx.lineTo(mid + radius, mid);
+        ctx.lineTo(mid, mid + radius);
+        ctx.lineTo(mid - radius, mid);
+        ctx.closePath();
+        ctx.fill();
+      } else ctx.fillRect(0, 0, size, size);
+      // Reinforce the glyph and border for Steam's small list and shortcut sizes.
+      const scale = size * 1.1, offset = (size - scale) / 2, weight = size * .005;
+      for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1], [0, 0]]) {
+        ctx.drawImage(mark, offset + weight * x, offset + weight * y, scale, scale);
+      }
+      files.push(shortcut ? encode(name, canvas) : [`${name}.jpg`, canvas.toDataURL("image/jpeg", .95).split(",")[1]]);
+    }
   }
   return files;
 }

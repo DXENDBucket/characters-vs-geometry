@@ -179,8 +179,8 @@ and an alternate DEL warning capture. The half-health DEL screenshot shows the
 live sweep logic on rows 2 and 6. The capture uses an isolated profile and never
 uploads anything.
 
-To export the library capsule, header, hero, and the transparent full title and
-alternate C mark, use `--library-assets=logs/steam-library` in place of
+To export the library capsule, header, hero, transparent logos, and Steam app and
+shortcut icons, use `--library-assets=logs/steam-library` in place of
 `--store-assets`. The library export does not require the audio or FFmpeg options.
 
 ## Verification
