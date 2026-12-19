@@ -1262,7 +1262,7 @@ export const levelConfigs: Record<string, LevelConfig> = {
         maxHp: 300_000,
         armor: CUBE_BOSS_STATS.cube.armor,
         magicResistance: CUBE_BOSS_STATS.cube.magicResistance,
-        finalDamageReduction: 0.7,
+        finalDamageReduction: 0.35,
         waveWeightCap: 9000,
         enemyKinds: [
           "circle",
