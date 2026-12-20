@@ -1,0 +1,27 @@
+"AppBuild"
+{
+    "AppID" "5595200"
+    "Desc" "Charset Windows - Valve review only (includes optional save)"
+    "ContentRoot" "../release"
+    "BuildOutput" "../release/steampipe-output"
+    "Depots"
+    {
+        "5595201"
+        {
+            "FileMapping"
+            {
+                "LocalPath" "win-unpacked\*"
+                "DepotPath" "."
+                "Recursive" "1"
+            }
+            "FileMapping"
+            {
+                "LocalPath" "steam-review\Charset-review.json"
+                "DepotPath" "."
+                "Recursive" "0"
+            }
+            "FileExclusion" "*.pdb"
+            "FileExclusion" "steam_appid.txt"
+        }
+    }
+}

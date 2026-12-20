@@ -1,5 +1,6 @@
 param(
-    [string]$SteamCmdPath = (Join-Path $HOME 'Downloads\steamworks_sdk_165\sdk\tools\ContentBuilder\builder\steamcmd.exe')
+    [string]$SteamCmdPath = (Join-Path $HOME 'Downloads\steamworks_sdk_165\sdk\tools\ContentBuilder\builder\steamcmd.exe'),
+    [switch]$Review
 )
 
 $ErrorActionPreference = 'Stop'
@@ -19,6 +20,13 @@ foreach ($file in @('Charset.exe', 'resources\app.asar', 'steam_api64.dll', 'res
 
 & node (Join-Path $PSScriptRoot 'check-steam-content.mjs')
 if ($LASTEXITCODE -ne 0) { throw 'Steam content check failed; upload cancelled.' }
+
+if ($Review) {
+    $config = Join-Path $root 'steam\app_review_5595200.vdf'
+    & node (Join-Path $PSScriptRoot 'create-review-save.mjs')
+    if ($LASTEXITCODE -ne 0) { throw 'Review save validation failed; upload cancelled.' }
+    Write-Host 'REVIEW ONLY: assign this build to a password-protected branch, not default.'
+}
 
 Write-Host 'Upload App 5595200 / Windows Depot 5595201. No branch will be set live.'
 Write-Host 'Enter your Steam login name, not your display name. Enter passwords and Steam Guard only at the SteamCMD prompt.'
