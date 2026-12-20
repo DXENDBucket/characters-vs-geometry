@@ -14,7 +14,7 @@ app.setPath("userData", profile);
 app.setPath("sessionData", profile);
 app.setAppUserModelId("com.charset.game");
 protocol.registerSchemesAsPrivileged([{ scheme: "charset", privileges: {
-  standard: true, secure: true, supportFetchAPI: true, corsEnabled: true
+  standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true
 } }]);
 
 let mainWindow;
@@ -34,8 +34,9 @@ async function createWindow() {
     webPreferences: { preload: path.join(__dirname, "preload.cjs"), nodeIntegration: false,
       backgroundThrottling: process.env.CHARSET_TEST !== "1",
       partition: identity.mode === "steam" ? `persist:steam-${identity.steamId}` : undefined,
-      additionalArguments: [`--charset-identity=${JSON.stringify(identity)}`, ...(app.isPackaged ? ["--charset-no-music"] : []),
-        ...(!app.isPackaged || process.argv.includes("--debug-tools") ? ["--charset-debug-tools"] : [])],
+      devTools: !app.isPackaged,
+      additionalArguments: [`--charset-identity=${JSON.stringify(identity)}`,
+        ...(!app.isPackaged ? ["--charset-debug-tools"] : [])],
       contextIsolation: true, sandbox: true, webSecurity: true }
   });
   mainWindow = window;

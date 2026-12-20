@@ -9,7 +9,7 @@
 
 ## Music
 
-The supplied source files are in `public/audio` and included by the normal Vite build. Packaged Electron builds currently omit them. Chapter 0 has no background music.
+The source files in `public/audio` are included in both Vite and packaged Electron builds. Chapter 0 has no background music.
 
 | Use | Track | Asset |
 | --- | --- | --- |

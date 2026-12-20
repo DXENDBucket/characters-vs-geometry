@@ -3,14 +3,12 @@
 App ID: `5595200`.
 Windows Depot ID: `5595201`.
 
-Background music is temporarily excluded from all packaged desktop releases pending
-distribution clearance. Packaged playback is disabled without requesting missing
-tracks; synthesized sound effects and browser/local development music are unchanged.
-The upload script rejects old packages still containing `dist/audio/*.mp3`.
-Already uploaded builds (including 26590746) still contain the previous soundtrack;
-replace the build on every distributed branch before inviting external testers.
+Windows builds include the battle tracks registered in `src/audio/music.ts`.
+Run `node scripts/check-steam-content.mjs` after packaging. The uploader also runs
+this check to reject extra MP3s, missing or stale tracks, outdated desktop entry
+points and missing co-op files.
 
-## Upload a Windows test build
+## Upload a Windows build
 
 Run from the repository in your own PowerShell terminal:
 
@@ -157,9 +155,8 @@ unsupported future versions stop loading to prevent accidental downgrade.
 
 ## Debug Tools
 
-Packaged desktop builds hide debug settings and the complete/unlock-all buttons
-unless launched with `--debug-tools`. For Steam testing, add it alongside `--steam`
-in the local launch options, not the default published launch configuration.
+Packaged desktop builds disable debug settings, complete/unlock-all buttons and
+DevTools. The former `--debug-tools` launch option no longer grants access.
 Development builds retain access; production web builds hide these tools.
 Saved debug preferences cannot enable tools without this runtime capability.
 Historical debug replay commands remain intact; multiplayer still denies debug
@@ -188,9 +185,11 @@ shortcut icons, use `--library-assets=logs/steam-library` in place of
 ```
 npm run test:desktop-storage
 node scripts/test-steam-desktop.mjs --playwright=<path-to-playwright/index.mjs>
+node scripts/test-steam-desktop.mjs --executable=release/win-unpacked/Charset.exe --playwright=<path-to-playwright/index.mjs>
 ```
 
 The desktop test uses a temporary profile and does not touch real player saves.
+The packaged test also plays each track muted and checks that debug launch flags are ignored.
 Validate cloud upload/download on two Steam installations before marking Cloud ready.
 An SDK initialization check or a local executable launch alone does not verify Cloud.
 

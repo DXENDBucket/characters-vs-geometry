@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import electron from "electron";
+import { createTypeScriptLoader } from "./helpers/load-typescript.mjs";
 const option = name => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 const { _electron } = await import(option("playwright") ? pathToFileURL(option("playwright")).href : "playwright");
 const directory = await fs.mkdtemp(path.join(os.tmpdir(), "charset-steam-smoke-"));
@@ -13,9 +14,9 @@ delete env.CHARSET_DEV_URL;
 let app;
 try {
   const errors = [];
-  const launch = async () => {
+  const launch = async (extraArgs = []) => {
     app = await _electron.launch({ executablePath: option("executable") ?? electron,
-      args: option("executable") ? ["--steam"] : ["."], env, timeout: 30_000 });
+      args: option("executable") ? ["--steam", ...extraArgs] : ["."], env, timeout: 30_000 });
     app.process().stderr.on("data", data => process.stderr.write(data));
     console.log("Desktop launched");
     const page = await app.firstWindow();
@@ -23,6 +24,10 @@ try {
     page.on("console", message => { if (message.type() === "error") console.error(message.text()); });
     await page.waitForSelector("canvas", { state: "attached", timeout: 20_000 });
     await page.waitForTimeout(1000);
+    if (option("executable")) {
+      assert.equal(await page.evaluate(() => window.charsetDesktop.debugToolsAvailable), false);
+      assert.equal(await page.evaluate(() => window.charsetDesktop.musicAvailable), true);
+    }
     return page;
   };
   let page = await launch();
@@ -31,6 +36,27 @@ try {
   assert.equal(identity.appId, 5595200);
   assert.equal(identity.mode, "steam");
   assert.match(identity.steamId, /^\d{17}$/);
+  if (option("executable")) {
+    const { musicTracks } = createTypeScriptLoader()("src/audio/music.ts");
+    for (const track of Object.values(musicTracks)) {
+      await page.evaluate(async src => {
+        const audio = new Audio(src);
+        audio.muted = true;
+        let timer;
+        try {
+          await Promise.race([audio.play(), new Promise((_, reject) => {
+            timer = setTimeout(() => reject(Error("Playback timeout: " + src)), 5000);
+          })]);
+        } finally {
+          clearTimeout(timer);
+          audio.pause();
+          audio.removeAttribute("src");
+          audio.load();
+        }
+      }, track);
+    }
+    console.log("Packaged battle music playback passed.");
+  }
   // Exercise an actual settings write through the renderer, not just the IPC endpoint.
   const menuBounds = await page.locator("canvas").boundingBox();
   await page.mouse.click(menuBounds.x + menuBounds.width / 2, menuBounds.y + menuBounds.height * 485 / 760);
@@ -48,7 +74,7 @@ try {
   const file = path.join(directory, "SteamSaves", identity.steamId, "state.json");
   const data = JSON.parse(await fs.readFile(file, "utf8"));
   assert.equal(data.entries["characters-vs-geometry-language"], "en");
-  page = await launch();
+  page = await launch(["--debug-tools", "--charset-debug-tools"]);
   assert.equal((await page.evaluate(() => window.charsetDesktop.loadProfile())).entries["characters-vs-geometry-language"], "en");
   await fs.mkdir("logs", { recursive: true });
   await page.screenshot({ path: "logs/steam-desktop.png" });
