@@ -1,0 +1,18 @@
+[
+  { "id": "ACH_CUBE", "boss": "cube" },
+  { "id": "ACH_TETRAHEDRON", "boss": "tetrahedron" },
+  { "id": "ACH_DODECAHEDRON", "boss": "dodecahedron" },
+  { "id": "ACH_OCTAHEDRON", "boss": "octahedron" },
+  { "id": "ACH_ICOSAHEDRON", "boss": "icosahedron" },
+  { "id": "ACH_DEL", "boss": "del" },
+  { "id": "ACH_AE", "chapter": "AE" },
+  { "id": "ACH_AE_EX", "chapter": "AE2" },
+  { "id": "ACH_AE_T", "chapter": "AET" },
+  { "id": "ACH_AE_LM", "chapter": "AELM" },
+  { "id": "ACH_MAIN_3", "group": "main", "difficulty": 3 },
+  { "id": "ACH_MAIN_5", "group": "main", "difficulty": 5 },
+  { "id": "ACH_MAIN_7", "group": "main", "difficulty": 7 },
+  { "id": "ACH_ASCII_3", "group": "ascii", "difficulty": 3 },
+  { "id": "ACH_ASCII_5", "group": "ascii", "difficulty": 5 },
+  { "id": "ACH_ASCII_7", "group": "ascii", "difficulty": 7 }
+]

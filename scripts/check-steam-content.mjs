@@ -11,7 +11,8 @@ const tracks = Object.values(musicTracks);
 for (const entry of entries.filter(path => /\.mp3$/i.test(path))) {
   if (!tracks.some(track => entry === `/dist/${track}`)) throw Error(`Unexpected music file: ${entry}`);
 }
-for (const file of [...tracks.map(track => `dist/${track}`), "electron/main.cjs", "electron/preload.cjs"]) {
+for (const file of [...tracks.map(track => `dist/${track}`), "electron/main.cjs", "electron/preload.cjs",
+  "electron/steam.cjs", "src/data/achievements.json"]) {
   const source = file.startsWith("dist/") ? "public/" + file.slice(5) : file;
   if (!entries.includes("/" + file) || !extractFile(archive, normalize(file)).equals(readFileSync(new URL("../" + source, import.meta.url)))) {
     throw Error(`Missing or outdated packaged file: ${file}. Run npm run desktop:pack.`);

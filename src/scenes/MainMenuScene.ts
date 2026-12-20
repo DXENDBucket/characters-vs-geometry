@@ -6,6 +6,7 @@ import { GAME_HEIGHT, GAME_WIDTH, palette, uiTextColors } from "../config";
 import { t } from "../i18n";
 import { createTowerWord } from "../render/towerWord";
 import { SaveMenu } from "../render/saveMenu";
+import { AchievementMenu } from "../render/achievementMenu";
 import { ReplayMenu } from "../render/replayMenu";
 import { navigateToScene } from "../render/sceneNavigation";
 import { isLevelCompleted } from "../progress";
@@ -28,6 +29,7 @@ export class MainMenuScene extends Phaser.Scene {
   private exited = false;
   private resizeFrame = 0;
   private saveMenu?: SaveMenu;
+  private achievements?: AchievementMenu;
   private replayMenu?: ReplayMenu;
   private showReplays = false;
 
@@ -53,6 +55,7 @@ export class MainMenuScene extends Phaser.Scene {
     this.input.keyboard?.on("keydown", this.handleKey, this);
     this.events.once("shutdown", () => {
       this.saveMenu?.destroy(); this.saveMenu = undefined;
+      this.achievements?.destroy(); this.achievements = undefined;
       this.replayMenu?.destroy(); this.replayMenu = undefined;
       window.removeEventListener("resize", this.handleResize);
       cancelAnimationFrame(this.resizeFrame);
@@ -89,9 +92,9 @@ export class MainMenuScene extends Phaser.Scene {
 
     const centerX = width / 2;
     const showCredits = isLevelCompleted("5-10");
-    const compact = showCredits && height < 700;
-    const titleY = Math.round(height * (compact ? 0.17 : height < 700 ? 0.20 : 0.23));
-    const titleScale = Math.min(compact ? 0.8 : 1, (width - 64) / 920);
+    const compact = height < 700;
+    const titleY = Math.round(height * (compact ? 0.15 : showCredits ? 0.2 : 0.23));
+    const titleScale = Math.min(compact ? 0.74 : 1, (width - 64) / 920);
     this.drawTitle(centerX, titleY, titleScale);
     const subtitleY = titleY + 76 * titleScale + 24;
     this.root.add(this.add.text(centerX, subtitleY, t("menu.subtitle"), {
@@ -99,8 +102,8 @@ export class MainMenuScene extends Phaser.Scene {
     }).setOrigin(0.5));
 
     const portrait = height > width;
-    const spacing = portrait ? 72 : compact ? 46 : height < 700 ? 48 : 52;
-    const lastIndex = showCredits ? 7 : 6;
+    const lastIndex = showCredits ? 8 : 7;
+    const spacing = Math.min(portrait ? 72 : compact ? 44 : 52, Math.floor((height - subtitleY - 78) / lastIndex));
     const startY = Math.min(Math.max(subtitleY + 54, height * 0.43), height - spacing * lastIndex - 38);
     this.addMenuItem(centerX, startY, t("menu.singlePlayer"), () => navigateToScene(this, "ChapterGroupSelectScene"));
     this.addMenuItem(centerX, startY + spacing, t("menu.multiplayer"), () => navigateToScene(this, "CoopScene"));
@@ -111,7 +114,15 @@ export class MainMenuScene extends Phaser.Scene {
     });
     this.addMenuItem(centerX, startY + spacing * 4, t("menu.replays"), () => this.openReplays());
     this.addMenuItem(centerX, startY + spacing * 5, t("menu.saves"), () => this.openSaves());
-    if (showCredits) this.addMenuItem(centerX, startY + spacing * 6, t("credits.title"), () => navigateToScene(this, "CreditsScene"));
+    this.addMenuItem(centerX, startY + spacing * 6, t("achievement.title"), () => {
+      this.input.enabled = false;
+      this.achievements = new AchievementMenu(() => {
+        this.achievements?.destroy(); this.achievements = undefined;
+        this.input.enabled = true;
+        this.select(-1);
+      });
+    });
+    if (showCredits) this.addMenuItem(centerX, startY + spacing * 7, t("credits.title"), () => navigateToScene(this, "CreditsScene"));
     this.addMenuItem(centerX, startY + spacing * lastIndex, t("menu.quit"), () => this.quit());
   }
 
@@ -168,7 +179,7 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   private handleKey(event: KeyboardEvent) {
-    if (this.saveMenu || this.replayMenu) return;
+    if (this.saveMenu || this.replayMenu || this.achievements) return;
     if (event.code === "Escape") {
       if (this.exited) this.resumeMenu();
       else this.select(-1);

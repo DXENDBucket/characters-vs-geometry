@@ -10,6 +10,7 @@ interface Window {
     readonly identity: { mode: "local" | "steam"; appId?: number; steamId?: string; name?: string };
     loadProfile(): Promise<{ entries: Record<string, string> | null; recovered: boolean }>;
     setLanguage?(language: import("./localization/languages").Language): Promise<void>;
+    syncAchievements?(earned: string[]): Promise<string[]>;
     writeProfile(entries: Record<string, string>): Promise<void>;
     exportSave(text: string): Promise<boolean>;
     importSave(): Promise<string | null>;

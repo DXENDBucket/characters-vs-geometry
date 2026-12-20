@@ -6,7 +6,7 @@
   "extraFiles": [{ "from": "node_modules/steamworks.js/dist/win64/steam_api64.dll", "to": "steam_api64.dll" }],
   "electronDist": "node_modules/electron/dist",
   "directories": { "output": "release" },
-  "files": ["dist/**/*", "electron/**/*", "src/localization/languageRegistry.json", "src/localization/catalogs/*/desktop.json", "package.json"],
+  "files": ["dist/**/*", "electron/**/*", "src/data/achievements.json", "src/localization/languageRegistry.json", "src/localization/catalogs/*/desktop.json", "package.json"],
   "npmRebuild": false,
   "win": {
     "icon": "steam/charset.png",

@@ -153,6 +153,19 @@ selection and local backups. Missing primary files are treated as an empty profi
 not resurrected from a stale backup. Damaged files can recover from a valid backup;
 unsupported future versions stop loading to prevent accidental downgrade.
 
+## Achievements
+
+Run `node scripts/achievement-assets.mjs --playwright=<path-to-playwright/index.mjs> --browser=<browser-executable>`
+to regenerate the in-game icons and `logs/steam-achievements/`. In the Steamworks achievement editor,
+configure the game's languages, then import both CSVs and the achieved/unachieved PNGs together.
+Check the pending changes against `src/data/achievements.json` before saving and publishing.
+Use a test account to verify the API names in a new packaged test build. Do not test on an account
+where the unlocks should be preserved. The script does not access Steam.
+
+The game records eligible clears locally in the browser or desktop partition, separately from imported saves.
+Each launch reconciles unlocked IDs with Steam. No achievements are cleared on profile import or reset.
+Run `npm run test:achievements` for threshold, replay, debug and Steam bridge tests.
+
 ## Debug Tools
 
 Packaged desktop builds disable debug settings, complete/unlock-all buttons and

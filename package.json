@@ -22,6 +22,7 @@
     "desktop:dist": "npm run build && electron-builder --config electron-builder.json --win --x64 --publish never",
     "validate": "node scripts/validate-data.mjs",
     "test:audio": "node --test scripts/test-audio.mjs",
+    "test:achievements": "node --test scripts/test-achievements.mjs",
     "test:debug-tools": "node --test scripts/test-debug-tools.mjs",
     "test:story": "node --test scripts/test-story.mjs",
     "test:localization": "node --test scripts/test-localization.mjs scripts/test-japanese-encyclopedia.mjs scripts/test-text-typography.mjs scripts/test-tower-text.mjs",

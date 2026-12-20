@@ -457,7 +457,7 @@ export class GameScene extends Phaser.Scene {
     this.resetCommandAuthority();
     setBattleRandom(this, this.session.random);
     setBattlePlayback(this, Boolean(playback));
-    this.profile = new BattleProfile(!playback && !replica && data.persistProgress !== false, this.levelId, this.difficulty, !!this.levelConfig.survival);
+    this.profile = new BattleProfile(!playback && !replica && data.persistProgress !== false, this.levelId, this.difficulty, !!this.levelConfig.survival, this.unlimitedFirepower);
     setBattleDiscoveryObserver(this, kind => this.profile.enemySeen(kind));
     // Factories and snapshot hydration below attach all live display objects.
     this.world = context.world as BattleWorld<LiveBattleEntities>;
@@ -479,10 +479,12 @@ export class GameScene extends Phaser.Scene {
       cards: () => this.updateCards(),
       controlChanged: type => this.syncControlView(type),
       debugChars: amount => {
+        this.profile.debugUsed();
         makeProductionPulse(this, this.ui.debugButton.x, this.ui.debugButton.y + 34, amount);
         this.showToast(t("toast.debugChars")); this.updateCards(); this.updateHud();
       },
       debugDamage: ({ x, y }) => {
+        this.profile.debugUsed();
         makeShellBurst(this, x, y, Math.min(CELL_WIDTH, CELL_HEIGHT) * 0.5, "true");
         makeShockPulse(this, x, y, CELL_WIDTH, CELL_HEIGHT);
       },

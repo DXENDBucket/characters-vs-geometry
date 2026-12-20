@@ -4,7 +4,7 @@ const fs = require("node:fs/promises");
 const { randomUUID } = require("node:crypto");
 const { pathToFileURL } = require("node:url");
 const { APP_URL, developmentUrl, allowedNavigation, assetPath, contentSecurityPolicy } = require("./policy.cjs");
-const { initializeSteam } = require("./steam.cjs");
+const { initializeSteam, syncAchievements } = require("./steam.cjs");
 const { createProfileStore, profileDirectory } = require("./profile-store.cjs");
 const { createDesktopLocale } = require("./locale.cjs");
 
@@ -60,6 +60,10 @@ async function createWindow() {
     if (result.recovered) await dialog.showMessageBox(window, { type: "warning", title: "Charset",
       message: desktopText("recovered"), buttons: [desktopText("ok")] });
     return result;
+  });
+  ipcMain.handle("charset:achievements", (event, earned) => {
+    checkSender(event);
+    return syncAchievements(steamClient, earned);
   });
   ipcMain.handle("charset:set-language", (event, language) => {
     checkSender(event);
@@ -187,6 +191,7 @@ async function createWindow() {
     ipcMain.removeHandler("charset:export-save"); ipcMain.removeHandler("charset:import-save");
     ipcMain.removeHandler("charset:load-profile"); ipcMain.removeHandler("charset:write-profile");
     ipcMain.removeHandler("charset:set-language");
+    ipcMain.removeHandler("charset:achievements");
     mainWindow = undefined;
   });
   window.once("ready-to-show", () => { if (process.env.CHARSET_TEST !== "1") window.show(); });
